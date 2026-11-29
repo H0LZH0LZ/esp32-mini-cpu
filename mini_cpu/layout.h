@@ -51,7 +51,7 @@ constexpr int RAM_ADDR_W  = 8;     // Breite der Adressspalte bis zum Befehl
 // ---------------------------------------------------------------- CPU-Chip (Mitte)
 constexpr int CHIP_X = 98, CHIP_Y = 24, CHIP_W = 138, CHIP_H = 112;
 constexpr int CHIP_RADIUS = 6;
-constexpr float BOX_GLOW_INNER = 0.5f;  // aktiver Kasten: innere Rahmenlinie 50 % zwischen Fläche und Farbe
+constexpr float BOX_GLOW_INNER = 0.7f;  // aktiver Kasten: innere Rahmenlinie 70 % zwischen Fläche und Farbe (dezenter Glow)
 constexpr int BOX_RADIUS  = 4;   // abgerundete Ecken aller Kästen (passt zum runden Display-Rand)
 constexpr int ROW_RADIUS  = 3;   // Markierung der RAM-Zeile
 constexpr int PIN_LEN = 3, PIN_THICK = 2, PIN_PITCH = 8, PIN_MARGIN = 6;
