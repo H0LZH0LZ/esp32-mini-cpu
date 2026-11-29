@@ -202,5 +202,11 @@ Danach die Zeitlupe mit `Z` wieder ausschalten.
   Web-Flasher-Seite mit DE/EN-Umschalter (`data-l="de"` / `data-l="en"`). Bei jeder inhaltlichen
   Änderung beide Sprachen anpassen. Code-Kommentare und Serial-Texte bleiben Deutsch.
 - GitHub-Repo: `H0LZH0LZ/esp32-mini-cpu` (früher `esp32c6-mini-cpu`, alte Links leiten weiter).
+- **Web-Design** wie https://h0lzh0lz.github.io/ESP32_OscilloscopeClock/ (gleiche CSS-Variablen,
+  Hell/Dunkel, Kopfleiste mit Versions-Badge, Seitenmenü mit Sprache/Darstellung, aufklappbare
+  Abschnitte, Kacheln). Schrift „ScopeClock Sans“ (Raleway) wird von dort geladen (gleiche Domain).
+- **Lizenz:** MIT, © 2026 Christian Holz (`LICENSE`). Abschnitt „Herkunft und Lizenzen“ in
+  README/README.en und auf der Webseite (Idee: robochacha.pk, SAP-1: Malvino & Brown,
+  LovyanGFX FreeBSD, Raleway OFL 1.1, ESP Web Tools Apache 2.0), Fußzeile „© Christian Holz“.
 - Der Nutzer sieht das Display, Claude nicht: nach sichtbaren Änderungen konkret nachfragen
   (bzw. vorerst Screenshots schicken).

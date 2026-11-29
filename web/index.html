@@ -1,196 +1,360 @@
 <!doctype html>
-<html lang="de" data-lang="de">
+<html lang="de">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mini CPU – flash from the browser / im Browser flashen</title>
-  <!-- ESP Web Tools (Espressif / Home Assistant): flasht per WebSerial aus dem Browser -->
-  <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
-  <script>
-    // Sprache: gespeicherte Wahl, sonst Browsersprache (Deutsch oder Englisch)
-    (function () {
-      var saved = null;
-      try { saved = localStorage.getItem("lang"); } catch (e) {}
-      var lang = saved || ((navigator.language || "en").toLowerCase().indexOf("de") === 0 ? "de" : "en");
-      document.documentElement.setAttribute("data-lang", lang);
-      document.documentElement.lang = lang;
-    })();
-  </script>
-  <style>
-    :root {
-      --bg: #000; --panel: #0c0f14; --text: #c4c8d0; --dim: #6a7488;
-      --cyan: #00e5ff; --magenta: #ff2bd6; --green: #39ff14; --yellow: #ffe020;
-    }
-    /* Zweisprachig: nur die gewählte Sprache anzeigen */
-    html[data-lang="de"] [data-l="en"], html[data-lang="en"] [data-l="de"] { display: none !important; }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mini CPU v1.0</title>
+<meta name="description" content="Animierte SAP-1-artige Mini-CPU auf dem Waveshare ESP32-S3/C6-LCD-1.47 – Firmware direkt im Browser installieren, Bedienung und Hintergrund.">
+<!-- Sprache und Darstellung vor dem ersten Zeichnen setzen (wie auf der Oscilloscope-Clock-Seite) -->
+<script>try{const m=localStorage.getItem('theme');if(m==='light'||m==='dark'){document.documentElement.dataset.theme=m;document.documentElement.style.colorScheme=m}
+ if(localStorage.getItem('navoff')==='1')document.documentElement.classList.add('navoff');
+ const l=localStorage.getItem('lang');document.documentElement.lang=l==='de'||l==='en'?l:((navigator.language||'de').slice(0,2)==='de'?'de':'en')}catch(e){}</script>
+<style>
+/* Design wie https://h0lzh0lz.github.io/ESP32_OscilloscopeClock/ (gleiche Variablen, Kopfleiste, Karten, Menü).
+   Schrift: Raleway (SIL OFL 1.1) als "ScopeClock Sans" – von der Oscilloscope-Clock-Seite (gleiche Domain) */
+@font-face{font-family:'ScopeClock Sans';src:url(https://h0lzh0lz.github.io/ESP32_OscilloscopeClock/fonts/scopeclock-sans-300.woff2) format('woff2');font-weight:300 500;font-display:swap}
+@font-face{font-family:'ScopeClock Sans';src:url(https://h0lzh0lz.github.io/ESP32_OscilloscopeClock/fonts/scopeclock-sans-600.woff2) format('woff2');font-weight:600 700;font-display:swap}
+:root{--bg:#f2f2f5;--card:#fff;--fg:#000;--mute:#38383d;--line:#e3e3e8;--acc:#0a7d44;--accfg:#fff;--card2:#f2f2f5;--hov:#e9e9ee;--rad:4px;
+ --sans:'ScopeClock Sans',system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--card:#1c1c1e;--fg:#fff;--mute:#d0d0d6;--line:#2c2c2e;--acc:#30d158;--accfg:#04130a;--card2:#000;--hov:#2c2c2e}}
+:root[data-theme="dark"]{--bg:#000;--card:#1c1c1e;--fg:#fff;--mute:#d0d0d6;--line:#2c2c2e;--acc:#30d158;--accfg:#04130a;--card2:#000;--hov:#2c2c2e}
+*{box-sizing:border-box}
+b,strong{font-weight:600}
+html{background:var(--card)}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);font:300 16px/1.45 var(--sans);letter-spacing:.01em;
+ -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;-webkit-text-size-adjust:100%;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+a{color:var(--acc)}
+/* Sprache: jeweils die andere ausblenden */
+html[lang="de"] [data-l="en"],html[lang="en"] [data-l="de"]{display:none!important}
 
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; background: var(--bg); color: var(--text);
-      font: 16px/1.55 ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
-    }
-    main { max-width: 760px; margin: 0 auto; padding: 32px 20px 56px; }
-    .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
-    h1 {
-      margin: 0 0 4px; font-size: 44px; letter-spacing: 3px; color: var(--cyan);
-      text-shadow: 3px 3px 0 var(--magenta);
-    }
-    .langs { display: flex; gap: 6px; padding-top: 10px; }
-    .langs button {
-      font: inherit; font-size: 14px; cursor: pointer; color: var(--dim);
-      background: transparent; border: 1px solid #3a4658; border-radius: 6px; padding: 2px 10px;
-    }
-    html[data-lang="de"] .langs button[data-set="de"],
-    html[data-lang="en"] .langs button[data-set="en"] { color: #000; background: var(--cyan); border-color: var(--cyan); }
-    .sub { margin: 0 0 24px; color: var(--yellow); }
-    .screen {
-      display: block; width: 100%; height: auto; image-rendering: pixelated;
-      border: 2px solid #3a4658; border-radius: 14px; background: #000;
-    }
-    .install {
-      margin: 28px 0; padding: 22px; border: 2px solid var(--green); border-radius: 12px;
-      background: var(--panel); text-align: center;
-    }
-    esp-web-install-button button[slot="activate"] {
-      font: inherit; font-size: 20px; letter-spacing: 1px; cursor: pointer;
-      color: #000; background: var(--green); border: 0; border-radius: 8px; padding: 12px 28px;
-    }
-    esp-web-install-button button[slot="activate"]:hover { background: var(--yellow); }
-    .warn { color: var(--yellow); }
-    h2 { color: var(--yellow); font-size: 18px; margin: 30px 0 8px; letter-spacing: 1px; }
-    table { border-collapse: collapse; width: 100%; }
-    th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid #1d2430; vertical-align: top; }
-    th { color: var(--dim); font-weight: normal; }
-    kbd { border: 1px solid var(--dim); border-radius: 4px; padding: 0 5px; color: #fff; }
-    code { color: var(--cyan); }
-    a { color: var(--cyan); }
-    footer { margin-top: 40px; color: var(--dim); font-size: 14px; }
-  </style>
+main{max-width:640px;margin:0 auto;padding:calc(80px + env(safe-area-inset-top)) 16px 32px}
+@media (min-width:1000px){main{max-width:760px}}
+/* Kopfleiste über die volle Breite, Titel links, Versions-Badge */
+h1{position:fixed;inset:0 0 auto;top:env(safe-area-inset-top);z-index:22;height:64px;margin:0;display:flex;align-items:center;
+ padding:0 16px 0 calc(env(safe-area-inset-left) + 68px);background:var(--card);border-bottom:1px solid var(--line);
+ font-size:17px;font-weight:600;letter-spacing:.01em}
+h1>span{white-space:nowrap;font-size:clamp(13px,4.4vw,17px)}
+h1 .ver{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:var(--rad);background:var(--acc);color:var(--accfg);font-size:12px;font-weight:600;letter-spacing:.02em;vertical-align:2px}
+#prog{position:fixed;top:env(safe-area-inset-top);left:0;right:0;height:3px;z-index:36;background:var(--acc);transform:scaleX(0);transform-origin:0 0;pointer-events:none}
+
+/* Abschnitte: fette Überschrift, Inhalt als Karte, aufklappbar */
+h2{display:flex;align-items:center;min-height:52px;margin:0;padding:0;font-size:18px;font-weight:700;scroll-margin-top:calc(env(safe-area-inset-top) + 64px)}
+h2.coll{cursor:pointer;justify-content:space-between;user-select:none;-webkit-tap-highlight-color:transparent}
+h2.coll::after{content:"";width:8px;height:8px;margin:0 10px 4px 0;border:solid var(--acc);border-width:0 2px 2px 0;transition:transform .2s;transform:rotate(-135deg) translate(-2px,-2px)}
+.grp.closed>h2.coll::after{transform:rotate(45deg)}
+.grp.closed>section{display:none}
+section{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);margin:0 0 20px;padding:6px 16px}
+#allBtn{margin-left:auto;height:34px;padding:0 12px;border:1px solid var(--line);border-radius:var(--rad);background:var(--card);color:var(--acc);font:600 13px var(--sans);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center}
+#allBtn:hover{background:var(--hov)}
+#allBtn .ic{width:14px;height:14px;margin-right:7px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:360px){#allBtn{width:40px;padding:0}#allBtn .tx{display:none}#allBtn .ic{margin:0}}
+
+/* Überblick als Hero-Fläche: Animation vom Board + Kurzbeschreibung */
+.intro{padding:20px;border-top:4px solid var(--acc)}
+.intro img{display:block;width:100%;height:auto;border-radius:var(--rad);background:#000;image-rendering:pixelated}
+.intro b{display:block;font-size:22px;line-height:1.2;margin:16px 0 8px}
+.intro p{margin:0;font-size:14px;color:var(--mute)}
+
+/* Links & Dokumente als Kacheln */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;padding:0;border:0;background:transparent}
+.grp.closed>.tiles{display:none}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;min-height:76px;padding:12px 14px;
+ border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:var(--rad);background:var(--card);color:var(--fg);text-decoration:none;font-size:15px;font-weight:700}
+.row:hover{background:var(--hov)}
+.row .note{display:block;font-size:12.5px;line-height:1.35;color:var(--mute);margin-top:2px;font-weight:400}
+.row>span:last-child{color:var(--acc);font-size:18px;flex:none}
+
+/* Inhalte */
+.doc{font-size:15px;line-height:1.5;padding:4px 16px 10px}
+.doc p,.doc ul,.doc ol{margin:10px 0}.doc ul,.doc ol{padding-left:20px}.doc li{margin:3px 0}
+.doc h3{font-size:16px;font-weight:700;padding-left:10px;border-left:3px solid var(--acc);margin:34px 0 6px}
+.doc>div>h3:first-child{margin-top:16px}
+.doc table{border-collapse:collapse;width:100%;font-size:13.5px;line-height:1.35}
+.doc th{font-weight:600;text-align:left;color:var(--fg);background:var(--card2);padding:8px}
+.doc td{border-top:1px solid var(--line);padding:8px;vertical-align:top}
+.doc .tw{overflow-x:auto;margin:10px 0}
+.doc code{font:12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--card2);padding:1px 4px;border-radius:var(--rad)}
+.doc pre{font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--card2);border:1px solid var(--line);border-radius:var(--rad);padding:10px;overflow-x:auto}
+.doc .note,.doc .warn{border-left:3px solid var(--acc);background:var(--card2);border-radius:0 var(--rad) var(--rad) 0;padding:8px 12px;margin:10px 0;font-size:13px}
+.doc .warn{border-left-color:#b45309}
+.doc .step{display:flex;gap:10px;margin:10px 0}
+.doc .step b.n{flex:none;width:24px;height:24px;border-radius:var(--rad);background:var(--acc);color:var(--accfg);display:flex;align-items:center;justify-content:center;font-size:12px}
+.doc .small{font-size:12.5px;color:var(--mute)}
+kbd{font:600 12px var(--sans);border:1px solid var(--line);border-bottom-width:2px;border-radius:var(--rad);padding:0 5px;background:var(--card2)}
+
+/* Firmware im Browser installieren (ESP Web Tools) */
+esp-web-install-button{display:block;margin:10px 0 14px}
+.flashbtn{font:inherit;font-weight:700;font-size:16px;padding:12px 20px;border:0;border-radius:var(--rad);background:var(--acc);color:var(--accfg);cursor:pointer}
+.flashbtn:hover{filter:brightness(1.08)}
+.flashmsg{display:block;padding:10px 12px;border-left:4px solid #b45309;background:var(--card2);border-radius:var(--rad)}
+
+/* Seitenmenü */
+#menuBtn{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:calc(env(safe-area-inset-left) + 10px);z-index:30;width:44px;height:44px;padding:0;margin:0;
+ border:0;border-radius:var(--rad);background:transparent;color:var(--fg);font:600 22px/1 var(--sans);cursor:pointer}
+#menuBtn:hover{background:var(--hov)}
+#nav{position:fixed;top:0;bottom:0;left:0;z-index:40;width:min(78vw,280px);background:var(--card);border-right:1px solid var(--line);
+ padding:calc(env(safe-area-inset-top) + 16px) 12px 16px calc(env(safe-area-inset-left) + 12px);transform:translateX(-105%);transition:transform .25s ease;overflow-y:auto}
+#nav.open{transform:none}
+#nav h3{font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin:4px 8px 12px}
+#nav a{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:var(--rad);color:var(--fg);text-decoration:none;font-weight:400}
+#nav a:hover,#nav a.cur{background:var(--hov)}#nav a.cur{color:var(--acc)}
+#nav .navopt{margin:0 12px 10px}
+#nav .navopt+h3{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+#nav label{display:block;color:var(--mute);font-size:14px;margin:0 0 6px}
+#nav select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:0 10px;margin-bottom:6px;border:1px solid var(--line);border-radius:var(--rad);background:var(--card2);color:var(--fg)}
+#shade{position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .25s}
+#shade.open{opacity:1;pointer-events:auto}
+#navClose{position:absolute;top:calc(env(safe-area-inset-top) + 3px);right:6px;width:38px;height:36px;margin:0;padding:0;border:0;border-radius:var(--rad);background:transparent;color:var(--fg);font:22px/1 var(--sans);cursor:pointer}
+#navClose:hover{background:var(--hov)}
+/* Breite Bildschirme: Menü bleibt links stehen (mit ☰ einklappbar) */
+@media (min-width:1100px){
+ #nav{transform:none;width:280px;z-index:20;top:calc(env(safe-area-inset-top) + 64px);padding-top:16px;transition:transform .25s ease,visibility 0s}
+ main,footer.copy{transition:margin-left .25s ease}
+ html.navoff #nav{transform:translateX(-105%);visibility:hidden;transition:transform .25s ease,visibility 0s .25s}
+ html.navoff main,html.navoff footer.copy{margin-left:0}
+ main{margin-left:280px;max-width:none;padding:calc(80px + env(safe-area-inset-top)) 40px 40px}
+ main>*:not(h1){max-width:900px;margin-left:auto;margin-right:auto}
+ #shade,#navClose{display:none}
+ footer.copy{margin-left:280px}}
+/* Fußzeile mit Copyright, ohne eigenen Hintergrund */
+footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;padding:8px 16px calc(24px + env(safe-area-inset-bottom))}
+</style>
+<!-- ESP Web Tools (Apache License 2.0): flasht per WebSerial aus dem Browser -->
+<script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
 </head>
 <body>
+<div id="prog" aria-hidden="true"></div>
+<button id="menuBtn" aria-label="Menü / Menu" aria-controls="nav" aria-expanded="false">☰</button>
+<nav id="nav" aria-hidden="true">
+ <button type="button" id="navClose" aria-label="Menü schließen / Close menu">✕</button>
+ <div class="navopt"><label for="sLang"><span data-l="de">Sprache</span><span data-l="en">Language</span></label>
+  <select id="sLang"><option value="de">Deutsch</option><option value="en">English</option></select></div>
+ <div class="navopt"><label for="sTheme"><span data-l="de">Darstellung</span><span data-l="en">Appearance</span></label>
+  <select id="sTheme"><option value="auto">Automatisch</option><option value="light">Hell</option><option value="dark">Dunkel</option></select></div>
+ <h3><span data-l="de">Abschnitte</span><span data-l="en">Sections</span></h3>
+ <a href="#projekt-h" class="cur"><span data-l="de">Projekt</span><span data-l="en">Project</span></a>
+ <a href="#downloads-h"><span data-l="de">Links &amp; Dokumente</span><span data-l="en">Links &amp; documents</span></a>
+ <a href="#kap1"><span data-l="de">1 Firmware installieren</span><span data-l="en">1 Installing the firmware</span></a>
+ <a href="#kap2"><span data-l="de">2 Bedienung</span><span data-l="en">2 Operation</span></a>
+ <a href="#kap3"><span data-l="de">3 Programme</span><span data-l="en">3 Programs</span></a>
+ <a href="#kap4"><span data-l="de">4 Unterstützte Boards</span><span data-l="en">4 Supported boards</span></a>
+ <a href="#kap5"><span data-l="de">5 Herkunft und Lizenzen</span><span data-l="en">5 Origin and licences</span></a>
+</nav>
+<div id="shade"></div>
+
 <main>
-  <div class="top">
-    <h1>MINI CPU</h1>
-    <div class="langs" role="group" aria-label="Sprache / Language">
-      <button type="button" data-set="de">DE</button>
-      <button type="button" data-set="en">EN</button>
-    </div>
-  </div>
-  <p class="sub">
-    <span data-l="de">SAP-1-artige CPU zum Zuschauen – auf dem Waveshare ESP32-S3/C6-LCD-1.47</span>
-    <span data-l="en">A SAP-1-style CPU you can watch – on the Waveshare ESP32-S3/C6-LCD-1.47</span>
-  </p>
+<h1><span>Mini CPU<span class="ver">v1.0</span></span></h1>
 
-  <img class="screen" src="mini_cpu.gif" width="640" height="344"
-       alt="Mini CPU running the powers-of-two program / Die Mini-CPU rechnet Zweierpotenzen">
+<div class="grp"><h2 id="projekt-h"><span data-l="de">Projekt</span><span data-l="en">Project</span>
+ <button type="button" id="allBtn" data-open="1"></button></h2>
+<section class="intro">
+ <img src="mini_cpu.gif" width="640" height="344"
+      alt="Die Mini-CPU rechnet Zweierpotenzen / The mini CPU computing powers of two">
+ <b>Mini CPU</b>
+ <p data-l="de">Eine animierte Mini-CPU auf dem 1,47"-Display: Man sieht live, wie ein SAP-1-artiger Prozessor
+  ein kleines Programm abarbeitet – Takt, Programmzähler, MAR, RAM, Register, ALU und Ausgabe, Schritt für Schritt.
+  Datenpakete wandern über die Busse, die T-Zustände T1–T6 leuchten mit, und die RGB-LED blitzt im Takt.</p>
+ <p data-l="en">An animated mini CPU on the 1.47" display: watch a SAP-1-style processor run a small program live –
+  clock, program counter, MAR, RAM, registers, ALU and output, step by step. Data packets travel along the buses,
+  the T-states T1–T6 light up, and the RGB LED flashes with the clock.</p>
+</section></div>
 
-  <div class="install">
-    <esp-web-install-button manifest="manifest.json">
-      <button slot="activate">
-        <span data-l="de">▶ Auf das Board flashen</span>
-        <span data-l="en">▶ Flash to the board</span>
-      </button>
-      <span slot="unsupported" class="warn">
-        <span data-l="de">Dieser Browser kann nicht flashen. Bitte Chrome oder Edge am Computer
-          verwenden (nicht am Handy, nicht Firefox/Safari).</span>
-        <span data-l="en">This browser cannot flash. Please use Chrome or Edge on a computer
-          (not on a phone, not Firefox/Safari).</span>
-      </span>
-      <span slot="not-allowed" class="warn">
-        <span data-l="de">Flashen geht nur über eine sichere Verbindung (https).</span>
-        <span data-l="en">Flashing only works over a secure connection (https).</span>
-      </span>
-    </esp-web-install-button>
-    <p data-l="de">Der Browser erkennt selbst, ob ein ESP32-S3 oder ESP32-C6 angeschlossen ist,
-       und spielt die passende Firmware auf.</p>
-    <p data-l="en">The browser detects whether an ESP32-S3 or ESP32-C6 is connected and
-       installs the matching firmware.</p>
-  </div>
+<div class="grp"><h2 id="downloads-h" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">Links &amp; Dokumente</span><span data-l="en">Links &amp; documents</span></h2>
+<section class="tiles">
+ <a class="row" target="_blank" rel="noopener" href="https://github.com/H0LZH0LZ/esp32-mini-cpu"><span>GitHub<small class="note" data-l="de">Quellcode, Werkzeuge und Dokumentation</small><small class="note" data-l="en">Source code, tools and documentation</small></span><span>›</span></a>
+ <a class="row" href="#kap1"><span><span data-l="de">Firmware installieren</span><span data-l="en">Install firmware</span><small class="note" data-l="de">Direkt im Browser auf das Board schreiben – ESP32-S3 und ESP32-C6</small><small class="note" data-l="en">Write it to the board right from the browser – ESP32-S3 and ESP32-C6</small></span><span>›</span></a>
+ <a class="row" target="_blank" rel="noopener" data-l="de" href="https://github.com/H0LZH0LZ/esp32-mini-cpu/blob/main/docs/SAP-1.md"><span>Hintergrund: SAP-1<small class="note">Aufbau, T-Zustände, Vergleich mit der Mini-CPU, Quellen</small></span><span>›</span></a>
+ <a class="row" target="_blank" rel="noopener" data-l="en" href="https://github.com/H0LZH0LZ/esp32-mini-cpu/blob/main/docs/SAP-1.en.md"><span>Background: SAP-1<small class="note">Architecture, T-states, comparison with the mini CPU, sources</small></span><span>›</span></a>
+ <a class="row" target="_blank" rel="noopener" data-l="de" href="https://github.com/H0LZH0LZ/esp32-mini-cpu/blob/main/README.md"><span>Anleitung (README)<small class="note">Arduino IDE, Werkzeuge, Programme anpassen</small></span><span>›</span></a>
+ <a class="row" target="_blank" rel="noopener" data-l="en" href="https://github.com/H0LZH0LZ/esp32-mini-cpu/blob/main/README.en.md"><span>Guide (README)<small class="note">Arduino IDE, tools, customizing programs</small></span><span>›</span></a>
+ <a class="row" target="_blank" rel="noopener" href="https://www.instagram.com/reel/DfaD4hCOQoc/"><span><span data-l="de">Vorbild: Instagram-Reel</span><span data-l="en">Inspiration: Instagram reel</span><small class="note" data-l="de">Die runde Original-Animation von robochacha.pk</small><small class="note" data-l="en">The round original animation by robochacha.pk</small></span><span>›</span></a>
+ <a class="row" target="_blank" rel="noopener" href="https://aserrano.es/portafolio/informatica-con-processing/sap1english/"><span><span data-l="de">SAP-1-Simulator</span><span data-l="en">SAP-1 simulator</span><small class="note" data-l="de">Malvinos SAP-1 im Browser ausprobieren (aserrano.es)</small><small class="note" data-l="en">Try Malvino’s SAP-1 in the browser (aserrano.es)</small></span><span>›</span></a>
+</section></div>
 
-  <div data-l="de">
-    <h2>So geht’s</h2>
-    <ol>
-      <li>Board per USB an den Computer stecken.</li>
-      <li>Auf <b>Auf das Board flashen</b> klicken und im Fenster den Port des Boards wählen
-          (meist „USB JTAG/serial debug unit“).</li>
-      <li>„Install“ bestätigen und etwa eine Minute warten.</li>
-    </ol>
-    <p>Wird kein Port angezeigt oder bricht das Flashen ab: <kbd>BOOT</kbd> gedrückt halten,
-       Board neu einstecken, <kbd>BOOT</kbd> loslassen und es noch einmal versuchen.
-       Nach dem Flashen das Board einmal aus- und wieder einstecken.</p>
+<div class="grp"><h2 id="kap1" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">1 Firmware installieren</span><span data-l="en">1 Installing the firmware</span></h2>
+<section class="doc">
+ <div data-l="de">
+  <p>Die fertige Firmware lässt sich direkt von dieser Seite auf das Board schreiben – in <b>Chrome oder Edge am PC</b>
+   (Windows, macOS, Linux) oder auf dem Chromebook. GitHub baut sie bei jeder Änderung automatisch. Der Browser erkennt
+   selbst, ob ein <b>ESP32-S3</b> oder <b>ESP32-C6</b> angeschlossen ist, und spielt die passende Firmware auf.</p>
+  <div class="step"><b class="n">1</b><div>Board mit einem USB-Datenkabel an den PC anschließen.</div></div>
+  <div class="step"><b class="n">2</b><div>Auf <b>„Firmware installieren“</b> klicken und im Fenster den Anschluss wählen (meist „USB JTAG/serial debug unit“).</div></div>
+  <div class="step"><b class="n">3</b><div><b>„Installieren“</b> wählen und etwa eine Minute warten. Danach das Board einmal ab- und wieder anstecken.</div></div>
+  <esp-web-install-button manifest="manifest.json">
+   <button slot="activate" class="flashbtn">Firmware installieren</button>
+   <span slot="unsupported" class="flashmsg">Dieser Browser kann nicht auf USB-Geräte zugreifen. Bitte Chrome oder Edge am PC verwenden – oder den Sketch mit der Arduino IDE hochladen (siehe README).</span>
+   <span slot="not-allowed" class="flashmsg">Die Installation geht nur über eine sichere Verbindung (https).</span>
+  </esp-web-install-button>
+  <p class="warn">Erscheint kein Anschluss oder bricht die Installation ab: <kbd>BOOT</kbd> gedrückt halten, Board neu einstecken,
+   <kbd>BOOT</kbd> loslassen und es noch einmal versuchen.</p>
+  <p class="small">Firmware-Stand: <span class="fwver">–</span></p>
+ </div>
+ <div data-l="en">
+  <p>The ready-made firmware can be written to the board right from this page – in <b>Chrome or Edge on a PC</b>
+   (Windows, macOS, Linux) or on a Chromebook. GitHub builds it automatically on every change. The browser detects
+   whether an <b>ESP32-S3</b> or <b>ESP32-C6</b> is connected and installs the matching firmware.</p>
+  <div class="step"><b class="n">1</b><div>Connect the board to the PC with a USB data cable.</div></div>
+  <div class="step"><b class="n">2</b><div>Click <b>“Install firmware”</b> and pick the port in the dialog (usually “USB JTAG/serial debug unit”).</div></div>
+  <div class="step"><b class="n">3</b><div>Choose <b>“Install”</b> and wait about a minute. Then unplug the board and plug it back in once.</div></div>
+  <esp-web-install-button manifest="manifest.json">
+   <button slot="activate" class="flashbtn">Install firmware</button>
+   <span slot="unsupported" class="flashmsg">This browser cannot access USB devices. Please use Chrome or Edge on a PC – or upload the sketch with the Arduino IDE (see README).</span>
+   <span slot="not-allowed" class="flashmsg">Installing only works over a secure connection (https).</span>
+  </esp-web-install-button>
+  <p class="warn">If no port shows up or the installation fails: hold <kbd>BOOT</kbd>, plug the board in again,
+   release <kbd>BOOT</kbd> and try once more.</p>
+  <p class="small">Firmware version: <span class="fwver">–</span></p>
+ </div>
+</section></div>
 
-    <h2>Bedienung</h2>
-    <table>
-      <tr><th>BOOT-Taste</th><th>Wirkung</th></tr>
-      <tr><td>kurz drücken</td><td>Pause / Weiter (im Einzelschritt: nächster Schritt)</td></tr>
-      <tr><td>doppelt klicken</td><td>Programm wechseln: Zweierpotenzen ↔ Programm aus dem Reel</td></tr>
-      <tr><td>lang drücken</td><td>Einzelschritt-Modus an / aus</td></tr>
-    </table>
-    <p>Über die serielle Konsole (115200 Baud, z. B. „Logs &amp; Console“ nach dem Verbinden)
-       gibt es weitere Befehle: <code>M</code> echter SAP-1-Ablauf mit T1–T6,
-       <code>1</code>/<code>2</code> Programm, <code>T</code> Einzelschritt, <code>N</code> nächster Schritt,
-       <code>R</code> Neustart, <code>Z</code> Zeitlupe, <code>H</code> Hilfe.</p>
+<div class="grp"><h2 id="kap2" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">2 Bedienung</span><span data-l="en">2 Operation</span></h2>
+<section class="doc">
+ <div data-l="de">
+  <div class="tw"><table>
+   <tr><th>BOOT-Taste</th><th>Wirkung</th></tr>
+   <tr><td>kurz drücken</td><td>Pause / Weiter (im Einzelschritt: nächster Schritt)</td></tr>
+   <tr><td>doppelt klicken</td><td>Programm wechseln: Zweierpotenzen ↔ Programm aus dem Reel</td></tr>
+   <tr><td>lang drücken (0,7 s)</td><td>Einzelschritt-Modus an / aus</td></tr>
+  </table></div>
+  <p>Über die serielle Konsole (115200 Baud) gibt es weitere Befehle: <code>M</code> echter SAP-1-Ablauf (T1–T6) statt
+   Reel-Ablauf, <code>1</code>/<code>2</code> Programm, <code>T</code> Einzelschritt, <code>N</code> nächster Schritt,
+   <code>R</code> Neustart, <code>Z</code> Zeitlupe, <code>H</code> Hilfe.</p>
+  <p>Die Kästchen <b>T1–T6</b> oben zeigen, welchem T-Zustand des echten SAP-1 die aktuelle Phase entspricht. Die RGB-LED
+   blitzt in der Farbe der Phase – im Automatikbetrieb einmal, im Einzelschritt als Doppelschlag.</p>
+ </div>
+ <div data-l="en">
+  <div class="tw"><table>
+   <tr><th>BOOT button</th><th>Effect</th></tr>
+   <tr><td>short press</td><td>Pause / resume (in single-step mode: next step)</td></tr>
+   <tr><td>double click</td><td>Switch program: powers of two ↔ program from the reel</td></tr>
+   <tr><td>long press (0.7 s)</td><td>Single-step mode on / off</td></tr>
+  </table></div>
+  <p>The serial console (115200 baud) offers more commands: <code>M</code> real SAP-1 sequence (T1–T6) instead of the
+   reel sequence, <code>1</code>/<code>2</code> program, <code>T</code> single step, <code>N</code> next step,
+   <code>R</code> restart, <code>Z</code> slow motion, <code>H</code> help (in German).</p>
+  <p>The boxes <b>T1–T6</b> at the top show which T-state of a real SAP-1 the current phase corresponds to. The RGB LED
+   flashes in the color of the phase – once in automatic mode, as a double beat in single-step mode.</p>
+ </div>
+</section></div>
 
-    <h2>Unterstützte Boards</h2>
-  </div>
+<div class="grp"><h2 id="kap3" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">3 Programme</span><span data-l="en">3 Programs</span></h2>
+<section class="doc">
+ <div data-l="de">
+  <h3>3.1 Zweierpotenzen (Standard)</h3>
+  <pre>0  LDA 1     ; A = 1
+1  OUT       ; Ausgabe
+2  STA 15    ; RAM[15] = A
+3  ADD 15    ; B = RAM[15], A = A + B  → A verdoppelt sich
+4  JMP 1
+F  0         ; Datenzelle</pre>
+  <p>OUT zeigt 1, 2, 4 … 128, im Binärwert wandert eine 1 nach links. 128 + 128 passt nicht mehr in 8 Bit → OVERFLOW, Neustart.</p>
+  <h3>3.2 Das Programm aus dem Reel</h3>
+  <pre>0  LDA 5     ; A = 5
+1  LDB 3     ; B = 3
+2  ADD       ; A = A + B
+3  OUT       ; Ausgabe = A
+4  JMP 2</pre>
+  <p>Die Ausgabe zählt in 3er-Schritten: 8, 11, 14 …</p>
+ </div>
+ <div data-l="en">
+  <h3>3.1 Powers of two (default)</h3>
+  <pre>0  LDA 1     ; A = 1
+1  OUT       ; output
+2  STA 15    ; RAM[15] = A
+3  ADD 15    ; B = RAM[15], A = A + B  → A doubles
+4  JMP 1
+F  0         ; data cell</pre>
+  <p>OUT shows 1, 2, 4 … 128, and a single 1 moves to the left in the binary value. 128 + 128 no longer fits into 8 bits → OVERFLOW, restart.</p>
+  <h3>3.2 The program from the reel</h3>
+  <pre>0  LDA 5     ; A = 5
+1  LDB 3     ; B = 3
+2  ADD       ; A = A + B
+3  OUT       ; output = A
+4  JMP 2</pre>
+  <p>The output counts in steps of 3: 8, 11, 14 …</p>
+ </div>
+</section></div>
 
-  <div data-l="en">
-    <h2>How it works</h2>
-    <ol>
-      <li>Plug the board into your computer via USB.</li>
-      <li>Click <b>Flash to the board</b> and pick the board’s port in the dialog
-          (usually “USB JTAG/serial debug unit”).</li>
-      <li>Confirm “Install” and wait about a minute.</li>
-    </ol>
-    <p>If no port shows up or flashing fails: hold <kbd>BOOT</kbd>, plug the board in again,
-       release <kbd>BOOT</kbd> and try once more. After flashing, unplug the board and plug it
-       back in once.</p>
+<div class="grp"><h2 id="kap4" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">4 Unterstützte Boards</span><span data-l="en">4 Supported boards</span></h2>
+<section class="doc">
+ <div class="tw"><table>
+  <tr><th>Board</th><th>Chip</th><th><span data-l="de">Anschluss</span><span data-l="en">Connector</span></th></tr>
+  <tr><td><a href="https://www.waveshare.com/wiki/ESP32-S3-LCD-1.47" target="_blank" rel="noopener">Waveshare ESP32-S3-LCD-1.47</a></td><td>ESP32-S3</td><td><span data-l="de">USB-A-Stick</span><span data-l="en">USB-A stick</span></td></tr>
+  <tr><td><a href="https://www.waveshare.com/wiki/ESP32-C6-LCD-1.47" target="_blank" rel="noopener">Waveshare ESP32-C6-LCD-1.47</a></td><td>ESP32-C6</td><td>USB-C</td></tr>
+ </table></div>
+ <p class="small" data-l="de">Beide mit ST7789-Display 172 × 320, RGB-LED und BOOT-Taste – keine Verkabelung nötig.</p>
+ <p class="small" data-l="en">Both with ST7789 display 172 × 320, RGB LED and BOOT button – no wiring needed.</p>
+</section></div>
 
-    <h2>Controls</h2>
-    <table>
-      <tr><th>BOOT button</th><th>Effect</th></tr>
-      <tr><td>short press</td><td>Pause / resume (in single-step mode: next step)</td></tr>
-      <tr><td>double click</td><td>Switch program: powers of two ↔ program from the reel</td></tr>
-      <tr><td>long press</td><td>Single-step mode on / off</td></tr>
-    </table>
-    <p>The serial console (115200 baud, e.g. “Logs &amp; Console” after connecting) offers
-       more commands: <code>M</code> real SAP-1 sequence with T1–T6,
-       <code>1</code>/<code>2</code> program, <code>T</code> single step, <code>N</code> next step,
-       <code>R</code> restart, <code>Z</code> slow motion, <code>H</code> help (in German).</p>
-
-    <h2>Supported boards</h2>
-  </div>
-
-  <table>
-    <tr><th>Board</th><th>Chip</th></tr>
-    <tr><td><a href="https://www.waveshare.com/wiki/ESP32-S3-LCD-1.47">Waveshare ESP32-S3-LCD-1.47</a></td><td>ESP32-S3</td></tr>
-    <tr><td><a href="https://www.waveshare.com/wiki/ESP32-C6-LCD-1.47">Waveshare ESP32-C6-LCD-1.47</a></td><td>ESP32-C6</td></tr>
-  </table>
-
-  <footer>
-    <span data-l="de">Quellcode und Hintergrund zum SAP-1:</span>
-    <span data-l="en">Source code and background on the SAP-1:</span>
-    <a href="https://github.com/H0LZH0LZ/esp32-mini-cpu">github.com/H0LZH0LZ/esp32-mini-cpu</a> ·
-    <span data-l="de">Flashen mit</span><span data-l="en">Flashing with</span>
-    <a href="https://esphome.github.io/esp-web-tools/">ESP Web Tools</a> ·
-    <span data-l="de">Firmware-Stand</span><span data-l="en">Firmware version</span>
-    <span id="ver">–</span>
-  </footer>
+<div class="grp"><h2 id="kap5" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">5 Herkunft und Lizenzen</span><span data-l="en">5 Origin and licences</span></h2>
+<section class="doc">
+ <p data-l="de"><b>Lizenz:</b> MIT, © 2026 Christian Holz (Datei <code>LICENSE</code>) – nutzen, ändern und weitergeben
+  erlaubt, auch kommerziell; der Copyright-Hinweis bleibt erhalten. Die Idee stammt aus einem
+  <a href="https://www.instagram.com/reel/DfaD4hCOQoc/" target="_blank" rel="noopener">Instagram-Reel von robochacha.pk</a> –
+  vielen Dank! Diese Version ist komplett neu geschrieben. Vorbild der CPU ist der <b>SAP-1</b> aus
+  <i>Digital Computer Electronics</i> von Malvino &amp; Brown. Eigene Lizenzen haben die Grafikbibliothek
+  <b>LovyanGFX</b> (FreeBSD-Lizenz, in der Firmware), die Schrift <b>Raleway</b> (SIL Open Font License 1.1, hier
+  „ScopeClock Sans“) und <b>ESP Web Tools</b> (Apache License 2.0).</p>
+ <p data-l="en"><b>Licence:</b> MIT, © 2026 Christian Holz (file <code>LICENSE</code>) – use, modification and
+  distribution permitted, including commercially; the copyright notice must be kept. The idea comes from an
+  <a href="https://www.instagram.com/reel/DfaD4hCOQoc/" target="_blank" rel="noopener">Instagram reel by robochacha.pk</a> –
+  many thanks! This version is written entirely from scratch. The CPU is modeled on the <b>SAP-1</b> from
+  <i>Digital Computer Electronics</i> by Malvino &amp; Brown. The graphics library <b>LovyanGFX</b> (FreeBSD licence,
+  in the firmware), the font <b>Raleway</b> (SIL Open Font License 1.1, here “ScopeClock Sans”) and
+  <b>ESP Web Tools</b> (Apache License 2.0) have their own licences.</p>
+</section></div>
 </main>
+<footer class="copy">© Christian Holz</footer>
+
 <script>
-  // Sprachumschalter
-  document.querySelectorAll(".langs button").forEach(function (b) {
-    b.addEventListener("click", function () {
-      var lang = b.getAttribute("data-set");
-      document.documentElement.setAttribute("data-lang", lang);
-      document.documentElement.lang = lang;
-      try { localStorage.setItem("lang", lang); } catch (e) {}
-    });
-  });
-  // Firmware-Stand aus dem Manifest
-  fetch("manifest.json").then(function (r) { return r.json(); }).then(function (m) {
-    document.getElementById("ver").textContent = m.version;
-  }).catch(function () {});
+const $=id=>document.getElementById(id),root=document.documentElement;
+// Seitenmenü: auf dem Handy eine Schublade (.open), auf breiten Bildschirmen fest links –
+// dort klappt ☰ es ein und aus (html.navoff, gemerkt in localStorage)
+const wideNav=matchMedia('(min-width:1100px)');
+function syncNav(){const w=wideNav.matches,on=w?!root.classList.contains('navoff'):$('nav').classList.contains('open');
+ $('menuBtn').setAttribute('aria-expanded',on);$('nav').setAttribute('aria-hidden',!on);$('menuBtn').textContent=!w&&on?'✕':'☰'}
+function menu(o){$('nav').classList.toggle('open',o);$('shade').classList.toggle('open',o);syncNav()}
+wideNav.addEventListener('change',syncNav);syncNav();
+$('menuBtn').onclick=()=>{if(wideNav.matches){const off=root.classList.toggle('navoff');try{localStorage.setItem('navoff',off?'1':'0')}catch(x){}syncNav()}
+ else menu(!$('nav').classList.contains('open'))};
+$('shade').onclick=()=>menu(false);$('navClose').onclick=()=>{menu(false);$('menuBtn').focus()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
+// Abschnitte auf-/zuklappen (Überschrift antippen); Sprünge klappen das Ziel auf
+const grps=()=>[...document.querySelectorAll('.grp')].filter(g=>g.firstElementChild.classList.contains('coll'));
+function openSec(g,o){g.classList.toggle('closed',!o);g.firstElementChild.setAttribute('aria-expanded',String(o));allLabel()}
+function allLabel(){const b=$('allBtn'),open=grps().every(g=>!g.classList.contains('closed'));b.dataset.open=open?'1':'';
+ b.innerHTML=(open?'<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 12.5 8 8l4.5 4.5M3.5 7.5 8 3l4.5 4.5"/></svg><span class="tx"><span data-l="de">Alle einklappen</span><span data-l="en">Collapse all</span></span>'
+  :'<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5 8 8l4.5-4.5M3.5 8.5 8 13l4.5-4.5"/></svg><span class="tx"><span data-l="de">Alle aufklappen</span><span data-l="en">Expand all</span></span>');
+ b.title=root.lang==='en'?(open?'Collapse all':'Expand all'):(open?'Alle einklappen':'Alle aufklappen')}
+$('allBtn').onclick=e=>{e.stopPropagation();const o=!$('allBtn').dataset.open;grps().forEach(g=>openSec(g,o));spy()};
+document.querySelectorAll('h2.coll').forEach(h=>{h.onclick=()=>{openSec(h.parentNode,h.parentNode.classList.contains('closed'));spy()};
+ h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();h.onclick()}}});
+document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{const t=document.querySelector(a.getAttribute('href'));
+ if(t&&t.classList.contains('coll'))openSec(t.parentNode,true)}));
+{const t=location.hash&&document.querySelector(location.hash);if(t&&t.classList.contains('coll'))openSec(t.parentNode,true)}
+allLabel();
+// Menü: aktuellen Abschnitt markieren, Fortschrittsbalken oben
+const navA=[...document.querySelectorAll('#nav a[href^="#"]')],navT=navA.map(a=>document.querySelector(a.getAttribute('href')));
+let jumped=-1,jumpAt=0;
+navA.forEach((a,i)=>a.addEventListener('click',()=>{menu(false);jumped=i;jumpAt=Date.now();setTimeout(spy,50)}));
+function spy(){const lim=document.querySelector('h1').getBoundingClientRect().bottom+100;let k=0;navT.forEach((t,i)=>{if(t&&t.getBoundingClientRect().top<=lim)k=i});
+ const se=document.scrollingElement;if(se.scrollTop+se.clientHeight>=se.scrollHeight-2)k=navT.length-1;
+ if(jumped>=0&&Date.now()-jumpAt<800)k=jumped;
+ navA.forEach((a,i)=>a.classList.toggle('cur',i===k));
+ const max=se.scrollHeight-se.clientHeight;$('prog').style.transform='scaleX('+(max>0?Math.min(1,se.scrollTop/max):0)+')'}
+addEventListener('scroll',spy,{passive:true});addEventListener('resize',spy);spy();
+document.addEventListener('click',()=>setTimeout(spy,350));
+// Sprache und Darstellung (im Browser gemerkt)
+const THEME={de:['Automatisch','Hell','Dunkel'],en:['Automatic','Light','Dark']};
+function themeLabels(){[...$('sTheme').options].forEach((o,i)=>o.textContent=THEME[root.lang==='en'?'en':'de'][i])}
+$('sLang').value=root.lang;themeLabels();
+$('sLang').onchange=e=>{root.lang=e.target.value;themeLabels();allLabel();try{localStorage.setItem('lang',root.lang)}catch(x){}};
+$('sTheme').value=root.dataset.theme||'auto';
+$('sTheme').onchange=e=>{const m=e.target.value;if(m==='auto'){delete root.dataset.theme;root.style.colorScheme=''}else{root.dataset.theme=m;root.style.colorScheme=m}
+ try{localStorage.setItem('theme',m)}catch(x){}};
+// Firmware-Stand aus dem Manifest
+fetch('manifest.json').then(r=>r.json()).then(m=>document.querySelectorAll('.fwver').forEach(s=>s.textContent=m.version)).catch(()=>{});
 </script>
 </body>
 </html>

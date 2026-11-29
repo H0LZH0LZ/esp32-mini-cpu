@@ -133,3 +133,14 @@ The mini CPU is based on the **SAP-1** (“Simple-As-Possible”) from Malvino &
 textbook *Digital Computer Electronics*, made popular by Ben Eater’s 8-bit breadboard
 computer. Architecture, instruction cycle, differences from the original and sources:
 [docs/SAP-1.en.md](docs/SAP-1.en.md).
+
+## Origin and licences
+**Licence:** MIT, © 2026 Christian Holz (file [`LICENSE`](LICENSE)) – use, modification and
+distribution permitted, including commercially; the copyright notice must be kept. The idea comes
+from an [Instagram reel by robochacha.pk](https://www.instagram.com/reel/DfaD4hCOQoc/) – many
+thanks! This version is written entirely from scratch. The CPU is modeled on the **SAP-1** from
+*Digital Computer Electronics* by Malvino & Brown. The graphics library **LovyanGFX** (FreeBSD
+licence) and, on the web flasher page, the font **Raleway** (SIL Open Font License 1.1) and
+**ESP Web Tools** (Apache License 2.0) have their own licences.
+
+© Christian Holz
