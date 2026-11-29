@@ -26,8 +26,12 @@ static float smooth(float t) { t = clamp01(t); return t * t * (3 - 2 * t); }
 
 static uint32_t phaseColor(Phase p) {
   switch (p) {
+    case Phase::Tick:     return C::YELLOW;
+    case Phase::Pc:       return C::CYAN;
     case Phase::Fetch:    return C::GREEN;
+    case Phase::Decode:   return C::ORANGE;
     case Phase::Execute:  return C::MAGENTA;
+    case Phase::PcInc:    return C::CYAN;
     case Phase::Jump:     return C::CYAN;
     case Phase::Overflow: return C::RED;
   }
@@ -422,9 +426,18 @@ void Renderer::drawRegisters(const CpuState& s, float progress) {
   // CONTROL UNIT
   act = s.active & PART_CU;
   drawBox(COL_L_X, ROW3_Y, COL_L_W, ROW3_H, act, C::CU_COL);
+  const int cuCx = COL_L_X + COL_L_W / 2;
   g_.setTextColor(labelColor(C::CU_COL, act));
-  g_.drawString("CONTROL", COL_L_X + COL_L_W / 2, ROW3_Y + 6);
-  g_.drawString("UNIT", COL_L_X + COL_L_W / 2, ROW3_Y + 16);
+  if (s.showOp) {
+    // DECODE / EXECUTE: Die CU zeigt, welche Operation sie gerade steuert
+    g_.drawString("CONTROL", cuCx, ROW3_Y + CU_LINE1_Y);
+    g_.drawString("UNIT", cuCx, ROW3_Y + CU_LINE2_Y);
+    g_.setTextColor(C::VALUE);
+    g_.drawString(s.op, cuCx, ROW3_Y + CU_LINE3_Y);
+  } else {
+    g_.drawString("CONTROL", cuCx, ROW3_Y + CU_IDLE1_Y);
+    g_.drawString("UNIT", cuCx, ROW3_Y + CU_IDLE2_Y);
+  }
 }
 
 // ------------------------------------------------------------------ ALU
@@ -536,8 +549,6 @@ void Renderer::drawPhase(const CpuState& s) {
   g_.drawString(phaseName(s.phase), PHASE_X, PHASE_Y);
 
   g_.setTextSize(1);
-  g_.setTextColor(C::DIM_TEXT);
-  const int tagW = g_.drawString(s.tag, INFO_X, INFO_Y);
-  g_.setTextColor(C::VALUE);
-  g_.drawString(s.text, INFO_X + tagW + 8, INFO_Y);
+  g_.setTextColor(C::TEXT);
+  g_.drawString(s.text, INFO_X, INFO_Y);
 }

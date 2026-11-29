@@ -1,14 +1,21 @@
 // CPU-Logik der Mini-CPU (SAP-1-artig) – komplett unabhängig von der Grafik.
 //
-// Die CPU arbeitet in Mikroschritten. Jeder Aufruf von step() führt genau
-// einen Mikroschritt (= einen Takt) aus und liefert einen CpuState, der alles
-// beschreibt, was die Grafik zeichnen muss: Phase, Erklärtext, aktive
-// Bauteile, aktive Leitung und den übertragenen Wert.
+// Die CPU arbeitet in Phasen (Mikroschritten). Jeder Aufruf von step() führt
+// genau eine Phase aus und liefert einen CpuState, der alles beschreibt, was
+// die Grafik zeichnen muss: Phase, Erklärtext, Operation in der Control Unit,
+// aktive Bauteile, aktive Leitung und den übertragenen Wert.
 //
-//   FETCH   F1  PC -> RAM-Adresse   (ADDR-Bus)
-//           F2  RAM -> IR           (DATA-Bus)
-//           F3  PC++
-//   EXECUTE EX  je nach Befehl (bei JMP heißt die Phase JUMP)
+// Ablauf pro Befehl (wie im Original-Reel):
+//   TICK     clock edge rises        Taktflanke
+//   PC       PC sends addr 03        PC -> RAM (ADDR-Bus)
+//   FETCH    RAM -> IR: ADD          RAM -> IR (DATA-Bus)
+//   DECODE   CU reads opcode         Control Unit liest den Befehl
+//   EXECUTE  A = A + B               Befehl ausführen
+//   PC + 1   next instruction        PC zählt hoch
+//   JUMP     next addr 02            ... oder bei JMP: Sprungziel -> PC
+//
+// Hinweis: Anders als beim echten SAP-1 zählt der PC wie im Reel erst am Ende
+// des Befehls hoch. Das ist für Zuschauer leichter zu verfolgen.
 #pragma once
 #include <stdint.h>
 
@@ -31,10 +38,8 @@ const char* mnemonic(Opcode op);
 bool        hasOperand(Opcode op);
 uint8_t     encode(const Instruction& ins);   // (op << 4) | operand
 
-enum class Phase : uint8_t { Fetch, Execute, Jump, Overflow };
+enum class Phase : uint8_t { Tick, Pc, Fetch, Decode, Execute, PcInc, Jump, Overflow };
 const char* phaseName(Phase p);
-
-enum class MicroStep : uint8_t { F1_PcToAddr, F2_RamToIr, F3_PcInc, Execute };
 
 // Bauteile als Bitmaske, damit mehrere gleichzeitig aktiv sein können
 enum Part : uint16_t {
@@ -47,9 +52,10 @@ enum Part : uint16_t {
   PART_B    = 1 << 5,
   PART_ALU  = 1 << 6,
   PART_OUT  = 1 << 7,
+  PART_CLK  = 1 << 8,   // Taktgeber / Chip-Gehäuse (TICK)
 };
 
-// Welche Leitung im aktuellen Schritt Daten transportiert
+// Welche Leitung in der aktuellen Phase Daten transportiert
 enum class Transfer : uint8_t {
   None,
   PcToRam,   // ADDR-Bus
@@ -70,27 +76,28 @@ struct Registers {
 };
 
 struct CpuState {
-  Registers regs;        // Registerinhalt NACH dem Schritt
-  Registers prev;        // Registerinhalt VOR dem Schritt (für Animationen)
-  Phase     phase    = Phase::Fetch;
-  MicroStep step     = MicroStep::F1_PcToAddr;
-  const char* tag    = "--";       // "F1", "F2", "F3", "EX"
-  char      text[24] = "ready";    // Kurzerklärung für das Display
-  uint16_t  active   = PART_NONE;  // Bitmaske aus Part
-  Transfer  transfer = Transfer::None;
-  uint8_t   value    = 0;          // Wert, der über die Leitung wandert
-  uint8_t   ramAddr  = 0;          // hervorgehobene RAM-Zeile
-  bool      overflow = false;      // ADD hat übergelaufen
-  bool      reset    = false;      // dieser Schritt beginnt nach einem Neustart
-  uint32_t  cycle    = 0;          // Anzahl ausgeführter Mikroschritte
+  Registers regs;                    // Registerinhalt NACH der Phase
+  Registers prev;                    // Registerinhalt VOR der Phase (für Animationen)
+  Phase     phase     = Phase::Tick;
+  Phase     prevPhase = Phase::Tick; // für den Überblend-Effekt des Phasenworts
+  char      text[24]  = "ready";     // Erklärzeile unter dem Phasenwort
+  char      op[12]    = "";          // Operation in der Control Unit ("A = A + B")
+  bool      showOp    = false;       // op in der CU anzeigen (DECODE, EXECUTE)
+  uint16_t  active    = PART_NONE;   // Bitmaske aus Part
+  Transfer  transfer  = Transfer::None;
+  uint8_t   value     = 0;           // Wert, der über die Leitung wandert
+  uint8_t   ramAddr   = 0;           // hervorgehobene RAM-Zeile
+  bool      overflow  = false;       // ADD hat übergelaufen
+  bool      reset     = false;       // diese Phase beginnt nach einem Neustart
+  uint32_t  cycle     = 0;           // Anzahl ausgeführter Phasen
 };
 
 class Cpu {
 public:
   Cpu(const Instruction* program, uint8_t length, bool restartOnOverflow);
 
-  void reset();                     // alles auf 0, nächster Schritt = F1
-  const CpuState& step();           // einen Mikroschritt ausführen
+  void reset();                     // alles auf 0, nächste Phase = TICK
+  const CpuState& step();           // eine Phase ausführen
   const CpuState& state() const { return state_; }
 
   const Instruction* program() const { return program_; }
@@ -98,13 +105,14 @@ public:
   Instruction instructionAt(uint8_t addr) const;  // außerhalb des Programms: NOP
 
 private:
-  void executeInstruction();
+  void decode();
+  void execute();
 
   const Instruction* program_;
   uint8_t   length_;
   bool      restartOnOverflow_;
   bool      pendingReset_ = false;
-  MicroStep next_ = MicroStep::F1_PcToAddr;
+  Phase     next_ = Phase::Tick;
   Registers regs_;
   CpuState  state_;
 };

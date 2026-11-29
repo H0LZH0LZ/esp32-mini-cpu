@@ -22,8 +22,12 @@ uint8_t encode(const Instruction& ins) {
 
 const char* phaseName(Phase p) {
   switch (p) {
+    case Phase::Tick:     return "TICK";
+    case Phase::Pc:       return "PC";
     case Phase::Fetch:    return "FETCH";
+    case Phase::Decode:   return "DECODE";
     case Phase::Execute:  return "EXECUTE";
+    case Phase::PcInc:    return "PC + 1";
     case Phase::Jump:     return "JUMP";
     case Phase::Overflow: return "OVERFLOW";
   }
@@ -37,7 +41,7 @@ Cpu::Cpu(const Instruction* program, uint8_t length, bool restartOnOverflow)
 
 void Cpu::reset() {
   regs_         = Registers{};
-  next_         = MicroStep::F1_PcToAddr;
+  next_         = Phase::Tick;
   pendingReset_ = false;
   state_        = CpuState{};
   state_.regs   = regs_;
@@ -51,12 +55,13 @@ Instruction Cpu::instructionAt(uint8_t addr) const {
 
 const CpuState& Cpu::step() {
   CpuState& s = state_;
-  s.reset = false;
+  s.reset     = false;
+  s.prevPhase = s.phase;
 
-  // Neustart nach Überlauf: Register löschen, dann normal mit F1 weiter
+  // Neustart nach Überlauf: Register löschen, dann normal mit TICK weiter
   if (pendingReset_) {
     regs_         = Registers{};
-    next_         = MicroStep::F1_PcToAddr;
+    next_         = Phase::Tick;
     pendingReset_ = false;
     s.reset       = true;
   }
@@ -65,47 +70,75 @@ const CpuState& Cpu::step() {
   s.overflow = false;
   s.transfer = Transfer::None;
   s.active   = PART_NONE;
-  s.step     = next_;
+  s.phase    = next_;
 
   switch (next_) {
-    case MicroStep::F1_PcToAddr:
+    case Phase::Tick:
+      // Taktflanke: ein neuer Befehl beginnt
+      s.active = PART_CLK;
+      s.showOp = false;
+      snprintf(s.text, sizeof(s.text), "clock edge rises");
+      next_ = Phase::Pc;
+      break;
+
+    case Phase::Pc:
       // Der PC legt seine Adresse auf den ADDR-Bus
-      s.phase   = Phase::Fetch;
-      s.tag     = "F1";
-      s.ramAddr = regs_.pc;
-      s.active  = PART_PC | PART_RAM;
+      s.ramAddr  = regs_.pc;
+      s.active   = PART_PC | PART_RAM;
       s.transfer = Transfer::PcToRam;
-      s.value   = regs_.pc;
+      s.value    = regs_.pc;
       snprintf(s.text, sizeof(s.text), "PC sends addr %02u", regs_.pc);
-      next_ = MicroStep::F2_RamToIr;
+      next_ = Phase::Fetch;
       break;
 
-    case MicroStep::F2_RamToIr:
+    case Phase::Fetch: {
       // Der RAM liefert den Befehl an dieser Adresse über den DATA-Bus ins IR
-      regs_.ir  = encode(instructionAt(s.ramAddr));
-      s.phase   = Phase::Fetch;
-      s.tag     = "F2";
-      s.active  = PART_RAM | PART_IR;
+      const Instruction ins = instructionAt(s.ramAddr);
+      regs_.ir   = encode(ins);
+      s.active   = PART_RAM | PART_IR;
       s.transfer = Transfer::RamToIr;
-      s.value   = regs_.ir;
-      snprintf(s.text, sizeof(s.text), "RAM -> IR");
-      next_ = MicroStep::F3_PcInc;
+      s.value    = regs_.ir;
+      if (hasOperand(ins.op)) snprintf(s.text, sizeof(s.text), "RAM -> IR: %s %u", mnemonic(ins.op), ins.operand);
+      else                    snprintf(s.text, sizeof(s.text), "RAM -> IR: %s", mnemonic(ins.op));
+      next_ = Phase::Decode;
+      break;
+    }
+
+    case Phase::Decode:
+      decode();
+      next_ = Phase::Execute;
       break;
 
-    case MicroStep::F3_PcInc:
+    case Phase::Execute:
+      execute();
+      next_ = (Opcode(regs_.ir >> 4) == Opcode::JMP) ? Phase::Jump : Phase::PcInc;
+      break;
+
+    case Phase::PcInc:
       // PC zeigt auf den nächsten Befehl (4 Bit, bricht bei 16 um)
-      regs_.pc  = (regs_.pc + 1) & 0x0F;
-      s.phase   = Phase::Fetch;
-      s.tag     = "F3";
-      s.active  = PART_PC;
-      s.value   = regs_.pc;
-      snprintf(s.text, sizeof(s.text), "PC = %02u", regs_.pc);
-      next_ = MicroStep::Execute;
+      regs_.pc = (regs_.pc + 1) & 0x0F;
+      s.active = PART_PC;
+      s.showOp = false;
+      s.value  = regs_.pc;
+      snprintf(s.text, sizeof(s.text), "next instruction");
+      next_ = Phase::Tick;
       break;
 
-    case MicroStep::Execute:
-      executeInstruction();
-      next_ = MicroStep::F1_PcToAddr;
+    case Phase::Jump: {
+      // Sprungziel aus dem IR in den PC laden
+      const uint8_t target = regs_.ir & 0x0F;
+      regs_.pc   = target;
+      s.active   = PART_IR | PART_PC;
+      s.showOp   = false;
+      s.transfer = Transfer::IrToPc;
+      s.value    = target;
+      snprintf(s.text, sizeof(s.text), "next addr %02u", target);
+      next_ = Phase::Tick;
+      break;
+    }
+
+    case Phase::Overflow:   // wird nur als Anzeige-Phase von execute() gesetzt
+      next_ = Phase::PcInc;
       break;
   }
 
@@ -114,13 +147,31 @@ const CpuState& Cpu::step() {
   return s;
 }
 
-void Cpu::executeInstruction() {
+// DECODE: Die Control Unit liest den Opcode und zeigt, was passieren wird
+void Cpu::decode() {
   CpuState& s = state_;
   const Opcode  op      = Opcode(regs_.ir >> 4);
   const uint8_t operand = regs_.ir & 0x0F;
 
-  s.phase = Phase::Execute;
-  s.tag   = "EX";
+  switch (op) {
+    case Opcode::LDA: snprintf(s.op, sizeof(s.op), "A = %u", operand); break;
+    case Opcode::LDB: snprintf(s.op, sizeof(s.op), "B = %u", operand); break;
+    case Opcode::ADD: snprintf(s.op, sizeof(s.op), "A = A + B"); break;
+    case Opcode::OUT: snprintf(s.op, sizeof(s.op), "OUT = A"); break;
+    case Opcode::JMP: snprintf(s.op, sizeof(s.op), "PC = %u", operand); break;
+    default:          snprintf(s.op, sizeof(s.op), "NOP"); break;
+  }
+  s.showOp = true;
+  s.active = PART_IR | PART_CU;
+  snprintf(s.text, sizeof(s.text), "CU reads opcode");
+}
+
+// EXECUTE: Befehl ausführen. Der Erklärtext ist die Operation selbst.
+void Cpu::execute() {
+  CpuState& s = state_;
+  const Opcode  op      = Opcode(regs_.ir >> 4);
+  const uint8_t operand = regs_.ir & 0x0F;
+  snprintf(s.text, sizeof(s.text), "%s", s.op);
 
   switch (op) {
     case Opcode::LDA:
@@ -128,7 +179,6 @@ void Cpu::executeInstruction() {
       s.active   = PART_IR | PART_CU | PART_A;
       s.transfer = Transfer::IrToA;
       s.value    = operand;
-      snprintf(s.text, sizeof(s.text), "A = %u", operand);
       break;
 
     case Opcode::LDB:
@@ -136,7 +186,6 @@ void Cpu::executeInstruction() {
       s.active   = PART_IR | PART_CU | PART_B;
       s.transfer = Transfer::IrToB;
       s.value    = operand;
-      snprintf(s.text, sizeof(s.text), "B = %u", operand);
       break;
 
     case Opcode::ADD: {
@@ -150,8 +199,6 @@ void Cpu::executeInstruction() {
         s.phase    = Phase::Overflow;
         snprintf(s.text, sizeof(s.text), "%u > 255 -> A = %u", sum, regs_.a);
         if (restartOnOverflow_) pendingReset_ = true;
-      } else {
-        snprintf(s.text, sizeof(s.text), "ALU: A + B = %u", regs_.a);
       }
       break;
     }
@@ -161,21 +208,15 @@ void Cpu::executeInstruction() {
       s.active   = PART_CU | PART_A | PART_OUT;
       s.transfer = Transfer::AToOut;
       s.value    = regs_.a;
-      snprintf(s.text, sizeof(s.text), "A -> OUT");
       break;
 
     case Opcode::JMP:
-      regs_.pc   = operand;
-      s.phase    = Phase::Jump;
-      s.active   = PART_IR | PART_CU | PART_PC;
-      s.transfer = Transfer::IrToPc;
-      s.value    = operand;
-      snprintf(s.text, sizeof(s.text), "next addr %02u", operand);
+      // Die CU entscheidet nur – geladen wird der PC in der Phase JUMP
+      s.active = PART_IR | PART_CU;
       break;
 
     default:
       s.active = PART_CU;
-      snprintf(s.text, sizeof(s.text), "NOP");
       break;
   }
 }

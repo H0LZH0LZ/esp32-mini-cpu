@@ -51,8 +51,8 @@ void printHelp() {
 
 void logStep(const CpuState& s) {
   if (s.reset) Serial.println(F("--- Neustart nach OVERFLOW ---"));
-  Serial.printf("[%s] %-20s | PC=%02u A=%u B=%u OUT=%u IR=%02X\n",
-                s.tag, s.text, s.regs.pc, s.regs.a, s.regs.b, s.regs.out, s.regs.ir);
+  Serial.printf("[%-8s] %-20s | PC=%02u A=%u B=%u OUT=%u IR=%02X\n",
+                phaseName(s.phase), s.text, s.regs.pc, s.regs.a, s.regs.b, s.regs.out, s.regs.ir);
 }
 
 // Sendet den Sprite-Inhalt als Rohdaten (RGB565, High-Byte zuerst).

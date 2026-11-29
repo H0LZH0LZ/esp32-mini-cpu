@@ -62,6 +62,10 @@ constexpr int ROW1_Y = 30, ROW1_H = 28;   // PC, A
 constexpr int ROW2_Y = 63, ROW2_H = 36;   // IR, ALU
 constexpr int ROW3_Y = 104, ROW3_H = 28;  // CU, B
 
+// Textzeilen in der CONTROL UNIT (relativ zu ROW3_Y)
+constexpr int CU_IDLE1_Y = 6,  CU_IDLE2_Y = 16;                   // nur "CONTROL UNIT"
+constexpr int CU_LINE1_Y = 2,  CU_LINE2_Y = 10, CU_LINE3_Y = 19;  // + Operation
+
 constexpr int ROW1_CY = ROW1_Y + ROW1_H / 2;  // 44 – ADDR-Leitung, PC/A-Anschluss
 constexpr int ROW2_CY = ROW2_Y + ROW2_H / 2;  // 81 – DATA-Leitung, IR/ALU-Anschluss
 constexpr int ROW3_CY = ROW3_Y + ROW3_H / 2;  // 118 – CU/B-Anschluss
