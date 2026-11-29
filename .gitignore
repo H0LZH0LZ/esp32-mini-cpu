@@ -24,3 +24,6 @@ site/
 # ESP Web Tools auf Deutsch (tools/ewt-de/build.mjs erzeugt web/ewt/)
 tools/ewt-de/node_modules/
 tools/ewt-de/work/
+
+# Browser-Emulation (emu/build.sh erzeugt web/emu/)
+web/emu/

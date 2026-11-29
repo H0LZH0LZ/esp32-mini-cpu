@@ -55,8 +55,8 @@ section{background:var(--card);border:1px solid var(--line);border-radius:var(--
 /* Überblick als Hero-Fläche: Animation vom Board + Kurzbeschreibung */
 .intro{padding:20px;border-top:4px solid var(--acc)}
 .intro img{display:block;width:100%;height:auto;border-radius:var(--rad);background:#000;image-rendering:pixelated}
-/* GIF mit Vollbild: Knopf unten rechts; im Vollbild schwarz hinterlegt und bildschirmfüllend (Seitenverhältnis bleibt) */
-.screen{position:relative;cursor:zoom-in}
+/* Display (Emulation bzw. GIF) mit Vollbild: Knopf unten rechts; im Vollbild schwarz hinterlegt und bildschirmfüllend (Seitenverhältnis bleibt) */
+.screen{position:relative}
 .fsbtn{position:absolute;right:10px;bottom:10px;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;
  border:1px solid rgba(255,255,255,.25);border-radius:var(--rad);background:rgba(0,0,0,.6);color:#fff;font:600 13px var(--sans);cursor:pointer;opacity:.85}
 .fsbtn:hover{opacity:1;background:rgba(0,0,0,.8)}
@@ -65,9 +65,28 @@ section{background:var(--card);border:1px solid var(--line);border-radius:var(--
 .screen.fs .fsbtn .fs-off{display:inline}
 .screen.fs{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:#000;cursor:zoom-out;
  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-.screen.fs img{width:100%;height:100%;object-fit:contain;border-radius:0}
+.screen.fs img,.screen.fs canvas{width:100%;height:100%;object-fit:contain;border-radius:0}
+/* Emulation: Canvas in Display-Auflösung, hochskaliert ohne Weichzeichnen */
+.intro canvas{display:block;width:100%;height:auto;aspect-ratio:320/172;border-radius:var(--rad);background:#000;image-rendering:pixelated;
+ cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.intro canvas:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.emubar{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.emubar button{height:32px;padding:0 10px;border:1px solid var(--line);border-radius:var(--rad);background:var(--card2);color:var(--fg);
+ font:600 13px var(--sans);cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.emubar button:hover{background:var(--hov)}
+.emubar button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--accfg)}
+.emubar .boot{display:inline-flex;align-items:center;gap:8px}
+.emubar .boot.down{background:var(--hov);transform:translateY(1px)}
+.led{width:12px;height:12px;border-radius:50%;background:#222;box-shadow:0 0 0 1px rgba(127,127,127,.4)}
+.emuhint{margin:8px 0 0!important;font-size:12.5px!important}
+.emulog{margin-top:8px;font-size:12.5px;color:var(--mute)}
+.emulog summary{cursor:pointer}
+.emulog pre{margin:6px 0 0;max-height:220px;overflow:auto;padding:8px;background:var(--card2);border:1px solid var(--line);border-radius:var(--rad);
+ font:11.5px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--fg);white-space:pre}
 .screen.fs .fsbtn{top:calc(env(safe-area-inset-top) + 12px);right:calc(env(safe-area-inset-right) + 12px);bottom:auto}
 html.fslock,html.fslock body{overflow:hidden}
+.intro [hidden]{display:none!important}
+.screen.emu:not(.fs) .fsbtn{display:none}   /* mit Emulation: Vollbild über die Knopfleiste */
 .intro b{display:block;font-size:22px;line-height:1.2;margin:16px 0 8px}
 .intro p{margin:0;font-size:14px;color:var(--mute)}
 
@@ -137,6 +156,7 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
 </style>
 <!-- ESP Web Tools (Apache License 2.0): flasht per WebSerial aus dem Browser -->
 <script type="module" src="ewt/install-button.js"></script>
+<script src="emu.js" defer></script>
 </head>
 <body>
 <div id="prog" aria-hidden="true"></div>
@@ -165,14 +185,35 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
  <button type="button" id="allBtn" data-open="1"></button></h2>
 <section class="intro">
  <div class="screen" id="screen">
-  <img src="mini_cpu.gif" width="640" height="344"
+  <canvas id="emu" width="320" height="172" tabindex="0"
+          aria-label="Emulierte Mini-CPU – Klick = BOOT-Taste / Emulated mini CPU – click = BOOT button"></canvas>
+  <img id="gif" width="640" height="344" hidden
        alt="Die Mini-CPU rechnet Zweierpotenzen / The mini CPU computing powers of two">
+  <noscript><img src="mini_cpu.gif" width="640" height="344"
+       alt="Die Mini-CPU rechnet Zweierpotenzen / The mini CPU computing powers of two"></noscript>
   <button type="button" class="fsbtn" id="fsBtn" aria-label="Vollbild / Fullscreen">
    <svg viewBox="0 0 16 16" aria-hidden="true"><path class="fs-on" d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/><path class="fs-off" d="M6 2v4H2M14 6h-4V2M10 14v-4h4M2 10h4v4"/></svg>
    <span class="fs-on"><span data-l="de">Vollbild</span><span data-l="en">Fullscreen</span></span>
    <span class="fs-off"><span data-l="de">Schließen</span><span data-l="en">Close</span></span>
   </button>
  </div>
+ <div class="emubar" id="emuBar" hidden>
+  <button type="button" class="boot" id="bootBtn"><span class="led" id="led" aria-hidden="true"></span>BOOT</button>
+  <button type="button" data-k="P" data-s="pause"><span data-l="de">Pause</span><span data-l="en">Pause</span></button>
+  <button type="button" data-k="T" data-s="step"><span data-l="de">Einzelschritt</span><span data-l="en">Single step</span></button>
+  <button type="button" data-k="N"><span data-l="de">Nächster Schritt</span><span data-l="en">Next step</span></button>
+  <button type="button" data-k="1" data-s="p1"><span data-l="de">Programm 1</span><span data-l="en">Program 1</span></button>
+  <button type="button" data-k="2" data-s="p2"><span data-l="de">Programm 2</span><span data-l="en">Program 2</span></button>
+  <button type="button" data-k="M" data-s="sap1">SAP-1</button>
+  <button type="button" data-k="Z" data-s="slow"><span data-l="de">Zeitlupe</span><span data-l="en">Slow motion</span></button>
+  <button type="button" data-k="R"><span data-l="de">Neustart</span><span data-l="en">Restart</span></button>
+  <button type="button" id="fsBtn2"><span data-l="de">Vollbild</span><span data-l="en">Fullscreen</span></button>
+ </div>
+ <p class="emuhint" id="emuHint" hidden><span data-l="de">Läuft im Browser mit dem Code der Firmware (WebAssembly). Display oder
+  BOOT antippen wie die Taste am Board: kurz = Pause, doppelt = Programm wechseln, lang = Einzelschritt.</span><span data-l="en">Runs
+  in the browser on the firmware's own code (WebAssembly). Tap the display or BOOT like the button on the board:
+  short = pause, double = switch program, long = single step.</span></p>
+ <details class="emulog" id="emuLog" hidden><summary><span data-l="de">Serielle Ausgabe</span><span data-l="en">Serial output</span></summary><pre id="emuOut"></pre></details>
  <b>ESP32 Mini CPU</b>
  <p data-l="de">Eine animierte Mini-CPU auf dem 1,47"-Display: Man sieht live, wie ein SAP-1-artiger Prozessor
   ein kleines Programm abarbeitet – Takt, Programmzähler, MAR, RAM, Register, ALU und Ausgabe, Schritt für Schritt.
@@ -319,7 +360,7 @@ F  0         ; data cell</pre>
   <h3>5.3 Verwendete Komponenten</h3>
   <div class="tw"><table>
    <tr><th>Komponente</th><th>Verwendung</th><th>Lizenz</th></tr>
-   <tr><td>LovyanGFX</td><td>Grafikbibliothek in der Firmware</td><td>FreeBSD</td></tr>
+   <tr><td>LovyanGFX</td><td>Grafikbibliothek in der Firmware; Zeichenfunktionen und Schriften auch in der Emulation oben</td><td>FreeBSD (Schrift Font0: BSD, Adafruit)</td></tr>
    <tr><td>Raleway</td><td>Schrift dieser Seite („ScopeClock Sans“)</td><td>SIL Open Font License 1.1</td></tr>
    <tr><td>ESP Web Tools</td><td>Installation im Browser (um deutsche Texte ergänzt)</td><td>Apache License 2.0</td></tr>
   </table></div>
@@ -336,7 +377,7 @@ F  0         ; data cell</pre>
   <h3>5.3 Components used</h3>
   <div class="tw"><table>
    <tr><th>Component</th><th>Used for</th><th>Licence</th></tr>
-   <tr><td>LovyanGFX</td><td>Graphics library in the firmware</td><td>FreeBSD</td></tr>
+   <tr><td>LovyanGFX</td><td>Graphics library in the firmware; drawing routines and fonts also in the emulation above</td><td>FreeBSD (Font0: BSD, Adafruit)</td></tr>
    <tr><td>Raleway</td><td>Font of this page (“ScopeClock Sans”)</td><td>SIL Open Font License 1.1</td></tr>
    <tr><td>ESP Web Tools</td><td>Installing from the browser (German texts added)</td><td>Apache License 2.0</td></tr>
   </table></div>
@@ -391,14 +432,14 @@ $('sLang').onchange=e=>{root.lang=e.target.value;themeLabels();allLabel();try{lo
 $('sTheme').value=root.dataset.theme||'auto';   // ohne gespeicherte Wahl: dunkel (siehe Kopf)
 $('sTheme').onchange=e=>{const m=e.target.value;if(m==='auto'){delete root.dataset.theme;root.style.colorScheme=''}else{root.dataset.theme=m;root.style.colorScheme=m}
  try{localStorage.setItem('theme',m)}catch(x){}};
-// GIF im Vollbild: echtes Vollbild (Fullscreen API), wo nicht verfügbar (iPhone) das ganze Browserfenster
+// Display im Vollbild (nur über den Knopf, Klick aufs Display ist die BOOT-Taste): echtes Vollbild (Fullscreen API), wo nicht verfügbar (iPhone) das ganze Browserfenster
 {const sc=$('screen'),fsApi=!!(sc.requestFullscreen||sc.webkitRequestFullscreen);
  const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
  const show=on=>{sc.classList.toggle('fs',on);root.classList.toggle('fslock',on)};
  const enter=()=>{show(true);if(fsApi){const r=sc.requestFullscreen?sc.requestFullscreen():sc.webkitRequestFullscreen();if(r&&r.catch)r.catch(()=>{})}};
  const leave=()=>{if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}show(false)};
  const toggle=()=>sc.classList.contains('fs')?leave():enter();
- sc.addEventListener('click',toggle);
+ $('fsBtn').addEventListener('click',toggle);$('fsBtn2').addEventListener('click',toggle);
  ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{if(!fsEl())show(false)}));
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sc.classList.contains('fs'))leave()})}
 // Firmware-Stand aus dem Manifest

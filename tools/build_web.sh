@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Baut mini_cpu für ESP32-C6 und ESP32-S3 und stellt die Web-Flasher-Seite
-# (ESP Web Tools) im Ordner site/ zusammen. Läuft in GitHub Actions und lokal
+# (ESP Web Tools, Browser-Emulation aus emu/) im Ordner site/ zusammen. Läuft in GitHub Actions und lokal
 # (Git Bash).
 #
 #   bash tools/build_web.sh [ausgabeordner]
@@ -48,6 +48,8 @@ done
 
 cp web/index.html docs/mini_cpu.gif "$OUT/"
 cp -r web/ewt "$OUT/"   # ESP Web Tools mit deutschen Texten, siehe tools/ewt-de/build.mjs
+cp web/emu.js "$OUT/"
+bash emu/build.sh "$OUT/emu"   # Mini-CPU als WebAssembly (braucht Zig, siehe emu/build.sh)
 sed "s/__VERSION__/$VERSION/" web/manifest.json > "$OUT/manifest.json"
 echo "Fertig: $OUT (Version $VERSION)"
 ls -lR "$OUT"

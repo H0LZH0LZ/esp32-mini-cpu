@@ -45,6 +45,7 @@ Both: ST7789 display 172×320, RGB LED, microSD, BOOT button.
 | `tools/screenshot.ps1` | Grabs the current frame from the board via USB as PNG |
 | `tools/make_gif.ps1` | Turns screenshots into an animated GIF |
 | `web/`, `tools/build_web.sh` | Web flasher page; GitHub Actions builds and publishes it on every push |
+| `emu/` | Browser emulation: compiles the firmware code to WebAssembly (replicates the LovyanGFX/Arduino functions used) |
 | `tools/ewt-de/` | Builds ESP Web Tools with German texts into `web/ewt/` |
 | `tools/compare.ps1` | Puts a frame of the original reel next to a screenshot |
 
@@ -150,7 +151,7 @@ computer. Architecture, instruction cycle, differences from the original and sou
 ### Components used
 | Component | Used for | Licence |
 |---|---|---|
-| LovyanGFX | Graphics library in the firmware | FreeBSD |
+| LovyanGFX | Graphics library in the firmware; drawing routines and fonts also in the browser emulation | FreeBSD (Font0: BSD, Adafruit) |
 | Raleway | Font of the web flasher page (“ScopeClock Sans”) | SIL Open Font License 1.1 |
 | ESP Web Tools | Installing from the browser (web flasher, German texts added) | Apache License 2.0 |
 

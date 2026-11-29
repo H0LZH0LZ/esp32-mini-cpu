@@ -18,7 +18,8 @@ unten steht die Phase (TICK / PC / FETCH / DECODE / EXECUTE / PC + 1 / JUMP) plu
   Startbildschirm, LED in der Phasenfarbe, BOOT-Taste, Serial-Befehle, MAR,
   Adressbefehle (STA, ADD addr), zwei Programme, Reel- und SAP-1-Modus.
   Läuft auf dem C6 mit ~32 fps (ohne SPI-DMA, siehe Hardware).
-- Web-Flasher auf GitHub Pages (ESP Web Tools), Vorschau-GIF `docs/mini_cpu.gif`.
+- Web-Flasher auf GitHub Pages (ESP Web Tools) mit laufender Browser-Emulation der Firmware
+  (`emu/`); Vorschau-GIF `docs/mini_cpu.gif` für README/Doku und als Rückfall.
 - Optik und Ablauf an das Original-Reel angeglichen (Referenz: `docs/reference/`,
   Vergleichsbilder: `docs/compare/`).
 - **ESP32-C6:** Display beim Versand gebrochen. Chip, Flashen, Serial, RGB-LED
@@ -169,6 +170,22 @@ Git liegt unter `C:\Program Files\Git\cmd\git.exe`.
 
 Serial lesen: Port mit DTR an / RTS aus öffnen, dann wird das Board nicht zurückgesetzt.
 
+## Browser-Emulation (`emu/`)
+Die Webseite zeigt statt des GIFs die laufende Firmware (WebAssembly, ~80 KB); in README/Doku bleibt das GIF.
+- `emu/build.sh` kopiert `mini_cpu/*` unverändert (`.ino` → `mini_cpu_ino.cpp`) und ersetzt nur
+  `lgfx_config.h`, `board.h` und `<Arduino.h>` durch die Nachbauten aus `emu/`. Compiler: Zig
+  (`pip install ziglang`, `ZIG="python3 -m ziglang"`), Ziel `wasm32-wasi` als Reactor.
+- `emu/lgfx_config.h`: `LGFX_Sprite` mit genau den benutzten Funktionen; Linie, Dreieck, runde
+  Rechtecke und GLCD-Schrift sind aus LovyanGFX 1.3.1 übernommen (pixelgleich). Schriften
+  `glcdfont.h`/`Font8x8C64.h` unverändert aus LovyanGFX. **Nutzt `render.cpp` eine neue
+  LovyanGFX-Funktion, muss sie hier nachgebaut werden**, sonst bricht der Web-Build ab.
+- `emu/emu.cpp`: Exporte für JS (`emu_frame` → RGBA, `emu_button`, `emu_key`, `emu_led`), Zeit und
+  Serial als Importe. Startbildschirm wird Frame für Frame gezeigt, die Warteschleife in `setup()`
+  übersprungen (`millis()` springt dabei um `SPLASH_MS`).
+- `web/emu.js`: Canvas, BOOT (Display oder Knopf gedrückt halten), Serial-Befehle als Knöpfe,
+  LED-Punkt, serielle Ausgabe. Ohne WebAssembly oder bei Ladefehler wird das GIF gezeigt.
+- Lokal: `bash emu/build.sh` (→ `web/emu/`, ignoriert), `web/` mit `python -m http.server` ausliefern.
+
 ## Screenshots ohne Display
 ```
 .\tools\screenshot.ps1 -Out shot.png                       # Port automatisch
@@ -190,8 +207,8 @@ Danach die Zeitlupe mit `Z` wieder ausschalten.
 - Seite: https://h0lzh0lz.github.io/esp32-mini-cpu/ – `web/index.html` mit ESP Web Tools,
   `web/manifest.json` (Teile je Chip: Bootloader 0x0, Partitionen 0x8000, boot_app0 0xe000,
   App 0x10000; der Browser wählt die Firmware passend zum erkannten Chip).
-- `.github/workflows/web-flasher.yml` baut bei jedem Push auf `main` (Änderungen in `mini_cpu/`,
-  `web/`, GIF) beide Firmwares mit Core 3.3.1 / LovyanGFX 1.3.1 und veröffentlicht `site/`.
+- `.github/workflows/web-flasher.yml` baut bei jedem Push auf `main` (Änderungen in `mini_cpu/`, `emu/`,
+  `web/`, GIF) die Browser-Emulation und beide Firmwares mit Core 3.3.1 / LovyanGFX 1.3.1 und veröffentlicht `site/`.
 - ESP Web Tools wird **nicht** von unpkg geladen, sondern liegt übersetzt in `web/ewt/` (Fenster folgen
   `<html lang>`). Erzeugt von `tools/ewt-de/build.mjs` (`npm ci && npm run build` in `tools/ewt-de/`),
   Version in `tools/ewt-de/package.json` fest; bei Updates bricht das Skript ab, wenn ein Text fehlt.

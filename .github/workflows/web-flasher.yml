@@ -1,5 +1,5 @@
-# Baut die Firmware für ESP32-C6 und ESP32-S3 und veröffentlicht die
-# Web-Flasher-Seite (ESP Web Tools) auf GitHub Pages.
+# Baut die Firmware für ESP32-C6 und ESP32-S3 sowie die Browser-Emulation
+# (emu/) und veröffentlicht die Web-Flasher-Seite (ESP Web Tools) auf GitHub Pages.
 #
 # Einmalig nötig: Repo-Einstellungen -> Pages -> Source: "GitHub Actions".
 # Danach ist die Seite unter https://h0lzh0lz.github.io/esp32-mini-cpu/ erreichbar.
@@ -10,6 +10,7 @@ on:
     branches: [main]
     paths:
       - "mini_cpu/**"
+      - "emu/**"
       - "web/**"
       - "docs/mini_cpu.gif"
       - "tools/build_web.sh"
@@ -48,6 +49,13 @@ jobs:
           arduino-cli core update-index
           arduino-cli core install esp32:esp32@3.3.1
           arduino-cli lib install LovyanGFX@1.3.1
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Zig für die Browser-Emulation (WebAssembly)
+        run: pip install ziglang==0.17.1
 
       - name: Firmware und Seite bauen
         run: bash tools/build_web.sh site
