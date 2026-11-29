@@ -132,12 +132,22 @@ Lehrbuch *Digital Computer Electronics*, bekannt durch Ben Eaters 8-Bit-Steckbre
 Aufbau, Befehlszyklus, Unterschiede zum Original und Quellen: [docs/SAP-1.md](docs/SAP-1.md).
 
 ## Herkunft und Lizenzen
-**Lizenz:** MIT, © 2026 Christian Holz (Datei [`LICENSE`](LICENSE)) – nutzen, ändern und
-weitergeben erlaubt, auch kommerziell; der Copyright-Hinweis bleibt erhalten. Die Idee stammt
-aus einem [Instagram-Reel von robochacha.pk](https://www.instagram.com/reel/DfaD4hCOQoc/) –
-vielen Dank! Diese Version ist komplett neu geschrieben. Vorbild der CPU ist der **SAP-1** aus
-*Digital Computer Electronics* von Malvino & Brown. Eigene Lizenzen haben die Grafikbibliothek
-**LovyanGFX** (FreeBSD-Lizenz), auf der Web-Flasher-Seite die Schrift **Raleway** (SIL Open Font
-License 1.1) und **ESP Web Tools** (Apache License 2.0).
+
+### Lizenz
+**MIT-Lizenz**, © 2026 Christian Holz (Datei [`LICENSE`](LICENSE)).
+
+> Nutzen, ändern und weitergeben ist erlaubt, auch kommerziell – der Copyright-Hinweis muss erhalten bleiben.
+
+### Idee und Vorbild
+- **Idee:** [Instagram-Reel von robochacha.pk](https://www.instagram.com/reel/DfaD4hCOQoc/) – vielen Dank!
+  Diese Version ist komplett neu geschrieben.
+- **CPU:** der **SAP-1** aus *Digital Computer Electronics* von Malvino & Brown.
+
+### Verwendete Komponenten
+| Komponente | Verwendung | Lizenz |
+|---|---|---|
+| LovyanGFX | Grafikbibliothek in der Firmware | FreeBSD |
+| Raleway | Schrift der Web-Flasher-Seite („ScopeClock Sans“) | SIL Open Font License 1.1 |
+| ESP Web Tools | Installation im Browser (Web-Flasher) | Apache License 2.0 |
 
 © Christian Holz

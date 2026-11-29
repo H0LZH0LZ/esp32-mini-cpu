@@ -135,12 +135,22 @@ computer. Architecture, instruction cycle, differences from the original and sou
 [docs/SAP-1.en.md](docs/SAP-1.en.md).
 
 ## Origin and licences
-**Licence:** MIT, © 2026 Christian Holz (file [`LICENSE`](LICENSE)) – use, modification and
-distribution permitted, including commercially; the copyright notice must be kept. The idea comes
-from an [Instagram reel by robochacha.pk](https://www.instagram.com/reel/DfaD4hCOQoc/) – many
-thanks! This version is written entirely from scratch. The CPU is modeled on the **SAP-1** from
-*Digital Computer Electronics* by Malvino & Brown. The graphics library **LovyanGFX** (FreeBSD
-licence) and, on the web flasher page, the font **Raleway** (SIL Open Font License 1.1) and
-**ESP Web Tools** (Apache License 2.0) have their own licences.
+
+### Licence
+**MIT licence**, © 2026 Christian Holz (file [`LICENSE`](LICENSE)).
+
+> Use, modification and distribution are permitted, including commercially – the copyright notice must be kept.
+
+### Idea and model
+- **Idea:** [Instagram reel by robochacha.pk](https://www.instagram.com/reel/DfaD4hCOQoc/) – many thanks!
+  This version is written entirely from scratch.
+- **CPU:** modeled on the **SAP-1** from *Digital Computer Electronics* by Malvino & Brown.
+
+### Components used
+| Component | Used for | Licence |
+|---|---|---|
+| LovyanGFX | Graphics library in the firmware | FreeBSD |
+| Raleway | Font of the web flasher page (“ScopeClock Sans”) | SIL Open Font License 1.1 |
+| ESP Web Tools | Installing from the browser (web flasher) | Apache License 2.0 |
 
 © Christian Holz
