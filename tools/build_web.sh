@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# Baut mini_cpu für ESP32-C6 und ESP32-S3 und stellt die Web-Flasher-Seite
+# (ESP Web Tools) im Ordner site/ zusammen. Läuft in GitHub Actions und lokal
+# (Git Bash).
+#
+#   bash tools/build_web.sh [ausgabeordner]
+#
+# Umgebungsvariablen:
+#   ARDUINO_CLI   Pfad zu arduino-cli (Standard: arduino-cli aus dem PATH)
+#   BUILD_PREFIX  Präfix der Build-Ordner (Standard: build/). Lokal z. B.
+#                 "$TEMP/", dann werden die Builds von tools/flash.ps1 mitbenutzt.
+#   VERSION       Versionsangabe im Manifest (Standard: kurzer Git-Hash)
+#
+# Flash-Offsets (wie beim Arduino-Upload): Bootloader 0x0, Partitionen 0x8000,
+# boot_app0 0xe000, App 0x10000 – siehe web/manifest.json.
+# Die FQBNs müssen zu tools/board_common.ps1 passen.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+CLI="${ARDUINO_CLI:-arduino-cli}"
+OUT="${1:-site}"
+PREFIX="${BUILD_PREFIX:-build/}"
+VERSION="${VERSION:-$(git rev-parse --short HEAD 2>/dev/null || echo dev)}"
+
+declare -A FQBN=(
+  [esp32c6]="esp32:esp32:esp32c6:CDCOnBoot=cdc"
+  [esp32s3]="esp32:esp32:esp32s3:CDCOnBoot=cdc,FlashSize=16M,PSRAM=opi,PartitionScheme=app3M_fat9M_16MB"
+)
+
+# boot_app0.bin liegt im installierten ESP32-Core
+DATA="$("$CLI" config get directories.data | tr -d '\r')"
+if command -v cygpath >/dev/null 2>&1; then DATA="$(cygpath -u "$DATA")"; fi
+BOOT_APP0="$(ls "$DATA"/packages/esp32/hardware/esp32/*/tools/partitions/boot_app0.bin | sort | tail -n 1)"
+
+rm -rf "$OUT"
+mkdir -p "$OUT"
+for chip in esp32c6 esp32s3; do
+  build="${PREFIX}build_mini_cpu_${chip}"
+  echo "=== $chip -> $build"
+  "$CLI" compile --fqbn "${FQBN[$chip]}" --build-path "$build" mini_cpu
+  dst="$OUT/firmware/$chip"
+  mkdir -p "$dst"
+  cp "$build/mini_cpu.ino.bootloader.bin" "$dst/bootloader.bin"
+  cp "$build/mini_cpu.ino.partitions.bin" "$dst/partitions.bin"
+  cp "$BOOT_APP0"                         "$dst/boot_app0.bin"
+  cp "$build/mini_cpu.ino.bin"            "$dst/mini_cpu.bin"
+done
+
+cp web/index.html docs/mini_cpu.gif "$OUT/"
+sed "s/__VERSION__/$VERSION/" web/manifest.json > "$OUT/manifest.json"
+echo "Fertig: $OUT (Version $VERSION)"
+ls -lR "$OUT"

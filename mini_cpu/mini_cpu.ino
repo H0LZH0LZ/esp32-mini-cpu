@@ -16,6 +16,7 @@
 //   N  nächster Schritt        R  CPU neu starten
 //   1  Zweierpotenzen          2  Reel-Programm
 //   M  Modus Reel <-> SAP-1    S  Screenshot (siehe tools/screenshot.ps1)
+//   Z  Zeitlupe 1/4 an/aus (für Aufnahmen, z. B. tools/make_gif.ps1)
 //   H  Hilfe
 
 #include "lgfx_config.h"
@@ -44,6 +45,8 @@ uint32_t lastMillis = 0;
 
 bool stepRequested       = false;
 bool screenshotRequested = false;
+bool slowMotion          = false;   // Zeitlupe: Animationszeit läuft mit SLOW_MOTION_DIV-tel Tempo
+uint32_t slowRemainder   = 0;       // Rest der ganzzahligen Teilung
 
 // --------------------------------------------------------------------------
 // Serial-Ausgabe
@@ -171,6 +174,10 @@ void handleInput(uint32_t now) {
       case '2': selectProgram(1, now); break;
       case 'M': toggleMode(now); break;
       case 'S': screenshotRequested = true; break;
+      case 'Z':
+        slowMotion = !slowMotion;
+        Serial.println(slowMotion ? F("ZEITLUPE an") : F("ZEITLUPE aus"));
+        break;
       case 'H': case '?': printHelp(); break;
       default: break;
     }
@@ -221,7 +228,15 @@ void loop() {
   lastMillis = now;
 
   handleInput(now);
-  if (!ui.paused) simNow += dt;
+  if (!ui.paused) {
+    if (slowMotion) {               // Zeitlupe: Restzeit mitnehmen, damit nichts verloren geht
+      slowRemainder += dt;
+      simNow        += slowRemainder / SLOW_MOTION_DIV;
+      slowRemainder %= SLOW_MOTION_DIV;
+    } else {
+      simNow += dt;
+    }
+  }
 
   if (ui.singleStep) {
     // Am Ende des Schritts stehen bleiben, bis der nächste angefordert wird

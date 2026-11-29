@@ -1,0 +1,69 @@
+# Baut die Firmware für ESP32-C6 und ESP32-S3 und veröffentlicht die
+# Web-Flasher-Seite (ESP Web Tools) auf GitHub Pages.
+#
+# Einmalig nötig: Repo-Einstellungen -> Pages -> Source: "GitHub Actions".
+# Danach ist die Seite unter https://h0lzh0lz.github.io/esp32c6-mini-cpu/ erreichbar.
+name: Web-Flasher
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "mini_cpu/**"
+      - "web/**"
+      - "docs/mini_cpu.gif"
+      - "tools/build_web.sh"
+      - ".github/workflows/web-flasher.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: arduino/setup-arduino-cli@v2
+
+      - name: Arduino-Daten aus dem Cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.arduino15
+            ~/Arduino/libraries
+          key: arduino-esp32-3.3.1-lovyangfx-1.3.1
+
+      - name: ESP32-Core und LovyanGFX installieren
+        run: |
+          arduino-cli config init --overwrite
+          arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32@3.3.1
+          arduino-cli lib install LovyanGFX@1.3.1
+
+      - name: Firmware und Seite bauen
+        run: bash tools/build_web.sh site
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -7,12 +7,15 @@ RAM, Register, ALU und Ausgabe, Schritt für Schritt (TICK → PC → FETCH → 
 > Nachbau dieses [Instagram-Reels von robochacha.pk](https://www.instagram.com/reel/DfaD4hCOQoc/),
 > angepasst an ein 1,47"-Display im Querformat.
 
-![Mini-CPU im EXECUTE-Schritt (Screenshot vom Board, 2× vergrößert)](docs/screenshot_execute.png)
+![Animation: Die Mini-CPU rechnet Zweierpotenzen (vom Board aufgenommen, Echtzeit)](docs/mini_cpu.gif)
+
+### [▶ Direkt im Browser auf das Board flashen](https://h0lzh0lz.github.io/esp32c6-mini-cpu/)
+Board per USB anstecken, Seite in Chrome oder Edge öffnen, Knopf drücken – fertig.
+Die Seite erkennt ESP32-S3 und ESP32-C6 selbst (ESP Web Tools, WebSerial).
 
 <!-- TODO: Foto vom echten Board einfügen, sobald das Ersatz-Display da ist -->
-![SAP-1-Modus: T4, IR -> MAR (Screenshot vom Board)](docs/screenshot_sap1.png)
-
-*Foto vom Board folgt.*
+*Foto vom Board folgt.* Weitere Screenshots: [EXECUTE](docs/screenshot_execute.png),
+[SAP-1-Modus mit T1–T6](docs/screenshot_sap1.png).
 
 ## Hardware
 Eines dieser Boards – keine Verkabelung nötig. Die Firmware erkennt beim Kompilieren
@@ -38,6 +41,8 @@ Beide: ST7789-Display 172×320, RGB-LED, microSD, BOOT-Taste.
 | `mini_cpu/` | Die CPU-Animation |
 | `tools/flash.ps1` | Kompilieren + Flashen, erkennt Port und Chip automatisch |
 | `tools/screenshot.ps1` | Holt das aktuelle Bild per USB vom Board als PNG |
+| `tools/make_gif.ps1` | Macht aus Screenshots ein animiertes GIF |
+| `web/`, `tools/build_web.sh` | Web-Flasher-Seite; GitHub Actions baut und veröffentlicht sie bei jedem Push |
 | `tools/compare.ps1` | Legt einen Frame aus dem Original-Reel neben einen Screenshot |
 
 ## Schnellstart
@@ -70,6 +75,7 @@ BOOT gedrückt halten, Stick einstecken, BOOT loslassen.
 | Ablauf Reel ↔ SAP-1 (T1–T6) | – | `M` |
 | CPU neu starten | – | `R` |
 | Screenshot | – | `S` (siehe `tools/screenshot.ps1`) |
+| Zeitlupe (4× langsamer) an/aus | – | `Z` |
 
 Im **Reel-Modus** (Standard) läuft jeder Befehl wie im Vorbild ab:
 TICK → PC → FETCH → DECODE → EXECUTE → PC + 1 (bzw. JUMP). Befehle mit RAM-Adresse

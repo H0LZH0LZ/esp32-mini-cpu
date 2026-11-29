@@ -21,7 +21,7 @@ public:
       cfg.freq_read   = 16000000;
       cfg.spi_3wire   = false;
       cfg.use_lock    = true;
-      cfg.dma_channel = SPI_DMA_CH_AUTO;
+      cfg.dma_channel = board::LCD_USE_DMA ? SPI_DMA_CH_AUTO : 0;   // 0 = ohne DMA
       cfg.pin_sclk    = board::LCD_SCLK;
       cfg.pin_mosi    = board::LCD_MOSI;
       cfg.pin_miso    = -1;         // Display wird nur beschrieben

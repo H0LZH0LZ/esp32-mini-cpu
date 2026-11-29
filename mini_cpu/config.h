@@ -12,6 +12,7 @@
 // RAM-Adresse (STA, ADD addr) haben im Reel-Modus 1-2 Execute-Teilschritte mehr.
 static constexpr uint32_t PHASE_MS = 500;
 static constexpr uint32_t STEP_MS  = PHASE_MS;   // (interner Name)
+static constexpr uint32_t SLOW_MOTION_DIV = 4;   // Zeitlupe (Serial "Z"): 4x langsamer
 
 // Ablauf nach dem Start: CpuMode::Reel (wie im Instagram-Vorbild) oder
 // CpuMode::Sap1 (echte SAP-1-Reihenfolge T1-T6). Umschalten per Serial "M".

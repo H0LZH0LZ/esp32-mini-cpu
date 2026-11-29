@@ -17,3 +17,6 @@ Thumbs.db
 
 # Lokale Claude-Code-Einstellungen
 .claude/settings.local.json
+
+# Web-Flasher (wird von tools/build_web.sh erzeugt)
+site/

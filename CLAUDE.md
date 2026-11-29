@@ -17,7 +17,8 @@ unten steht die Phase (TICK / PC / FETCH / DECODE / EXECUTE / PC + 1 / JUMP) plu
   (Datenpakete, Taktwelle, Glitch beim Phasenwechsel, TICK-Puls, OUT-Puls),
   Startbildschirm, LED in der Phasenfarbe, BOOT-Taste, Serial-Befehle, MAR,
   Adressbefehle (STA, ADD addr), zwei Programme, Reel- und SAP-1-Modus.
-  Läuft auf dem C6 mit ~36 fps.
+  Läuft auf dem C6 mit ~32 fps (ohne SPI-DMA, siehe Hardware).
+- Web-Flasher auf GitHub Pages (ESP Web Tools), Vorschau-GIF `docs/mini_cpu.gif`.
 - Optik und Ablauf an das Original-Reel angeglichen (Referenz: `docs/reference/`,
   Vergleichsbilder: `docs/compare/`).
 - **ESP32-C6:** Display beim Versand gebrochen. Chip, Flashen, Serial, RGB-LED
@@ -133,6 +134,9 @@ Wichtige Konventionen:
 | Quelle | waveshare.com/wiki/ESP32-S3-LCD-1.47 | waveshare.com/wiki/ESP32-C6-LCD-1.47 |
 
 Display (beide): ST7789, Controller-RAM 240×320, sichtbar 172×320, SPI2_HOST.
+**SPI-DMA:** auf dem C6 aus (`LCD_USE_DMA = false` in `board.h`). Mit LovyanGFX 1.3.1
+blieb `pushSprite()` per DMA ab dem Nachmittag des 2026-11-29 bei jedem Start hängen
+(Ursache unklar, ohne DMA stabil, ~32 fps). Auf dem S3 vorerst an – beim ersten Test prüfen.
 **Noch auf KEINEM Gerät bestätigt:** Spalten-Offset 34, `invert = true`,
 `rgb_order = false`, Rotation 1.
 
@@ -169,6 +173,24 @@ Serial lesen: Port mit DTR an / RTS aus öffnen, dann wird das Board nicht zurü
 .\tools\compare.ps1 -Reference docs\reference\original_frames_1.jpg -Cell 6 -Shot shot.png -Out cmp.png
 ```
 Protokoll: Board erhält `S`, sendet `#SCREENSHOT w h RGB565BE\n` + w·h·2 Bytes + `\n#END\n`.
+
+GIF (z. B. `docs/mini_cpu.gif`): Zeitlupe (Serial `Z`, 4× langsamer) aufnehmen und in
+Echtzeit abspielen:
+```
+.\tools\screenshot.ps1 -Before "RZ" -Count 200 -Out shots\f.png
+.\tools\make_gif.ps1 -Frames shots\f_*.png -Out docs\mini_cpu.gif -TimeScale 0.25
+```
+Danach die Zeitlupe mit `Z` wieder ausschalten.
+
+## Web-Flasher (GitHub Pages)
+- Seite: https://h0lzh0lz.github.io/esp32c6-mini-cpu/ – `web/index.html` mit ESP Web Tools,
+  `web/manifest.json` (Teile je Chip: Bootloader 0x0, Partitionen 0x8000, boot_app0 0xe000,
+  App 0x10000; der Browser wählt die Firmware passend zum erkannten Chip).
+- `.github/workflows/web-flasher.yml` baut bei jedem Push auf `main` (Änderungen in `mini_cpu/`,
+  `web/`, GIF) beide Firmwares mit Core 3.3.1 / LovyanGFX 1.3.1 und veröffentlicht `site/`.
+- Lokal bauen und testen: `ARDUINO_CLI=… BUILD_PREFIX="$TEMP/" bash tools/build_web.sh`,
+  dann `site/` z. B. mit `python -m http.server` auf localhost ausliefern.
+- Die Teile + Offsets wurden am C6 per esptool (erase + write) geprüft: Board startet.
 
 ## Arbeitsweise
 - Kleine Schritte, nach jedem lauffähigen Stand committen und pushen (Commit-Messages auf Deutsch).
