@@ -56,7 +56,7 @@ section{background:var(--card);border:1px solid var(--line);border-radius:var(--
 .intro{padding:20px;border-top:4px solid var(--acc)}
 .intro img{display:block;width:100%;height:auto;border-radius:var(--rad);background:#000;image-rendering:pixelated}
 /* Display (Emulation bzw. GIF) mit Vollbild: Knopf unten rechts; im Vollbild schwarz hinterlegt und bildschirmfüllend (Seitenverhältnis bleibt) */
-.screen{position:relative}
+.screen{position:relative;cursor:zoom-in}
 .fsbtn{position:absolute;right:10px;bottom:10px;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;
  border:1px solid rgba(255,255,255,.25);border-radius:var(--rad);background:rgba(0,0,0,.6);color:#fff;font:600 13px var(--sans);cursor:pointer;opacity:.85}
 .fsbtn:hover{opacity:1;background:rgba(0,0,0,.8)}
@@ -94,7 +94,6 @@ section{background:var(--card);border:1px solid var(--line);border-radius:var(--
 .screen.fs .fsbtn{top:calc(env(safe-area-inset-top) + 12px);right:calc(env(safe-area-inset-right) + 12px);bottom:auto}
 html.fslock,html.fslock body{overflow:hidden}
 .intro [hidden]{display:none!important}
-.screen.emu:not(.fs) .fsbtn{display:none}   /* mit Emulation: Vollbild über die Knopfleiste */
 .intro b{display:block;font-size:22px;line-height:1.2;margin:16px 0 8px}
 .intro p{margin:0;font-size:14px;color:var(--mute)}
 
@@ -211,16 +210,12 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
     <button type="button" data-k="P" data-s="pause"><span data-l="de">Pause</span><span data-l="en">Pause</span></button>
     <button type="button" data-k="T" data-s="step"><span data-l="de">Einzelschritt</span><span data-l="en">Single step</span></button>
     <button type="button" data-k="N" id="nextBtn"><span data-l="de">Nächster Schritt</span><span data-l="en">Next step</span></button>
+    <button type="button" data-k="Z" data-s="slow"><span data-l="de">Zeitlupe</span><span data-l="en">Slow motion</span></button>
    </div></div>
   <div class="eg"><span class="cap"><span data-l="de">Programm</span><span data-l="en">Program</span></span>
    <div class="seg">
     <button type="button" data-k="1" data-s="p1"><span data-l="de">Zweierpotenzen</span><span data-l="en">Powers of two</span></button>
     <button type="button" data-k="2" data-s="p2"><span data-l="de">Reel-Demo</span><span data-l="en">Reel demo</span></button>
-   </div></div>
-  <div class="eg"><span class="cap"><span data-l="de">Ansicht</span><span data-l="en">View</span></span>
-   <div class="seg">
-    <button type="button" data-k="Z" data-s="slow"><span data-l="de">Zeitlupe</span><span data-l="en">Slow motion</span></button>
-    <button type="button" id="fsBtn2"><span data-l="de">Vollbild</span><span data-l="en">Fullscreen</span></button>
    </div></div>
  </div>
  <p class="emuhint" id="emuHint" hidden><span data-l="de">Läuft im Browser mit dem Code der Firmware (WebAssembly).
@@ -445,14 +440,14 @@ $('sLang').onchange=e=>{root.lang=e.target.value;themeLabels();allLabel();try{lo
 $('sTheme').value=root.dataset.theme||'auto';   // ohne gespeicherte Wahl: dunkel (siehe Kopf)
 $('sTheme').onchange=e=>{const m=e.target.value;if(m==='auto'){delete root.dataset.theme;root.style.colorScheme=''}else{root.dataset.theme=m;root.style.colorScheme=m}
  try{localStorage.setItem('theme',m)}catch(x){}};
-// Display im Vollbild (über die Knöpfe): echtes Vollbild (Fullscreen API), wo nicht verfügbar (iPhone) das ganze Browserfenster
+// Display im Vollbild (Klick aufs Display oder Knopf): echtes Vollbild (Fullscreen API), wo nicht verfügbar (iPhone) das ganze Browserfenster
 {const sc=$('screen'),fsApi=!!(sc.requestFullscreen||sc.webkitRequestFullscreen);
  const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
  const show=on=>{sc.classList.toggle('fs',on);root.classList.toggle('fslock',on)};
  const enter=()=>{show(true);if(fsApi){const r=sc.requestFullscreen?sc.requestFullscreen():sc.webkitRequestFullscreen();if(r&&r.catch)r.catch(()=>{})}};
  const leave=()=>{if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}show(false)};
  const toggle=()=>sc.classList.contains('fs')?leave():enter();
- $('fsBtn').addEventListener('click',toggle);$('fsBtn2').addEventListener('click',toggle);
+ sc.addEventListener('click',toggle);
  ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{if(!fsEl())show(false)}));
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sc.classList.contains('fs'))leave()})}
 // Firmware-Stand aus dem Manifest
