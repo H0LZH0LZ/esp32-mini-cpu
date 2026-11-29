@@ -126,10 +126,10 @@ Wichtige Konventionen:
 - Startbildschirm (`drawSplash`): „ESP32 MINI CPU“ in einer Zeile (Font8x8C64, Größe 2) und
   Untertitel im Grün des Ladebalkens, kein Schatten/Neon. Phasenwort: Überblendung an fester
   Stelle (`PHASE_FADE_MS`), kein seitlicher Versatz.
-- Wie im Original (Video vom 2026-11-29 ausgewertet): TICK-Punkt läuft von CLOCK zum Chip, erst
-  dann leuchtet das Gehäuse (`TICK_DOT_END`); RAM leuchtet bei PC/IR → MAR erst bei Ankunft der
+- Wie im Original (Video vom 2026-11-29 ausgewertet): RAM leuchtet bei PC/IR → MAR erst bei Ankunft der
   Adresse; IR ist beim FETCH leer bis zur Ankunft; Pakete blenden ein/aus (`PACKET_FADE` = 40 % des Wegs);
   Erklärzeile unten blendet ein (`INFO_FADE_END`, Tippen war zu unruhig); CU-Text gelb.
+  Bewusst weggelassen: der gelbe TICK-Punkt von CLOCK zum Chip (zu unruhig, Bedeutung unklar).
 - CU-Kasten: im Ruhezustand „CONTROL / UNIT“, mit Operation nur „CU“ oben links (wie PC/IR/A/B);
   Operationen (`s.op`) höchstens 7 Zeichen, sonst eng am Rahmen (`A = A+B`, `[15]=A`, `A+=[15]`).
 - Abstände zum (aktiv doppelten) Rahmen: Beschriftung oben links `LABEL_DX/DY` = 4, RAM-Markierung

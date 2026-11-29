@@ -121,9 +121,6 @@ constexpr float PACKET_FADE   = 0.4f;    // Pakete blenden über die ersten/letz
 constexpr float ADD_IN_START  = 0.04f, ADD_IN_END = 0.26f;   // Operanden-Pakete
 constexpr float ADD_PLUS_AT   = 0.22f;                       // ab hier "+" in der ALU
 constexpr float ADD_OUT_START = 0.36f;                       // Ergebnis-Paket (bis PACKET_END)
-// TICK: gelber Punkt läuft von CLOCK zum Chip, erst dann leuchtet das Gehäuse
-constexpr float TICK_DOT_END  = 0.3f;
-constexpr int   TICK_LANE_Y   = 18;      // y der Strecke über dem Chip
 constexpr float CU_TYPE_END = 0.6f;      // CU-Operation ist nach 60 % der Phase fertig getippt
 constexpr uint32_t PHASE_FADE_MS = 150;   // Überblendung beim Phasenwechsel (Wort bleibt an seiner Stelle)
 

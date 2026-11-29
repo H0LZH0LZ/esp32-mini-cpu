@@ -102,9 +102,6 @@ static const Pt P_ALU_A[]  = {{ALU_X0, ROW2_CY}, {BUS_X, ROW2_CY}, {BUS_X, ROW1_
 static const Pt P_A_OUT[]  = {{COL_RR, ROW1_CY}, {OUT_X, ROW1_CY}};
 static const Pt P_IR_PC[]  = {{COL_LR, ROW2_CY}, {BUS_X, ROW2_CY}, {BUS_X, ROW1_CY}, {COL_LR, ROW1_CY}};
 
-// TICK: von CLOCK über den Chip zu dessen Oberkante
-static const Pt P_TICK[] = {{CLK_LABEL_X + 15, CLK_LABEL_Y + 9}, {CLK_LABEL_X + 15, TICK_LANE_Y},
-                            {CHIP_X + CHIP_W / 2, TICK_LANE_Y}, {CHIP_X + CHIP_W / 2, CHIP_Y - PIN_LEN}};
 // ADD: Operanden aus A (oben) und B (unten) in die ALU
 static const Pt P_A_ALU[] = {{ALU_IN_X, ROW1_Y + ROW1_H - 4}, {ALU_IN_X, ROW2_CY - 6}};
 static const Pt P_B_ALU[] = {{ALU_IN_X, ROW3_Y + 4}, {ALU_IN_X, ROW2_CY + 6}};
@@ -251,11 +248,6 @@ static float tickGlow(const CpuState& s, float progress) {
   return 1.0f - (1.0f - TICK_GLOW_MIN) * smooth(progress);
 }
 
-// Chip-Gehäuse: leuchtet erst, wenn der Takt-Punkt angekommen ist
-static float chipGlow(const CpuState& s, float progress) {
-  if (s.phase != Phase::Tick || progress < TICK_DOT_END) return 0;
-  return 1.0f - (1.0f - TICK_GLOW_MIN) * smooth((progress - TICK_DOT_END) / (1.0f - TICK_DOT_END));
-}
 
 // ------------------------------------------------------------------ CLOCK
 void Renderer::drawClock(const CpuState& s, float progress, uint32_t simNow,
@@ -425,8 +417,8 @@ void Renderer::drawMar(const CpuState& s, float progress) {
 
 // ------------------------------------------------------------------ Chip
 void Renderer::drawChip(const CpuState& s, float progress) {
-  // TICK: Gehäuse und Pins leuchten gelb auf, sobald der Takt-Punkt ankommt
-  const float glow = chipGlow(s, progress);
+  // TICK: Gehäuse und Pins leuchten gelb auf
+  const float glow = tickGlow(s, progress);
   const uint32_t body = blend(C::CHIP, C::YELLOW, glow);
   const uint32_t pin  = blend(C::PIN, C::YELLOW, glow);
 
@@ -734,15 +726,6 @@ static void drawPacketAt(LGFX_Sprite& g_, const Path& path, float t, const char*
 
 void Renderer::drawPacket(const CpuState& s, float progress) {
   char label[8];
-
-  // TICK: gelber Punkt von CLOCK zum Chip
-  if (s.phase == Phase::Tick && progress < TICK_DOT_END) {
-    const float t = progress / TICK_DOT_END;
-    const float alpha = packetAlpha(t);
-    int x, y;
-    pointOnPath({P_TICK, 4}, smooth(t), x, y);
-    g_.fillRoundRect(x - 2, y - 2, 5, 5, 2, blend(C::BG, C::YELLOW, alpha));
-  }
 
   // ADD: erst laufen A und B in die ALU
   if (s.transfer == Transfer::AluToA && progress >= ADD_IN_START && progress < ADD_IN_END) {
