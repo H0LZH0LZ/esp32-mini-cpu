@@ -6,7 +6,8 @@
 //   cpu.h/.cpp    CPU-Logik als Zustandsautomat (ohne Grafik)
 //   layout.h      Koordinaten und Farben
 //   render.h/.cpp Zeichnet den Zustand der CPU
-//   led.h/.cpp    Grüner Herzschlag der RGB-LED im Takt
+//   led.h/.cpp    Herzschlag der RGB-LED im Takt, in der Phasenfarbe
+//   seg7.h/.cpp   7-Segment-Ziffern für PC, A, B, OUT
 //   button.h/.cpp BOOT-Taste: kurz = Pause/Weiter, lang = Einzelschritt-Modus
 //
 // Serial (115200 Baud) – Befehle als einzelnes Zeichen senden:
@@ -35,7 +36,7 @@ UiStatus     ui;
 // Animationszeit: läuft nur, wenn nicht pausiert. So bleibt bei Pause alles
 // exakt stehen (auch Datenpakete und Taktwelle) und läuft danach nahtlos weiter.
 uint32_t simNow     = 0;
-uint32_t stepStart  = 0;   // simNow beim Beginn des aktuellen Mikroschritts
+uint32_t stepStart  = 0;   // simNow beim Beginn der aktuellen Phase
 uint32_t lastMillis = 0;
 
 bool stepRequested       = false;
@@ -75,11 +76,27 @@ void sendScreenshot() {
 // --------------------------------------------------------------------------
 // Ablaufsteuerung
 // --------------------------------------------------------------------------
+// LED-Farbe je Phase. Abgestimmt auf die WS2812: Grün leuchtet dort viel
+// stärker als Rot, daher z. B. Gelb mit wenig Grün.
+LedColor ledColorFor(Phase p) {
+  switch (p) {
+    case Phase::Tick:     return {255, 150,   0};   // Gelb
+    case Phase::Pc:       return {  0, 200, 255};   // Cyan
+    case Phase::Fetch:    return {  0, 255,   0};   // Grün
+    case Phase::Decode:   return {255,  70,   0};   // Orange
+    case Phase::Execute:  return {255,   0, 200};   // Magenta
+    case Phase::PcInc:    return {  0, 200, 255};   // Cyan
+    case Phase::Jump:     return {  0, 200, 255};   // Cyan
+    case Phase::Overflow: return {255,   0,   0};   // Rot
+  }
+  return {255, 255, 255};
+}
+
 void doStep(uint32_t newStepStart, uint32_t realNow) {
   const CpuState& s = cpu.step();
   stepStart = newStepStart;
   clockTrace.addTick(stepStart);
-  led.beat(realNow);
+  led.beat(realNow, ledColorFor(s.phase));
   logStep(s);
 }
 
@@ -154,7 +171,7 @@ void setup() {
 
   Serial.println();
   Serial.println(F("=== MINI CPU ==="));
-  Serial.printf("Programm: %u Befehle, Takt: %lu ms pro Mikroschritt\n",
+  Serial.printf("Programm: %u Befehle, Takt: %lu ms pro Phase\n",
                 PROGRAM_LENGTH, (unsigned long)STEP_MS);
   printHelp();
 

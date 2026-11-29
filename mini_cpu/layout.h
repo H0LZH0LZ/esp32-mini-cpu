@@ -34,7 +34,7 @@ constexpr int CLK_WAVE_X0  = 40;
 constexpr int CLK_WAVE_X1  = 316;
 constexpr int CLK_WAVE_HI  = 4;    // y der High-Linie
 constexpr int CLK_WAVE_LO  = 13;   // y der Low-Linie
-constexpr int CLK_VISIBLE_STEPS = 4;  // so viele Takte passen auf die Welle
+constexpr int CLK_VISIBLE_STEPS = 8;  // so viele Takte passen auf die Welle
 
 // ---------------------------------------------------------------- RAM (links)
 constexpr int RAM_X = 2,  RAM_Y = 22, RAM_W = 68, RAM_H = 116;
@@ -46,7 +46,9 @@ constexpr int RAM_TEXT_X  = RAM_X + 4;
 
 // ---------------------------------------------------------------- CPU-Chip (Mitte)
 constexpr int CHIP_X = 98, CHIP_Y = 24, CHIP_W = 138, CHIP_H = 112;
-constexpr int CHIP_RADIUS = 3;
+constexpr int CHIP_RADIUS = 6;
+constexpr int BOX_RADIUS  = 4;   // abgerundete Ecken aller Kästen (passt zum runden Display-Rand)
+constexpr int ROW_RADIUS  = 3;   // Markierung der RAM-Zeile
 constexpr int PIN_LEN = 3, PIN_THICK = 2, PIN_PITCH = 8, PIN_MARGIN = 6;
 
 constexpr int BUS_X      = 168;    // interner Bus (senkrecht)
@@ -64,7 +66,7 @@ constexpr int ROW3_Y = 104, ROW3_H = 28;  // CU, B
 
 // Textzeilen in der CONTROL UNIT (relativ zu ROW3_Y)
 constexpr int CU_IDLE1_Y = 6,  CU_IDLE2_Y = 16;                   // nur "CONTROL UNIT"
-constexpr int CU_LINE1_Y = 2,  CU_LINE2_Y = 10, CU_LINE3_Y = 19;  // + Operation
+constexpr int CU_OP_LABEL_Y = 5, CU_OP_Y = 16;                    // "CTRL UNIT" + Operation
 
 constexpr int ROW1_CY = ROW1_Y + ROW1_H / 2;  // 44 – ADDR-Leitung, PC/A-Anschluss
 constexpr int ROW2_CY = ROW2_Y + ROW2_H / 2;  // 81 – DATA-Leitung, IR/ALU-Anschluss
@@ -81,7 +83,7 @@ constexpr int OUT_X = 246, OUT_Y = 22, OUT_W = 72, OUT_H = 116;
 constexpr int OUT_TITLE_Y = OUT_Y + 4;
 constexpr int OUT_NUM_CY  = OUT_Y + 58;
 constexpr int OUT_BIN_Y   = OUT_Y + 92;
-constexpr float OUT_NUM_SCALE = 0.6f;    // Font7 (7-Segment) skaliert
+constexpr int OUT_SEG_H = 32;            // Ziffernhöhe der 7-Segment-Anzeige in OUT
 
 // ---------------------------------------------------------------- Phase (unten)
 constexpr int BOTTOM_LINE_Y = 141;
@@ -89,7 +91,7 @@ constexpr int PHASE_X = 4,   PHASE_Y = 149;   // Font8x8C64, Größe 2
 constexpr int INFO_X  = 136, INFO_Y  = 153;   // Font8x8C64, Größe 1
 
 // ---------------------------------------------------------------- Werte-Schrift
-constexpr float REG_NUM_SCALE = 0.45f;   // PC, A, B in Font7
+constexpr int REG_SEG_H = 20;            // Ziffernhöhe in PC, A, B
 
 // ---------------------------------------------------------------- Animation
 // Anteile eines Mikroschritts (0..1)
@@ -97,7 +99,11 @@ constexpr float PACKET_START = 0.08f;  // Datenpaket startet
 constexpr float PACKET_END   = 0.62f;  // ... und kommt an; Zielwert wechselt
 constexpr float NOBUS_ARRIVE = 0.25f;  // Wertwechsel bei Schritten ohne Leitung (PC++)
 constexpr float FLASH_LEN    = 0.30f;  // Aufblitzen eines neuen Werts
-constexpr float OUT_PULSE_LEN = 0.38f; // Pulsieren von OUT bei neuer Ausgabe
+constexpr float OUT_PULSE_LEN = 0.55f; // OUT hell gelb hinterlegt, dann abklingen
+constexpr float TICK_GLOW_MIN = 0.35f; // TICK: gelber Puls klingt bis auf diesen Rest ab
+constexpr uint32_t PHASE_GLITCH_MS = 150; // Überblendung beim Phasenwechsel
+constexpr uint32_t GLITCH_JITTER_MS = 30; // Takt des seitlichen Zitterns
+constexpr int GLITCH_DX = 3;              // Versatz in Pixeln
 
 }  // namespace L
 

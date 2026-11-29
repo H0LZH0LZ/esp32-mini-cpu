@@ -1,6 +1,7 @@
 #include "render.h"
 #include "layout.h"
 #include "config.h"
+#include "seg7.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -159,12 +160,17 @@ static int aluEdgeY(int x, bool top) {
 // aktiv hell mit doppeltem Rahmen und leicht gefülltem Hintergrund (Glow)
 void Renderer::drawBox(int x, int y, int w, int h, bool active, uint32_t color) {
   if (active) {
-    g_.fillRect(x, y, w, h, blend(C::BG, color, 0.18f));
-    g_.drawRect(x, y, w, h, color);
-    g_.drawRect(x + 1, y + 1, w - 2, h - 2, color);
+    g_.fillRoundRect(x, y, w, h, BOX_RADIUS, blend(C::BG, color, 0.18f));
+    g_.drawRoundRect(x, y, w, h, BOX_RADIUS, color);
+    g_.drawRoundRect(x + 1, y + 1, w - 2, h - 2, BOX_RADIUS - 1, color);
   } else {
-    g_.drawRect(x, y, w, h, blend(C::BG, color, C::DIM));
+    g_.drawRoundRect(x, y, w, h, BOX_RADIUS, blend(C::BG, color, C::DIM));
   }
+}
+
+// Innenfläche eines Kastens füllen (Aufblitzen), passend zu den runden Ecken
+static void fillInner(LGFX_Sprite& g, int x, int y, int w, int h, uint32_t col) {
+  g.fillRoundRect(x + 2, y + 2, w - 4, h - 4, BOX_RADIUS - 2, col);
 }
 
 // Beschriftung in Identitätsfarbe: aktiv voll, inaktiv etwas gedämpft
@@ -201,25 +207,43 @@ void Renderer::drawFrame(const Cpu& cpu, float progress, uint32_t simNow,
                          const ClockTrace& clock, const UiStatus& ui) {
   const CpuState& s = cpu.state();
   g_.fillScreen(C::BG);
-  drawClock(s, simNow, clock, ui);
+  drawClock(s, progress, simNow, clock, ui);
   drawRam(cpu, s);
-  drawChip();
+  drawChip(s, progress);
   drawWires(s, progress);
   drawRegisters(s, progress);
   drawAlu(s);
   drawOut(s, progress);
   drawPacket(s, progress);
-  drawPhase(s);
+  drawPhase(s, progress);
+}
+
+// TICK: gelber Puls, der während der Phase abklingt (0 = kein TICK)
+static float tickGlow(const CpuState& s, float progress) {
+  if (s.phase != Phase::Tick) return 0;
+  return 1.0f - (1.0f - TICK_GLOW_MIN) * smooth(progress);
 }
 
 // ------------------------------------------------------------------ CLOCK
-void Renderer::drawClock(const CpuState& s, uint32_t simNow, const ClockTrace& clock,
-                         const UiStatus& ui) {
-  (void)s;
+void Renderer::drawClock(const CpuState& s, float progress, uint32_t simNow,
+                         const ClockTrace& clock, const UiStatus& ui) {
   g_.setFont(&fonts::Font0);
   g_.setTextSize(1);
   g_.setTextDatum(textdatum_t::top_left);
-  g_.setTextColor(C::TEXT);
+
+  // TICK: CLOCK bekommt einen gelben Kasten
+  const float glow = tickGlow(s, progress);
+  if (glow > 0) {
+    constexpr int PAD = 2, LABEL_W = 5 * 6;   // "CLOCK" in Font0
+    const uint32_t col = blend(C::BG, C::YELLOW, glow);
+    g_.fillRoundRect(CLK_LABEL_X - PAD, CLK_LABEL_Y - PAD - 1, LABEL_W + 2 * PAD - 1, 8 + 2 * PAD + 1,
+                     ROW_RADIUS, blend(C::BG, C::YELLOW, 0.25f * glow));
+    g_.drawRoundRect(CLK_LABEL_X - PAD, CLK_LABEL_Y - PAD - 1, LABEL_W + 2 * PAD - 1, 8 + 2 * PAD + 1,
+                     ROW_RADIUS, col);
+    g_.setTextColor(blend(C::TEXT, C::YELLOW, glow));
+  } else {
+    g_.setTextColor(C::TEXT);
+  }
   g_.drawString("CLOCK", CLK_LABEL_X, CLK_LABEL_Y);
 
   // Die Welle zeigt die letzten CLK_VISIBLE_STEPS Takte; rechts ist "jetzt".
@@ -245,8 +269,8 @@ void Renderer::drawClock(const CpuState& s, uint32_t simNow, const ClockTrace& c
   const char* mode = ui.singleStep ? "STEP" : (ui.paused ? "PAUSE" : nullptr);
   if (mode) {
     constexpr int BOX_W = 46, BOX_H = 14;
-    g_.fillRect(SCREEN_W - BOX_W, 1, BOX_W, BOX_H, C::BG);
-    g_.drawRect(SCREEN_W - BOX_W, 1, BOX_W, BOX_H, C::RED);
+    g_.fillRoundRect(SCREEN_W - BOX_W, 1, BOX_W, BOX_H, ROW_RADIUS, C::BG);
+    g_.drawRoundRect(SCREEN_W - BOX_W, 1, BOX_W, BOX_H, ROW_RADIUS, C::RED);
     g_.setFont(&fonts::Font8x8C64);
     g_.setTextDatum(textdatum_t::middle_center);
     g_.setTextColor(C::RED);
@@ -284,10 +308,10 @@ void Renderer::drawRam(const Cpu& cpu, const CpuState& s) {
     const int ry = cy - RAM_ROW_H / 2 + 2;
     if (addr == s.ramAddr) {
       if (ramActive) {      // RAM wird gerade gelesen: Zeile gelb hinterlegt
-        g_.fillRect(RAM_X + 2, ry, RAM_W - 4, RAM_ROW_H - 3, C::RAM_COL);
+        g_.fillRoundRect(RAM_X + 2, ry, RAM_W - 4, RAM_ROW_H - 3, ROW_RADIUS, C::RAM_COL);
         g_.setTextColor(C::BG);
       } else {              // aktueller Befehl: gelber Rahmen, heller Text
-        g_.drawRect(RAM_X + 2, ry, RAM_W - 4, RAM_ROW_H - 3, blend(C::BG, C::RAM_COL, 0.7f));
+        g_.drawRoundRect(RAM_X + 2, ry, RAM_W - 4, RAM_ROW_H - 3, ROW_RADIUS, blend(C::BG, C::RAM_COL, 0.7f));
         g_.setTextColor(C::VALUE);
       }
     } else {
@@ -298,16 +322,22 @@ void Renderer::drawRam(const Cpu& cpu, const CpuState& s) {
 }
 
 // ------------------------------------------------------------------ Chip
-void Renderer::drawChip() {
-  g_.drawRoundRect(CHIP_X, CHIP_Y, CHIP_W, CHIP_H, CHIP_RADIUS, C::CHIP);
+void Renderer::drawChip(const CpuState& s, float progress) {
+  // TICK: Gehäuse und Pins leuchten gelb auf
+  const float glow = tickGlow(s, progress);
+  const uint32_t body = blend(C::CHIP, C::YELLOW, glow);
+  const uint32_t pin  = blend(C::PIN, C::YELLOW, glow);
+
+  g_.drawRoundRect(CHIP_X, CHIP_Y, CHIP_W, CHIP_H, CHIP_RADIUS, body);
+  if (glow > 0) g_.drawRoundRect(CHIP_X + 1, CHIP_Y + 1, CHIP_W - 2, CHIP_H - 2, CHIP_RADIUS - 1, body);
   // Pins rundherum
   for (int x = CHIP_X + PIN_MARGIN; x < CHIP_X + CHIP_W - PIN_MARGIN; x += PIN_PITCH) {
-    g_.fillRect(x, CHIP_Y - PIN_LEN, PIN_THICK, PIN_LEN, C::PIN);
-    g_.fillRect(x, CHIP_Y + CHIP_H, PIN_THICK, PIN_LEN, C::PIN);
+    g_.fillRect(x, CHIP_Y - PIN_LEN, PIN_THICK, PIN_LEN, pin);
+    g_.fillRect(x, CHIP_Y + CHIP_H, PIN_THICK, PIN_LEN, pin);
   }
   for (int y = CHIP_Y + PIN_MARGIN; y < CHIP_Y + CHIP_H - PIN_MARGIN; y += PIN_PITCH) {
-    g_.fillRect(CHIP_X - PIN_LEN, y, PIN_LEN, PIN_THICK, C::PIN);
-    g_.fillRect(CHIP_X + CHIP_W, y, PIN_LEN, PIN_THICK, C::PIN);
+    g_.fillRect(CHIP_X - PIN_LEN, y, PIN_LEN, PIN_THICK, pin);
+    g_.fillRect(CHIP_X + CHIP_W, y, PIN_LEN, PIN_THICK, pin);
   }
 }
 
@@ -355,18 +385,14 @@ void Renderer::drawWires(const CpuState& s, float progress) {
 // Zeichnet ein Register mit Beschriftung (Identitätsfarbe) und großem weißem Wert
 static void drawRegister(LGFX_Sprite& g, const char* label, int x, int y, int w, int h,
                          const char* valueText, uint32_t identity, bool active, float flash) {
-  if (flash > 0) g.fillRect(x + 2, y + 2, w - 4, h - 4, blend(blend(C::BG, identity, 0.18f), identity, 0.6f * flash));
+  if (flash > 0) fillInner(g, x, y, w, h, blend(blend(C::BG, identity, 0.18f), identity, 0.6f * flash));
   g.setFont(&fonts::Font0);
   g.setTextSize(1);
   g.setTextDatum(textdatum_t::top_left);
   g.setTextColor(labelColor(identity, active));
   g.drawString(label, x + 3, y + 3);
 
-  g.setFont(&fonts::Font7);
-  g.setTextSize(REG_NUM_SCALE);
-  g.setTextDatum(textdatum_t::middle_right);
-  g.setTextColor(C::VALUE);
-  g.drawString(valueText, x + w - 4, y + h / 2 + 1);
+  seg7Draw(g, valueText, x + w - 5, y + h / 2 + 1, REG_SEG_H, Seg7Align::Right, C::VALUE);
 }
 
 void Renderer::drawRegisters(const CpuState& s, float progress) {
@@ -401,8 +427,8 @@ void Renderer::drawRegisters(const CpuState& s, float progress) {
   drawBox(COL_L_X, ROW2_Y, COL_L_W, ROW2_H, act, C::IR_COL);
   const float irFlash = flashAmount(s.prev.ir != s.regs.ir, progress, arrive, FLASH_LEN);
   if (irFlash > 0) {
-    g_.fillRect(COL_L_X + 2, ROW2_Y + 2, COL_L_W - 4, ROW2_H - 4,
-                blend(blend(C::BG, C::IR_COL, 0.18f), C::IR_COL, 0.6f * irFlash));
+    fillInner(g_, COL_L_X, ROW2_Y, COL_L_W, ROW2_H,
+              blend(blend(C::BG, C::IR_COL, 0.18f), C::IR_COL, 0.6f * irFlash));
   }
   const Opcode op = Opcode(r.ir >> 4);
   const uint8_t operand = r.ir & 0x0F;
@@ -429,11 +455,11 @@ void Renderer::drawRegisters(const CpuState& s, float progress) {
   const int cuCx = COL_L_X + COL_L_W / 2;
   g_.setTextColor(labelColor(C::CU_COL, act));
   if (s.showOp) {
-    // DECODE / EXECUTE: Die CU zeigt, welche Operation sie gerade steuert
-    g_.drawString("CONTROL", cuCx, ROW3_Y + CU_LINE1_Y);
-    g_.drawString("UNIT", cuCx, ROW3_Y + CU_LINE2_Y);
+    // DECODE / EXECUTE: Die CU zeigt, welche Operation sie gerade steuert.
+    // Drei Zeilen passen nicht in 28 px, daher kurz "CTRL UNIT" + Operation.
+    g_.drawString("CTRL UNIT", cuCx, ROW3_Y + CU_OP_LABEL_Y);
     g_.setTextColor(C::VALUE);
-    g_.drawString(s.op, cuCx, ROW3_Y + CU_LINE3_Y);
+    g_.drawString(s.op, cuCx, ROW3_Y + CU_OP_Y);
   } else {
     g_.drawString("CONTROL", cuCx, ROW3_Y + CU_IDLE1_Y);
     g_.drawString("UNIT", cuCx, ROW3_Y + CU_IDLE2_Y);
@@ -484,32 +510,33 @@ void Renderer::drawOut(const CpuState& s, float progress) {
   const float pulse = flashAmount(changed, progress, arrive, OUT_PULSE_LEN);
 
   drawBox(OUT_X, OUT_Y, OUT_W, OUT_H, act, C::OUT_COL);
-  // Leuchtender Rand beim Pulsieren
-  for (int i = 1; i <= 3 && pulse > 0; i++) {
-    g_.drawRect(OUT_X - i, OUT_Y - i, OUT_W + 2 * i, OUT_H + 2 * i,
-                blend(C::BG, C::OUT_COL, pulse * (1.0f - i / 4.0f)));
+  // Neuer Wert: Kasten hell gelb hinterlegt, dann abklingen; dazu leuchtender Rand
+  if (pulse > 0) {
+    fillInner(g_, OUT_X, OUT_Y, OUT_W, OUT_H, blend(blend(C::BG, C::OUT_COL, 0.18f), C::OUT_COL, 0.85f * pulse));
+    for (int i = 1; i <= 3; i++) {
+      g_.drawRoundRect(OUT_X - i, OUT_Y - i, OUT_W + 2 * i, OUT_H + 2 * i, BOX_RADIUS + i,
+                       blend(C::BG, C::OUT_COL, pulse * (1.0f - i / 4.0f)));
+    }
   }
+  // Auf hellem Grund wird die Schrift dunkel, damit sie lesbar bleibt
+  const uint32_t fg = blend(C::OUT_COL, C::BG, pulse);
 
   g_.setFont(&fonts::Font8x8C64);
   g_.setTextSize(1);
   g_.setTextDatum(textdatum_t::top_center);
-  g_.setTextColor(C::OUT_COL);
+  g_.setTextColor(fg);
   g_.drawString("OUT", OUT_X + OUT_W / 2, OUT_TITLE_Y);
-  g_.drawFastHLine(OUT_X + 2, OUT_TITLE_Y + 11, OUT_W - 4, blend(C::BG, C::OUT_COL, C::DIM));
+  g_.drawFastHLine(OUT_X + 3, OUT_TITLE_Y + 11, OUT_W - 6, blend(blend(C::BG, C::OUT_COL, C::DIM), C::BG, pulse));
 
   char buf[12];
   snprintf(buf, sizeof(buf), "%u", value);
-  g_.setFont(&fonts::Font7);
-  g_.setTextSize(OUT_NUM_SCALE * (1.0f + 0.12f * pulse));
-  g_.setTextDatum(textdatum_t::middle_center);
-  g_.setTextColor(C::OUT_COL);
-  g_.drawString(buf, OUT_X + OUT_W / 2, OUT_NUM_CY);
+  seg7Draw(g_, buf, OUT_X + OUT_W / 2, OUT_NUM_CY, OUT_SEG_H, Seg7Align::Center, fg);
 
   formatBinary(value, buf);
   g_.setFont(&fonts::Font0);
   g_.setTextSize(1);
   g_.setTextDatum(textdatum_t::top_center);
-  g_.setTextColor(C::DIM_TEXT);
+  g_.setTextColor(blend(C::DIM_TEXT, C::BG, pulse));
   g_.drawString(buf, OUT_X + OUT_W / 2, OUT_BIN_Y);
 }
 
@@ -538,15 +565,29 @@ void Renderer::drawPacket(const CpuState& s, float progress) {
 }
 
 // ------------------------------------------------------------------ Phase
-void Renderer::drawPhase(const CpuState& s) {
+void Renderer::drawPhase(const CpuState& s, float progress) {
   const uint32_t col = phaseColor(s.phase);
   g_.drawFastHLine(0, BOTTOM_LINE_Y, SCREEN_W, blend(C::BG, C::TEXT, 0.2f));
 
   g_.setFont(&fonts::Font8x8C64);
   g_.setTextSize(2);
   g_.setTextDatum(textdatum_t::top_left);
-  g_.setTextColor(col);
-  g_.drawString(phaseName(s.phase), PHASE_X, PHASE_Y);
+
+  // Phasenwechsel mit Glitch: altes Wort verblasst leicht versetzt, das neue
+  // zittert seitlich ein und wird dabei heller (wie im Original "PC + 1" über "EXECUTE")
+  const uint32_t elapsed = uint32_t(progress * STEP_MS);
+  if (elapsed < PHASE_GLITCH_MS && s.prevPhase != s.phase) {
+    const float k = float(elapsed) / PHASE_GLITCH_MS;   // 0 -> 1
+    g_.setTextColor(blend(C::BG, phaseColor(s.prevPhase), 0.75f * (1.0f - k)));
+    g_.drawString(phaseName(s.prevPhase), PHASE_X + GLITCH_DX, PHASE_Y - 1);
+    const int dir = (elapsed / GLITCH_JITTER_MS) % 2 ? 1 : -1;
+    const int dx  = int(dir * GLITCH_DX * (1.0f - k) + 0.5f * dir);
+    g_.setTextColor(blend(C::BG, col, 0.5f + 0.5f * k));
+    g_.drawString(phaseName(s.phase), PHASE_X + dx, PHASE_Y);
+  } else {
+    g_.setTextColor(col);
+    g_.drawString(phaseName(s.phase), PHASE_X, PHASE_Y);
+  }
 
   g_.setTextSize(1);
   g_.setTextColor(C::TEXT);

@@ -13,17 +13,17 @@ static float pulse(uint32_t t, uint32_t start) {
 }
 
 void HeartbeatLed::begin() {
-  rgbLedWrite(pin_, 0, LED_BASE, 0);
-  lastLevel_ = LED_BASE;
+  write(LED_BASE);
 }
 
-void HeartbeatLed::beat(uint32_t now) {
+void HeartbeatLed::beat(uint32_t now, LedColor color) {
+  color_     = color;
   beatStart_ = now;
   beating_   = true;
 }
 
 void HeartbeatLed::update(uint32_t now) {
-  int level = LED_BASE;
+  float level = LED_BASE;
   if (beating_) {
     const uint32_t t = now - beatStart_;
     if (t >= LED_BEAT2_MS + LED_PULSE_MS) {
@@ -31,17 +31,27 @@ void HeartbeatLed::update(uint32_t now) {
     } else {
       const float p1 = pulse(t, LED_BEAT1_MS) * LED_PEAK;
       const float p2 = pulse(t, LED_BEAT2_MS) * LED_PEAK2;
-      level = max(int(LED_BASE), int(max(p1, p2) + 0.5f));
+      level = max(LED_BASE, max(p1, p2));
     }
   }
-  if (level != lastLevel_) {
-    rgbLedWrite(pin_, 0, level, 0);   // nur Grün
-    lastLevel_ = level;
+  write(level);
+}
+
+// Farbe mit Helligkeit level (0..1) und LED_MAX ausgeben – nur bei Änderung
+void HeartbeatLed::write(float level) {
+  const float k = level * LED_MAX / 255.0f;
+  const uint8_t r = uint8_t(color_.r * k + 0.5f);
+  const uint8_t g = uint8_t(color_.g * k + 0.5f);
+  const uint8_t b = uint8_t(color_.b * k + 0.5f);
+  const uint32_t packed = (uint32_t(r) << 16) | (uint32_t(g) << 8) | b;
+  if (packed != last_) {
+    rgbLedWrite(pin_, r, g, b);
+    last_ = packed;
   }
 }
 
 void HeartbeatLed::off() {
   rgbLedWrite(pin_, 0, 0, 0);
-  lastLevel_ = 0;
-  beating_   = false;
+  last_    = 0;
+  beating_ = false;
 }

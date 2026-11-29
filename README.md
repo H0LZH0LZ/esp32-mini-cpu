@@ -39,13 +39,14 @@ RAM, Register, ALU und Ausgabe, Schritt für Schritt (FETCH → EXECUTE → JUMP
 | CPU neu starten | – | `R` |
 | Screenshot | – | `S` (siehe `tools/screenshot.ps1`) |
 
-Die RGB-LED glimmt grün und schlägt bei jedem Takt wie ein Herz („lub-dub“).
-Auf der seriellen Konsole erscheint jeder Mikroschritt, z. B.
-`[F1] PC sends addr 03 | PC=03 A=35 B=3 OUT=32 IR=30`.
+Jeder Befehl läuft in sechs Phasen ab: TICK → PC → FETCH → DECODE → EXECUTE → PC + 1
+(bzw. JUMP). Die RGB-LED schlägt bei jedem Takt wie ein Herz („lub-dub“), in der Farbe
+der Phase. Auf der seriellen Konsole erscheint jede Phase, z. B.
+`[PC      ] PC sends addr 03     | PC=03 A=35 B=3 OUT=32 IR=30`.
 
 ## Anpassen
 - **Programm:** `mini_cpu/program.h` – Befehle `LDA n`, `LDB n`, `ADD`, `OUT`, `JMP n`, `NOP`
-- **Tempo:** `STEP_MS` in `mini_cpu/config.h` (Standard 800 ms pro Mikroschritt)
+- **Tempo:** `INSTRUCTION_MS` in `mini_cpu/config.h` (Standard 3 s pro Befehl = 0,5 s pro Phase)
 - **Überlauf:** `RESTART_ON_OVERFLOW` in `mini_cpu/config.h`
 
 ## Programm der Mini-CPU

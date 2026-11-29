@@ -35,15 +35,16 @@ public:
                  const ClockTrace& clock, const UiStatus& ui);
 
 private:
-  void drawClock(const CpuState& s, uint32_t simNow, const ClockTrace& clock, const UiStatus& ui);
+  void drawClock(const CpuState& s, float progress, uint32_t simNow, const ClockTrace& clock,
+                 const UiStatus& ui);
   void drawRam(const Cpu& cpu, const CpuState& s);
-  void drawChip();
+  void drawChip(const CpuState& s, float progress);
   void drawWires(const CpuState& s, float progress);
   void drawRegisters(const CpuState& s, float progress);
   void drawAlu(const CpuState& s);
   void drawOut(const CpuState& s, float progress);
   void drawPacket(const CpuState& s, float progress);
-  void drawPhase(const CpuState& s);
+  void drawPhase(const CpuState& s, float progress);
 
   void drawBox(int x, int y, int w, int h, bool active, uint32_t color);
 
