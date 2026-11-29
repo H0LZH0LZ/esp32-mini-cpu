@@ -1,0 +1,115 @@
+// Layout und Farben für 320x172 (Querformat).
+//
+//  y   0 ┌──────────────────────────────────────────────────────────────┐
+//      │ CLOCK  _|‾|_|‾|_|‾|_  (Taktwelle, läuft nach links)            │
+//  y  22 ├────────┬──────┬─────────────────────────────┬──────┬────────┤
+//      │  RAM   │ ADDR │ ┌PC─┐   │   ┌─A──┐          │      │  OUT   │
+//      │ 0 LDA 5│──────│ └───┘───┼───└────┘──────────│──────│        │
+//      │ 1 LDB 3│ DATA │ ┌IR─┐   │   ◁ALU            │      │   38   │
+//      │ ...    │──────│ └───┘───┼───                │      │        │
+//      │        │      │ ┌CU─┐   │   ┌─B──┐          │      │        │
+//  y 138 ├────────┴──────┴─────────────────────────────┴──────┴────────┤
+//      │ FETCH            F1 PC sends addr 03                          │
+//  y 172 └──────────────────────────────────────────────────────────────┘
+//
+// Abweichung vom Reel: Im runden Original sitzen die Blöcke im Kreis. Hier
+// fließen die Daten von links nach rechts: links die Speicherseite (PC, IR,
+// Steuerwerk reden mit dem RAM), rechts der Rechenpfad (A, ALU, B → OUT),
+// dazwischen ein senkrechter interner Bus. So bleiben alle Leitungen kurz
+// und kreuzungsfrei.
+#pragma once
+#include <stdint.h>
+
+namespace L {
+
+// ---------------------------------------------------------------- Bildschirm
+constexpr int SCREEN_W = 320;
+constexpr int SCREEN_H = 172;
+
+// ---------------------------------------------------------------- CLOCK (oben)
+constexpr int CLK_H        = 18;
+constexpr int CLK_LABEL_X  = 3;
+constexpr int CLK_LABEL_Y  = 5;
+constexpr int CLK_WAVE_X0  = 40;
+constexpr int CLK_WAVE_X1  = 316;
+constexpr int CLK_WAVE_HI  = 4;    // y der High-Linie
+constexpr int CLK_WAVE_LO  = 13;   // y der Low-Linie
+constexpr int CLK_VISIBLE_STEPS = 4;  // so viele Takte passen auf die Welle
+
+// ---------------------------------------------------------------- RAM (links)
+constexpr int RAM_X = 2,  RAM_Y = 22, RAM_W = 68, RAM_H = 116;
+constexpr int RAM_TITLE_Y = RAM_Y + 4;
+constexpr int RAM_ROW_Y0  = RAM_Y + 16;
+constexpr int RAM_ROW_H   = 19;
+constexpr int RAM_ROWS    = 5;     // sichtbare Zeilen (scrollt bei längeren Programmen)
+constexpr int RAM_TEXT_X  = RAM_X + 4;
+
+// ---------------------------------------------------------------- CPU-Chip (Mitte)
+constexpr int CHIP_X = 98, CHIP_Y = 24, CHIP_W = 138, CHIP_H = 112;
+constexpr int CHIP_RADIUS = 3;
+constexpr int PIN_LEN = 3, PIN_THICK = 2, PIN_PITCH = 8, PIN_MARGIN = 6;
+
+constexpr int BUS_X      = 168;    // interner Bus (senkrecht)
+constexpr int BUS_Y0     = 36;
+constexpr int BUS_Y1     = 126;
+
+// linke Spalte: PC, IR, CONTROL UNIT
+constexpr int COL_L_X = 104, COL_L_W = 56;
+// rechte Spalte: A, ALU, B
+constexpr int COL_R_X = 176, COL_R_W = 52;
+
+constexpr int ROW1_Y = 30, ROW1_H = 28;   // PC, A
+constexpr int ROW2_Y = 63, ROW2_H = 36;   // IR, ALU
+constexpr int ROW3_Y = 104, ROW3_H = 28;  // CU, B
+
+constexpr int ROW1_CY = ROW1_Y + ROW1_H / 2;  // 44 – ADDR-Leitung, PC/A-Anschluss
+constexpr int ROW2_CY = ROW2_Y + ROW2_H / 2;  // 81 – DATA-Leitung, IR/ALU-Anschluss
+constexpr int ROW3_CY = ROW3_Y + ROW3_H / 2;  // 118 – CU/B-Anschluss
+
+// ALU-Symbol: Spitze nach links (Ausgang zum Bus), Kerbe rechts (Eingänge A, B)
+constexpr int ALU_X0 = 186, ALU_X1 = COL_R_X + COL_R_W;    // 186..228
+constexpr int ALU_TIP_Y0 = ROW2_CY - 10, ALU_TIP_Y1 = ROW2_CY + 10;
+constexpr int ALU_NOTCH_DEPTH = 8, ALU_NOTCH_HALF = 6;
+constexpr int ALU_IN_X = 214;                            // x der Eingangsleitungen
+
+// ---------------------------------------------------------------- OUT (rechts)
+constexpr int OUT_X = 246, OUT_Y = 22, OUT_W = 72, OUT_H = 116;
+constexpr int OUT_TITLE_Y = OUT_Y + 4;
+constexpr int OUT_NUM_CY  = OUT_Y + 58;
+constexpr int OUT_BIN_Y   = OUT_Y + 92;
+constexpr float OUT_NUM_SCALE = 0.6f;    // Font7 (7-Segment) skaliert
+
+// ---------------------------------------------------------------- Phase (unten)
+constexpr int BOTTOM_LINE_Y = 141;
+constexpr int PHASE_X = 4,   PHASE_Y = 149;   // Font8x8C64, Größe 2
+constexpr int INFO_X  = 136, INFO_Y  = 153;   // Font8x8C64, Größe 1
+
+// ---------------------------------------------------------------- Werte-Schrift
+constexpr float REG_NUM_SCALE = 0.45f;   // PC, A, B in Font7
+
+// ---------------------------------------------------------------- Animation
+// Anteile eines Mikroschritts (0..1)
+constexpr float PACKET_START = 0.08f;  // Datenpaket startet
+constexpr float PACKET_END   = 0.62f;  // ... und kommt an; Zielwert wechselt
+constexpr float NOBUS_ARRIVE = 0.25f;  // Wertwechsel bei Schritten ohne Leitung (PC++)
+constexpr float FLASH_LEN    = 0.30f;  // Aufblitzen eines neuen Werts
+constexpr float OUT_PULSE_LEN = 0.38f; // Pulsieren von OUT bei neuer Ausgabe
+
+}  // namespace L
+
+// Neonfarben (RGB888 als uint32_t – LovyanGFX wandelt selbst um)
+namespace C {
+constexpr uint32_t BG        = 0x000000;
+constexpr uint32_t WIRE      = 0x26303E;   // inaktive Leitungen
+constexpr uint32_t FRAME     = 0x3A4658;   // inaktive Rahmen
+constexpr uint32_t CHIP      = 0x5A6C86;   // Chip-Gehäuse
+constexpr uint32_t PIN       = 0x6E7F99;
+constexpr uint32_t DIM_TEXT  = 0x6A7488;
+constexpr uint32_t LABEL     = 0xFFD400;   // Gelb
+constexpr uint32_t VALUE     = 0xFFFFFF;
+constexpr uint32_t CYAN      = 0x00E5FF;
+constexpr uint32_t GREEN     = 0x39FF14;
+constexpr uint32_t MAGENTA   = 0xFF2BD6;
+constexpr uint32_t RED       = 0xFF3030;
+constexpr uint32_t WAVE_OLD  = 0x0A6E7A;   // ältere Takte in der CLOCK-Welle
+}  // namespace C

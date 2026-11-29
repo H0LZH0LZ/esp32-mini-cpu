@@ -4,6 +4,11 @@ Eine animierte Mini-CPU auf einem 1,47"-Display: Man sieht live, wie ein
 SAP-1-artiger Prozessor ein kleines Programm abarbeitet – Takt, Programmzähler,
 RAM, Register, ALU und Ausgabe, Schritt für Schritt (FETCH → EXECUTE → JUMP).
 
+![Mini-CPU im EXECUTE-Schritt (Screenshot vom Board, 2× vergrößert)](docs/screenshot_execute.png)
+
+<!-- TODO: Foto vom echten Board einfügen, sobald das Ersatz-Display da ist -->
+*Foto vom Board folgt.*
+
 ## Hardware
 - [Waveshare ESP32-C6-LCD-1.47](https://www.waveshare.com/wiki/ESP32-C6-LCD-1.47)
   (ESP32-C6, ST7789 172×320, RGB-LED, microSD) – keine Verkabelung nötig
@@ -17,12 +22,31 @@ RAM, Register, ALU und Ausgabe, Schritt für Schritt (FETCH → EXECUTE → JUMP
 | Ordner | Zweck |
 |---|---|
 | `display_test/` | Hardware-Check: Farben, Ausrichtung, Rand-Offset, LED |
-| `mini_cpu/` | Die CPU-Animation (in Arbeit) |
+| `mini_cpu/` | Die CPU-Animation |
+| `tools/screenshot.ps1` | Holt das aktuelle Bild per USB vom Board als PNG |
 
 ## Schnellstart
 1. Board per USB-C anschließen
 2. In der Arduino IDE Board **ESP32C6 Dev Module** wählen, „USB CDC On Boot“ aktivieren
-3. `display_test/display_test.ino` öffnen und hochladen
+3. `mini_cpu/mini_cpu.ino` öffnen und hochladen
+
+## Bedienung
+| Aktion | BOOT-Taste | Serial (115200 Baud) |
+|---|---|---|
+| Pause / Weiter | kurz drücken | `P` |
+| Einzelschritt-Modus an/aus | lang drücken (0,7 s) | `T` |
+| Nächster Schritt (im Einzelschritt-Modus) | kurz drücken | `N` |
+| CPU neu starten | – | `R` |
+| Screenshot | – | `S` (siehe `tools/screenshot.ps1`) |
+
+Die RGB-LED glimmt grün und schlägt bei jedem Takt wie ein Herz („lub-dub“).
+Auf der seriellen Konsole erscheint jeder Mikroschritt, z. B.
+`[F1] PC sends addr 03 | PC=03 A=35 B=3 OUT=32 IR=30`.
+
+## Anpassen
+- **Programm:** `mini_cpu/program.h` – Befehle `LDA n`, `LDB n`, `ADD`, `OUT`, `JMP n`, `NOP`
+- **Tempo:** `STEP_MS` in `mini_cpu/config.h` (Standard 800 ms pro Mikroschritt)
+- **Überlauf:** `RESTART_ON_OVERFLOW` in `mini_cpu/config.h`
 
 ## Programm der Mini-CPU
 ```
@@ -32,6 +56,6 @@ RAM, Register, ALU und Ausgabe, Schritt für Schritt (FETCH → EXECUTE → JUMP
 3  OUT
 4  JMP 2
 ```
-Die Ausgabe zählt in 3er-Schritten hoch.
+Die Ausgabe zählt in 3er-Schritten hoch: 8, 11, 14, …
 
 Inspiriert von einem Reel von robochacha.pk.
