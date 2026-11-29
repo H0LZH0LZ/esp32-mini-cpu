@@ -59,4 +59,9 @@ der Phase. Auf der seriellen Konsole erscheint jede Phase, z. B.
 ```
 Die Ausgabe zählt in 3er-Schritten hoch: 8, 11, 14, …
 
+## Hintergrund
+Die Mini-CPU basiert auf dem **SAP-1** („Simple-As-Possible“) aus Malvino & Browns
+Lehrbuch *Digital Computer Electronics*, bekannt durch Ben Eaters 8-Bit-Steckbrett-Rechner.
+Aufbau, Befehlszyklus, Unterschiede zum Original und Quellen: [docs/SAP-1.md](docs/SAP-1.md).
+
 Inspiriert von einem Reel von robochacha.pk.

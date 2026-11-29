@@ -52,6 +52,9 @@ ALU grün, IR blau, RAM/OUT gelb, Chip hellgrau, ruhende Leitungen dunkles Ocker
 inaktiv auf 45 % gedimmt. Die Phasenfarbe gilt nur für Phasenwort, aktive Leitung,
 Datenpaket und die LED.
 
+Hintergrund zum SAP-1, T-Zuständen und Abweichungen vom Original: `docs/SAP-1.md`
+(bei Änderungen an Befehlssatz oder Phasen mitpflegen).
+
 ## Architektur (`mini_cpu/`)
 | Datei | Inhalt |
 |---|---|
