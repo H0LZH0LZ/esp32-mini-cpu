@@ -45,7 +45,7 @@ constexpr int RAM_TITLE_Y = RAM_Y + 4;
 constexpr int RAM_ROW_Y0  = RAM_Y + 16;
 constexpr int RAM_ROW_H   = 16;
 constexpr int RAM_ROWS    = 6;     // sichtbare Zeilen (scrollt bei mehr belegten Zellen)
-constexpr int RAM_TEXT_X  = RAM_X + 4;
+constexpr int RAM_TEXT_X  = RAM_X + 5;
 constexpr int RAM_ADDR_W  = 9;     // Breite der Adressspalte (Font0) bis zum Befehl
 
 // ---------------------------------------------------------------- CPU-Chip (Mitte)
@@ -70,11 +70,12 @@ constexpr int ROW3_Y = 104, ROW3_H = 28;  // CU, B
 
 // Textzeilen in der CONTROL UNIT (relativ zu ROW3_Y)
 constexpr int CU_IDLE1_Y = 6,  CU_IDLE2_Y = 16;                   // nur "CONTROL UNIT"
+constexpr int LABEL_DX = 4, LABEL_DY = 4;   // kleine Beschriftung oben links in PC, A, B, IR, CU
 constexpr int CU_OP_Y = 16;                                        // Operation (darüber "CU" oben links)
 constexpr int CU_OP_CHAR_W = 6;                                    // Font0, Größe 1
 
 // MAR: kleiner Kasten auf der ADDR-Leitung zwischen RAM und Chip
-constexpr int MAR_X = 72, MAR_Y = 33, MAR_W = 22, MAR_H = 22;
+constexpr int MAR_X = 71, MAR_Y = 33, MAR_W = 23, MAR_H = 22;
 constexpr int MAR_LABEL_DY = 3, MAR_VALUE_DY = 12;
 // Leitung IR -> MAR: links aus dem IR (y), an der inneren Chipkante (x) hoch
 constexpr int IR_MAR_Y   = ROW2_Y + 7;

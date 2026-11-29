@@ -125,7 +125,7 @@ They do not map one-to-one to the T-states:
 | **TICK** | `clock edge rises` | – | Makes visible the clock edge that advances every T-state |
 | **PC** | `PC sends addr 03` | T1 address state | PC → MAR via the ADDR bus |
 | **FETCH** | `RAM -> IR: ADD 15` | T3 memory state | RAM[MAR] → IR via the DATA bus |
-| **DECODE** | `CU reads opcode` | – (happens combinationally in the controller) | The CU shows the operation, e.g. `A+=M[15]` |
+| **DECODE** | `CU reads opcode` | – (happens combinationally in the controller) | The CU shows the operation, e.g. `A+=[15]` |
 | **EXECUTE** | `A = 1`, `OUT = A`, `IR -> MAR: 15`, `RAM[15] -> B`, `A = A + B`, `A -> RAM[15]`, `PC = 1` | T4–T6 | 1–3 sub-steps, each with its own data packet; for `ADD` A and B first travel into the ALU, then the result to A; for `JMP` the IR operand travels into the PC |
 | **PC + 1** | `next instruction` | T2 increment state | On the display only at the end, on the SAP-1 right after T1 |
 | **JUMP** | `next addr 01` | – | Replaces PC + 1: the PC already holds the jump target (“JUMP” tag) |

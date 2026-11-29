@@ -131,7 +131,11 @@ Wichtige Konventionen:
   Adresse; IR ist beim FETCH leer bis zur Ankunft; Pakete blenden ein/aus (`PACKET_FADE` = 40 % des Wegs);
   Erklärzeile unten wird getippt (`INFO_TYPE_END` = 80 % der Phase); CU-Text gelb.
 - CU-Kasten: im Ruhezustand „CONTROL / UNIT“, mit Operation nur „CU“ oben links (wie PC/IR/A/B);
-  Operationen (`s.op`) höchstens 8 Zeichen, sonst stoßen sie an den Rahmen (`A = A+B`, `M[15]=A`).
+  Operationen (`s.op`) höchstens 7 Zeichen, sonst eng am Rahmen (`A = A+B`, `[15]=A`, `A+=[15]`).
+- Abstände zum (aktiv doppelten) Rahmen: Beschriftung oben links `LABEL_DX/DY` = 4, RAM-Markierung
+  3 px eingerückt, MAR aktiv nur mit einfachem Rahmen (sonst klebt „MAR“ am Rand), IR-Bits ohne
+  Leerzeichen (Opcode gelb, Operand heller, 1 px Fuge). Geprüft mit vergrößerten Ausschnitten aller
+  Kästen im aktiven Zustand (Emulation).
 - „CPU“ in Weiß links unten neben dem Chip (`CPU_LABEL_X/Y`).
 - CU-Operation wird wie im Original getippt (Reel: DECODE, SAP-1: T4; fertig nach `CU_TYPE_END`
   der Phase), links bündig an der Position des fertigen zentrierten Texts, mit Schreibmarke.

@@ -47,7 +47,7 @@ private:
   void drawPacket(const CpuState& s, float progress);
   void drawPhase(const CpuState& s, float progress);
 
-  void drawBox(int x, int y, int w, int h, bool active, uint32_t color);
+  void drawBox(int x, int y, int w, int h, bool active, uint32_t color, bool thick = true);
 
   LGFX_Sprite& g_;
 };

@@ -126,7 +126,7 @@ Sie entsprechen den T-Zuständen nicht eins zu eins:
 | **TICK** | `clock edge rises` | – | Macht die Taktflanke sichtbar, die jeden T-Zustand weiterschaltet |
 | **PC** | `PC sends addr 03` | T1 Address State | PC → MAR über den ADDR-Bus |
 | **FETCH** | `RAM -> IR: ADD 15` | T3 Memory State | RAM[MAR] → IR über den DATA-Bus |
-| **DECODE** | `CU reads opcode` | – (läuft im Controller kombinatorisch mit) | Die CU zeigt die Operation, z. B. `A+=M[15]` |
+| **DECODE** | `CU reads opcode` | – (läuft im Controller kombinatorisch mit) | Die CU zeigt die Operation, z. B. `A+=[15]` |
 | **EXECUTE** | `A = 1`, `OUT = A`, `IR -> MAR: 15`, `RAM[15] -> B`, `A = A + B`, `A -> RAM[15]`, `PC = 1` | T4–T6 | 1–3 Teilschritte, jeder mit eigenem Datenpaket; bei `ADD` laufen erst A und B in die ALU, dann das Ergebnis nach A; bei `JMP` läuft der IR-Operand in den PC |
 | **PC + 1** | `next instruction` | T2 Increment State | Im Display erst am Ende, beim SAP-1 direkt nach T1 |
 | **JUMP** | `next addr 01` | – | Ersetzt PC + 1: der PC steht schon auf dem Sprungziel (Schild „JUMP“) |

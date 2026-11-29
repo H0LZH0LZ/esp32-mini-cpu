@@ -186,11 +186,11 @@ static int aluEdgeY(int x, bool top) {
 
 // Bauteil-Rahmen: immer in der Identitätsfarbe, inaktiv gedimmt,
 // aktiv hell mit doppeltem Rahmen und leicht gefülltem Hintergrund (Glow)
-void Renderer::drawBox(int x, int y, int w, int h, bool active, uint32_t color) {
+void Renderer::drawBox(int x, int y, int w, int h, bool active, uint32_t color, bool thick) {
   if (active) {
     g_.fillRoundRect(x, y, w, h, BOX_RADIUS, blend(C::BG, color, 0.18f));
     g_.drawRoundRect(x, y, w, h, BOX_RADIUS, color);
-    g_.drawRoundRect(x + 1, y + 1, w - 2, h - 2, BOX_RADIUS - 1, color);
+    if (thick) g_.drawRoundRect(x + 1, y + 1, w - 2, h - 2, BOX_RADIUS - 1, color);
   } else {
     g_.fillRoundRect(x, y, w, h, BOX_RADIUS, C::BG);   // Leitungen unter dem Kasten verdecken
     g_.drawRoundRect(x, y, w, h, BOX_RADIUS, blend(C::BG, color, C::DIM));
@@ -380,14 +380,15 @@ void Renderer::drawRam(const Cpu& cpu, const CpuState& s, float progress) {
 
     // Datenzelle wurde gerade beschrieben: kurz aufblitzen
     const float flash = flashAmount(s.prev.ram[addr] != s.regs.ram[addr], progress, arrive, FLASH_LEN);
+    // Markierung mit Abstand zum (aktiv doppelten) Rahmen
     if (addr == addrNow && ramActive) {      // RAM wird gerade gelesen/beschrieben
-      g_.fillRoundRect(RAM_X + 2, ry, RAM_W - 4, rh, ROW_RADIUS, C::RAM_COL);
+      g_.fillRoundRect(RAM_X + 3, ry, RAM_W - 6, rh, ROW_RADIUS, C::RAM_COL);
       g_.setTextColor(C::BG);
     } else if (flash > 0) {
-      g_.fillRoundRect(RAM_X + 2, ry, RAM_W - 4, rh, ROW_RADIUS, blend(C::BG, C::RAM_COL, flash));
+      g_.fillRoundRect(RAM_X + 3, ry, RAM_W - 6, rh, ROW_RADIUS, blend(C::BG, C::RAM_COL, flash));
       g_.setTextColor(blend(normal, C::BG, flash));
     } else if (addr == addrNow) {            // MAR zeigt hierhin: gelber Rahmen
-      g_.drawRoundRect(RAM_X + 2, ry, RAM_W - 4, rh, ROW_RADIUS, blend(C::BG, C::RAM_COL, 0.7f));
+      g_.drawRoundRect(RAM_X + 3, ry, RAM_W - 6, rh, ROW_RADIUS, blend(C::BG, C::RAM_COL, 0.7f));
       g_.setTextColor(cell.data ? C::DATA_COL : C::VALUE);
     } else {
       g_.setTextColor(normal);
@@ -405,7 +406,8 @@ void Renderer::drawMar(const CpuState& s, float progress) {
   const bool act = s.active & PART_MAR;
   const float arrive = arriveAt(s);
   const Registers& r = progress >= arrive ? s.regs : s.prev;
-  drawBox(MAR_X, MAR_Y, MAR_W, MAR_H, act, C::RAM_COL);
+  // Der MAR ist so schmal, dass "MAR" sonst am doppelten Rahmen klebt: aktiv nur einfacher Rahmen
+  drawBox(MAR_X, MAR_Y, MAR_W, MAR_H, act, C::RAM_COL, false);
   const float flash = flashAmount(s.prev.mar != s.regs.mar, progress, arrive, FLASH_LEN);
   if (flash > 0) fillInner(g_, MAR_X, MAR_Y, MAR_W, MAR_H, blend(blend(C::BG, C::RAM_COL, 0.18f), C::RAM_COL, 0.6f * flash));
 
@@ -505,7 +507,7 @@ static void drawRegister(LGFX_Sprite& g, const char* label, int x, int y, int w,
   g.setTextSize(1);
   g.setTextDatum(textdatum_t::top_left);
   g.setTextColor(labelColor(identity, active));
-  g.drawString(label, x + 3, y + 3);
+  g.drawString(label, x + LABEL_DX, y + LABEL_DY);
 
   seg7Draw(g, valueText, x + w - 5, y + h / 2 + 1, REG_SEG_H, Seg7Align::Right, C::VALUE, bg);
 }
@@ -568,16 +570,27 @@ void Renderer::drawRegisters(const CpuState& s, float progress) {
   g_.setTextSize(1);
   g_.setTextDatum(textdatum_t::top_left);
   g_.setTextColor(labelColor(C::IR_COL, act));
-  g_.drawString("IR", COL_L_X + 3, ROW2_Y + 3);
+  g_.drawString("IR", COL_L_X + LABEL_DX, ROW2_Y + LABEL_DY);
   g_.setFont(&fonts::Font8x8C64);
   g_.setTextDatum(textdatum_t::top_center);
   g_.setTextColor(C::VALUE);
   g_.drawString(buf, irCx, ROW2_Y + 13);
-  formatBinary(r.ir, buf);
-  if (irEmpty) buf[0] = 0;
-  g_.setFont(&fonts::Font0);
-  g_.setTextColor(act ? C::IR_BITS : blend(C::BG, C::IR_BITS, 0.8f));
-  g_.drawString(buf, irCx, ROW2_Y + 25);
+  // Binärcode: "0011 0000" wäre so breit wie der Kasten. Daher ohne Leerzeichen,
+  // Opcode (obere 4 Bit) gelb, Operand heller – nur 1 px Fuge dazwischen.
+  if (!irEmpty) {
+    formatBinary(r.ir, buf);   // "0011 0000"
+    buf[4] = 0;
+    const uint32_t opCol = act ? C::IR_BITS : blend(C::BG, C::IR_BITS, 0.8f);
+    const uint32_t argCol = blend(opCol, C::VALUE, 0.55f);
+    const int x0 = irCx - (8 * 6 + 1) / 2;
+    g_.setFont(&fonts::Font0);
+    g_.setTextDatum(textdatum_t::top_left);
+    g_.setTextColor(opCol);
+    g_.drawString(buf, x0, ROW2_Y + 25);
+    g_.setTextColor(argCol);
+    g_.drawString(buf + 5, x0 + 4 * 6 + 1, ROW2_Y + 25);
+    g_.setTextDatum(textdatum_t::top_center);
+  }
 
   // CONTROL UNIT
   act = s.active & PART_CU;
@@ -589,7 +602,7 @@ void Renderer::drawRegisters(const CpuState& s, float progress) {
     // Beschriftung dann kurz "CU" oben links wie bei PC, IR, A und B
     // ("CTRL UNIT" wäre so breit wie der Kasten und stieße an den Rahmen).
     g_.setTextDatum(textdatum_t::top_left);
-    g_.drawString("CU", COL_L_X + 3, ROW3_Y + 3);
+    g_.drawString("CU", COL_L_X + LABEL_DX, ROW3_Y + LABEL_DY);
     g_.setTextDatum(textdatum_t::top_center);
     g_.setTextColor(C::YELLOW);   // wie im Original gelb
     // Wie im Original wird die Operation Zeichen für Zeichen "getippt", sobald
