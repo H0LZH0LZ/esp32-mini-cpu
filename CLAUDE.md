@@ -74,16 +74,16 @@ Jede Phase dauert `PHASE_MS` = 500 ms.
 | PC | cyan | PC → MAR (ADDR-Bus) | `PC sends addr 03` |
 | FETCH | grün | RAM[MAR] → IR (DATA-Bus) | `RAM -> IR: ADD 15` |
 | DECODE | orange | CU liest Opcode, zeigt Operation in der CU | `CU reads opcode` |
-| EXECUTE | magenta | 1–3 Teilschritte: IR → A/B, ALU → A, A → OUT (Paket gelb), IR → MAR, RAM → B, A → RAM; JMP: nur CU | `A = A + B`, `IR -> MAR: 15`, `RAM[15] -> B`, `A -> RAM[15]` |
+| EXECUTE | magenta | 1–3 Teilschritte: IR → A/B, ADD (A und B → ALU, „+“, Ergebnis grün → A), A → OUT (Paket gelb), IR → MAR, RAM → B, A → RAM; JMP: IR → PC (Paket cyan) | `A = A + B`, `IR -> MAR: 15`, `RAM[15] -> B`, `A -> RAM[15]` |
 | PC + 1 | cyan | PC zählt hoch (wie im Reel erst am Befehlsende) | `next instruction` |
-| JUMP | cyan | statt PC + 1 bei JMP: IR → PC | `next addr 02` |
+| JUMP | cyan | statt PC + 1 bei JMP: PC steht schon auf dem Ziel, Schild „JUMP“ über dem PC | `next addr 02` |
 
 **SAP-1-Modus:** T1 PC → MAR, T2 PC + 1, T3 RAM → IR, T4–T6 Ausführung (leere T
 grau als IDLE). Kein TICK/DECODE.
 
 T-Anzeige T1…T6 in der CLOCK-Zeile in **beiden** Modi. Reel-Modus: `Cpu::reelTState()`
 ordnet die Phase dem SAP-1-T-Zustand zu (PC = T1, PC + 1 = T2, FETCH = T3, Execute-
-Teilschritte = T4–T6, JUMP = T4; TICK/DECODE/CU-only = 0 → kein Kästchen).
+Teilschritte = T4–T6 (JMP: EXECUTE = T4); TICK/DECODE/JUMP/CU-only = 0 → kein Kästchen).
 
 Farben: Jedes Bauteil hat eine feste Identitätsfarbe (PC cyan, A/B violett, CU orange,
 ALU grün, IR blau, RAM/MAR/OUT gelb, Datenzellen hellblau, Chip hellgrau, ruhende
@@ -126,6 +126,10 @@ Wichtige Konventionen:
 - Startbildschirm (`drawSplash`): „ESP32 MINI CPU“ in einer Zeile (Font8x8C64, Größe 2) und
   Untertitel im Grün des Ladebalkens, kein Schatten/Neon. Phasenwort: Überblendung an fester
   Stelle (`PHASE_FADE_MS`), kein seitlicher Versatz.
+- Wie im Original (Video vom 2026-11-29 ausgewertet): TICK-Punkt läuft von CLOCK zum Chip, erst
+  dann leuchtet das Gehäuse (`TICK_DOT_END`); RAM leuchtet bei PC/IR → MAR erst bei Ankunft der
+  Adresse; IR ist beim FETCH leer bis zur Ankunft; Pakete blenden ein/aus (`PACKET_FADE`);
+  Erklärzeile unten wird getippt (`INFO_TYPE_END`); CU-Text gelb.
 - CU-Operation wird wie im Original getippt (Reel: DECODE, SAP-1: T4; fertig nach `CU_TYPE_END`
   der Phase), links bündig an der Position des fertigen zentrierten Texts, mit Schreibmarke.
 - `PIN_RGB_LED` ist im ESP32-Core ein Makro → eigene Konstanten heißen `CFG_*`.

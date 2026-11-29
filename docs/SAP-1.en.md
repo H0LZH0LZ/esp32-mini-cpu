@@ -126,17 +126,17 @@ They do not map one-to-one to the T-states:
 | **PC** | `PC sends addr 03` | T1 address state | PC → MAR via the ADDR bus |
 | **FETCH** | `RAM -> IR: ADD 15` | T3 memory state | RAM[MAR] → IR via the DATA bus |
 | **DECODE** | `CU reads opcode` | – (happens combinationally in the controller) | The CU shows the operation, e.g. `A+=M[15]` |
-| **EXECUTE** | `A = 1`, `OUT = A`, `IR -> MAR: 15`, `RAM[15] -> B`, `A = A + B`, `A -> RAM[15]`, `PC = 1` | T4–T6 | 1–3 sub-steps, each with its own data packet; for `JMP` only the CU decides here |
+| **EXECUTE** | `A = 1`, `OUT = A`, `IR -> MAR: 15`, `RAM[15] -> B`, `A = A + B`, `A -> RAM[15]`, `PC = 1` | T4–T6 | 1–3 sub-steps, each with its own data packet; for `ADD` A and B first travel into the ALU, then the result to A; for `JMP` the IR operand travels into the PC |
 | **PC + 1** | `next instruction` | T2 increment state | On the display only at the end, on the SAP-1 right after T1 |
-| **JUMP** | `next addr 01` | T4 (execute of `JMP`) | Replaces PC + 1: IR operand → PC |
+| **JUMP** | `next addr 01` | – | Replaces PC + 1: the PC already holds the jump target (“JUMP” tag) |
 
 A simple instruction has six phases (3 s), `STA` has seven and `ADD addr` eight.
 
 The boxes **T1…T6** in the CLOCK row also show, in reel mode, the T-state from the
 column “Corresponds on the SAP-1 to”. For `ADD 15` they light up in the order
 – (TICK), T1, T3, – (DECODE), T4, T5, T6, T2. This makes the reel’s reordering
-directly visible. The CU-only step of `JMP` (EXECUTE `PC = 1`) has no box either;
-the PC is only loaded in JUMP (T4).
+directly visible. For `JMP`, EXECUTE (`PC = 1`) loads the PC (T4); the following
+JUMP phase has no box.
 
 In real hardware decoding is not a separate step: the controller translates the
 opcode into control signals continuously. The DECODE phase is therefore a didactic

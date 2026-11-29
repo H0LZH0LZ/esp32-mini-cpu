@@ -40,11 +40,22 @@ static uint32_t phaseColor(Phase p) {
   return C::VALUE;
 }
 
-// Farbe der aktiven Leitung und des Datenpakets: Phasenfarbe,
-// außer A -> OUT, das wie im Original gelb (Farbe von OUT) läuft.
+// Farbe der aktiven Leitung und des Datenpakets: Phasenfarbe, außer wie im
+// Original A -> OUT gelb (Farbe von OUT) und IR -> PC (Sprung) cyan (Farbe des PC).
 static uint32_t transferColor(const CpuState& s) {
   if (s.transfer == Transfer::AToOut) return C::OUT_COL;
+  if (s.transfer == Transfer::IrToPc) return C::PC_COL;
   return phaseColor(s.phase);
+}
+
+// Zeitfenster des (Haupt-)Datenpakets. ADD: das Ergebnis-Paket ALU -> A
+static float packetStart(const CpuState& s) {
+  return s.transfer == Transfer::AluToA ? ADD_OUT_START : PACKET_START;
+}
+
+// Deckkraft eines Pakets bei Anteil t (0..1) seines Wegs: ein- und ausblenden
+static float packetAlpha(float t) {
+  return min(clamp01(t / PACKET_FADE), clamp01((1.0f - t) / PACKET_FADE));
 }
 
 // Zeitpunkt (Anteil des Schritts), ab dem der neue Wert im Ziel steht
@@ -90,6 +101,13 @@ static const Pt P_IR_B[]   = {{COL_LR, ROW2_CY}, {BUS_X, ROW2_CY}, {BUS_X, ROW3_
 static const Pt P_ALU_A[]  = {{ALU_X0, ROW2_CY}, {BUS_X, ROW2_CY}, {BUS_X, ROW1_CY}, {COL_R_X, ROW1_CY}};
 static const Pt P_A_OUT[]  = {{COL_RR, ROW1_CY}, {OUT_X, ROW1_CY}};
 static const Pt P_IR_PC[]  = {{COL_LR, ROW2_CY}, {BUS_X, ROW2_CY}, {BUS_X, ROW1_CY}, {COL_LR, ROW1_CY}};
+
+// TICK: von CLOCK über den Chip zu dessen Oberkante
+static const Pt P_TICK[] = {{CLK_LABEL_X + 15, CLK_LABEL_Y + 9}, {CLK_LABEL_X + 15, TICK_LANE_Y},
+                            {CHIP_X + CHIP_W / 2, TICK_LANE_Y}, {CHIP_X + CHIP_W / 2, CHIP_Y - PIN_LEN}};
+// ADD: Operanden aus A (oben) und B (unten) in die ALU
+static const Pt P_A_ALU[] = {{ALU_IN_X, ROW1_Y + ROW1_H - 4}, {ALU_IN_X, ROW2_CY - 6}};
+static const Pt P_B_ALU[] = {{ALU_IN_X, ROW3_Y + 4}, {ALU_IN_X, ROW2_CY + 6}};
 
 static Path pathFor(Transfer t) {
   switch (t) {
@@ -221,7 +239,7 @@ void Renderer::drawFrame(const Cpu& cpu, float progress, uint32_t simNow,
   drawWires(s, progress);
   drawRegisters(s, progress);
   drawMar(s, progress);
-  drawAlu(s);
+  drawAlu(s, progress);
   drawOut(s, progress);
   drawPacket(s, progress);
   drawPhase(s, progress);
@@ -231,6 +249,12 @@ void Renderer::drawFrame(const Cpu& cpu, float progress, uint32_t simNow,
 static float tickGlow(const CpuState& s, float progress) {
   if (s.phase != Phase::Tick) return 0;
   return 1.0f - (1.0f - TICK_GLOW_MIN) * smooth(progress);
+}
+
+// Chip-Gehäuse: leuchtet erst, wenn der Takt-Punkt angekommen ist
+static float chipGlow(const CpuState& s, float progress) {
+  if (s.phase != Phase::Tick || progress < TICK_DOT_END) return 0;
+  return 1.0f - (1.0f - TICK_GLOW_MIN) * smooth((progress - TICK_DOT_END) / (1.0f - TICK_DOT_END));
 }
 
 // ------------------------------------------------------------------ CLOCK
@@ -307,7 +331,9 @@ void Renderer::drawClock(const CpuState& s, float progress, uint32_t simNow,
 
 // ------------------------------------------------------------------ RAM
 void Renderer::drawRam(const Cpu& cpu, const CpuState& s, float progress) {
-  const bool ramActive = s.active & PART_RAM;
+  // Adresse unterwegs (PC/IR -> MAR -> RAM): der RAM leuchtet erst bei Ankunft
+  const bool addrTransfer = s.transfer == Transfer::PcToMar || s.transfer == Transfer::IrToMar;
+  const bool ramActive = (s.active & PART_RAM) && !(addrTransfer && progress < arriveAt(s));
   drawBox(RAM_X, RAM_Y, RAM_W, RAM_H, ramActive, C::RAM_COL);
 
   g_.setFont(&fonts::Font8x8C64);
@@ -397,8 +423,8 @@ void Renderer::drawMar(const CpuState& s, float progress) {
 
 // ------------------------------------------------------------------ Chip
 void Renderer::drawChip(const CpuState& s, float progress) {
-  // TICK: Gehäuse und Pins leuchten gelb auf
-  const float glow = tickGlow(s, progress);
+  // TICK: Gehäuse und Pins leuchten gelb auf, sobald der Takt-Punkt ankommt
+  const float glow = chipGlow(s, progress);
   const uint32_t body = blend(C::CHIP, C::YELLOW, glow);
   const uint32_t pin  = blend(C::PIN, C::YELLOW, glow);
 
@@ -454,7 +480,8 @@ void Renderer::drawWires(const CpuState& s, float progress) {
   // Aktive Leitung: ganzer Weg schwach, vom Datenpaket zurückgelegter Teil hell
   const Path path = pathFor(s.transfer);
   if (path.n) {
-    const float f = smooth((progress - PACKET_START) / (PACKET_END - PACKET_START));
+    const float start = packetStart(s);
+    const float f = smooth((progress - start) / (PACKET_END - start));
     drawPathPart(g_, path, 1.0f, blend(C::BG, col, 0.35f), true);
     drawPathPart(g_, path, f, col, true);
   }
@@ -489,6 +516,17 @@ void Renderer::drawRegisters(const CpuState& s, float progress) {
   drawRegister(g_, "PC", COL_L_X, ROW1_Y, COL_L_W, ROW1_H, buf, C::PC_COL, act,
                flashAmount(s.prev.pc != s.regs.pc, progress, arrive, FLASH_LEN));
 
+  // JUMP: kleines Schild über dem PC (wie im Original)
+  if (s.phase == Phase::Jump) {
+    constexpr int W = 4 * 6 + 4, H = 9;
+    const int cx = COL_L_X + COL_L_W / 2;
+    g_.fillRoundRect(cx - W / 2, ROW1_Y - H / 2 - 1, W, H, 2, C::BG);
+    g_.setFont(&fonts::Font0);
+    g_.setTextDatum(textdatum_t::middle_center);
+    g_.setTextColor(C::PC_COL);
+    g_.drawString("JUMP", cx, ROW1_Y - 1);
+  }
+
   // A
   act = s.active & PART_A;
   drawBox(COL_R_X, ROW1_Y, COL_R_W, ROW1_H, act, C::REG_COL);
@@ -511,10 +549,13 @@ void Renderer::drawRegisters(const CpuState& s, float progress) {
     fillInner(g_, COL_L_X, ROW2_Y, COL_L_W, ROW2_H,
               blend(blend(C::BG, C::IR_COL, 0.18f), C::IR_COL, 0.6f * irFlash));
   }
+  // FETCH: das IR ist leer, bis der neue Befehl ankommt (wie im Original)
+  const bool irEmpty = s.transfer == Transfer::RamToIr && !after;
   const Opcode op = Opcode(r.ir >> 4);
   const uint8_t operand = r.ir & 0x0F;
   if (hasOperand(op)) snprintf(buf, sizeof(buf), "%s %u", mnemonic(op), operand);
   else                snprintf(buf, sizeof(buf), "%s", mnemonic(op));
+  if (irEmpty) buf[0] = 0;
   const int irCx = COL_L_X + COL_L_W / 2;
   g_.setFont(&fonts::Font0);
   g_.setTextSize(1);
@@ -526,6 +567,7 @@ void Renderer::drawRegisters(const CpuState& s, float progress) {
   g_.setTextColor(C::VALUE);
   g_.drawString(buf, irCx, ROW2_Y + 13);
   formatBinary(r.ir, buf);
+  if (irEmpty) buf[0] = 0;
   g_.setFont(&fonts::Font0);
   g_.setTextColor(act ? C::IR_BITS : blend(C::BG, C::IR_BITS, 0.8f));
   g_.drawString(buf, irCx, ROW2_Y + 25);
@@ -539,7 +581,7 @@ void Renderer::drawRegisters(const CpuState& s, float progress) {
     // DECODE / EXECUTE: Die CU zeigt, welche Operation sie gerade steuert.
     // Drei Zeilen passen nicht in 28 px, daher kurz "CTRL UNIT" + Operation.
     g_.drawString("CTRL UNIT", cuCx, ROW3_Y + CU_OP_LABEL_Y);
-    g_.setTextColor(C::VALUE);
+    g_.setTextColor(C::YELLOW);   // wie im Original gelb
     // Wie im Original wird die Operation Zeichen für Zeichen "getippt", sobald
     // sie erscheint (Reel: DECODE, SAP-1: T4). Links bündig an der Stelle des
     // fertigen, zentrierten Texts, damit nichts verrutscht.
@@ -555,7 +597,7 @@ void Renderer::drawRegisters(const CpuState& s, float progress) {
     g_.drawString(part, x0, ROW3_Y + CU_OP_Y);
     // Schreibmarke während des Tippens
     if (typing && shown < len) {
-      g_.fillRect(x0 + shown * CU_OP_CHAR_W, ROW3_Y + CU_OP_Y + 7, CU_OP_CHAR_W - 1, 1, C::VALUE);
+      g_.fillRect(x0 + shown * CU_OP_CHAR_W, ROW3_Y + CU_OP_Y + 7, CU_OP_CHAR_W - 1, 1, C::YELLOW);
     }
     g_.setTextDatum(textdatum_t::top_center);
   } else {
@@ -565,7 +607,7 @@ void Renderer::drawRegisters(const CpuState& s, float progress) {
 }
 
 // ------------------------------------------------------------------ ALU
-void Renderer::drawAlu(const CpuState& s) {
+void Renderer::drawAlu(const CpuState& s, float progress) {
   const bool act = s.active & PART_ALU;
   const uint32_t col = act ? C::ALU_COL : blend(C::BG, C::ALU_COL, C::DIM);
 
@@ -595,8 +637,18 @@ void Renderer::drawAlu(const CpuState& s) {
   g_.setFont(&fonts::Font0);
   g_.setTextSize(1);
   g_.setTextDatum(textdatum_t::middle_center);
-  g_.setTextColor(labelColor(C::ALU_COL, act));
-  g_.drawString("ALU", (ALU_X0 + notchX) / 2 + 1, ROW2_CY);
+  // ADD: sobald die Operanden da sind, rechnet die ALU – großes "+" statt "ALU"
+  const bool adding = s.transfer == Transfer::AluToA && progress >= ADD_PLUS_AT;
+  if (adding) {
+    g_.setFont(&fonts::Font8x8C64);
+    g_.setTextSize(2);
+    g_.setTextColor(C::VALUE);
+    g_.drawString("+", (ALU_X0 + notchX) / 2 + 2, ROW2_CY + 1);
+    g_.setTextSize(1);
+  } else {
+    g_.setTextColor(labelColor(C::ALU_COL, act));
+    g_.drawString("ALU", (ALU_X0 + notchX) / 2 + 1, ROW2_CY);
+  }
 }
 
 // ------------------------------------------------------------------ OUT
@@ -641,28 +693,56 @@ void Renderer::drawOut(const CpuState& s, float progress) {
 }
 
 // ------------------------------------------------------------------ Datenpaket
-void Renderer::drawPacket(const CpuState& s, float progress) {
-  const Path path = pathFor(s.transfer);
-  if (!path.n || progress < PACKET_START || progress >= PACKET_END) return;
-  const uint32_t col = transferColor(s);
-  const float f = smooth((progress - PACKET_START) / (PACKET_END - PACKET_START));
-
-  char label[8];
-  if (s.transfer == Transfer::PcToMar || s.transfer == Transfer::IrToMar)
-                                            snprintf(label, sizeof(label), "%02u", s.value);
-  else if (s.transfer == Transfer::RamToIr) snprintf(label, sizeof(label), "%s", mnemonic(Opcode(s.value >> 4)));
-  else                                      snprintf(label, sizeof(label), "%u", s.value);
-
+// Ein Datenpaket bei Anteil t (0..1, linear in der Zeit) seines Wegs; blendet ein und aus
+static void drawPacketAt(LGFX_Sprite& g_, const Path& path, float t, const char* label, uint32_t col) {
+  const float alpha = packetAlpha(t);
+  if (alpha <= 0) return;
   constexpr int CHAR_W = 8, PAD = 2, BOX_H = 12;
   const int w = strlen(label) * CHAR_W + 2 * PAD;
   int x, y;
-  pointOnPath(path, f, x, y);
-  g_.fillRoundRect(x - w / 2, y - BOX_H / 2, w, BOX_H, 2, col);
+  pointOnPath(path, smooth(t), x, y);
+  g_.fillRoundRect(x - w / 2, y - BOX_H / 2, w, BOX_H, 2, blend(C::BG, col, alpha));
   g_.setFont(&fonts::Font8x8C64);
   g_.setTextSize(1);
   g_.setTextDatum(textdatum_t::middle_center);
   g_.setTextColor(C::BG);
   g_.drawString(label, x, y + 1);
+}
+
+void Renderer::drawPacket(const CpuState& s, float progress) {
+  char label[8];
+
+  // TICK: gelber Punkt von CLOCK zum Chip
+  if (s.phase == Phase::Tick && progress < TICK_DOT_END) {
+    const float t = progress / TICK_DOT_END;
+    const float alpha = packetAlpha(t);
+    int x, y;
+    pointOnPath({P_TICK, 4}, smooth(t), x, y);
+    g_.fillRoundRect(x - 2, y - 2, 5, 5, 2, blend(C::BG, C::YELLOW, alpha));
+  }
+
+  // ADD: erst laufen A und B in die ALU
+  if (s.transfer == Transfer::AluToA && progress >= ADD_IN_START && progress < ADD_IN_END) {
+    const float t = (progress - ADD_IN_START) / (ADD_IN_END - ADD_IN_START);
+    const uint32_t col = phaseColor(s.phase);
+    snprintf(label, sizeof(label), "%u", s.prev.a);
+    drawPacketAt(g_, {P_A_ALU, 2}, t, label, col);
+    snprintf(label, sizeof(label), "%u", s.prev.b);
+    drawPacketAt(g_, {P_B_ALU, 2}, t, label, col);
+  }
+
+  const Path path = pathFor(s.transfer);
+  const float start = packetStart(s);
+  if (!path.n || progress < start || progress >= PACKET_END) return;
+  // Das Ergebnis der ALU läuft grün (Farbe der ALU) wie im Original
+  const uint32_t col = s.transfer == Transfer::AluToA ? C::ALU_COL : transferColor(s);
+  const float t = (progress - start) / (PACKET_END - start);
+
+  if (s.transfer == Transfer::PcToMar || s.transfer == Transfer::IrToMar)
+                                            snprintf(label, sizeof(label), "%02u", s.value);
+  else if (s.transfer == Transfer::RamToIr) snprintf(label, sizeof(label), "%s", mnemonic(Opcode(s.value >> 4)));
+  else                                      snprintf(label, sizeof(label), "%u", s.value);
+  drawPacketAt(g_, path, t, label, col);
 }
 
 // ------------------------------------------------------------------ Phase
@@ -688,7 +768,14 @@ void Renderer::drawPhase(const CpuState& s, float progress) {
     g_.drawString(phaseName(s.phase), PHASE_X, PHASE_Y);
   }
 
+  // Erklärzeile wird getippt (links bündig, verrutscht also nicht)
   g_.setTextSize(1);
   g_.setTextColor(C::TEXT);
-  g_.drawString(s.text, INFO_X, INFO_Y);
+  const int len = strlen(s.text);
+  const int shown = min(len, int(clamp01(progress / INFO_TYPE_END) * len + 0.5f));
+  char part[sizeof(s.text)];
+  memcpy(part, s.text, shown);
+  part[shown] = 0;
+  g_.drawString(part, INFO_X, INFO_Y);
+  if (shown < len) g_.fillRect(INFO_X + shown * 8, INFO_Y + 7, 7, 1, C::TEXT);   // Schreibmarke
 }

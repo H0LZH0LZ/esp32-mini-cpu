@@ -99,7 +99,7 @@ void Cpu::planExecute() {
     case Opcode::LDB:  ops[n++] = MicroOp::IrToB; break;
     case Opcode::ADD:  ops[n++] = MicroOp::AluToA; break;
     case Opcode::OUT:  ops[n++] = MicroOp::AToOut; break;
-    case Opcode::JMP:  ops[n++] = sap ? MicroOp::IrToPc : MicroOp::None; break;  // Reel: PC wird in JUMP geladen
+    case Opcode::JMP:  ops[n++] = MicroOp::IrToPc; break;
     case Opcode::STA:  ops[n++] = MicroOp::IrToMar; ops[n++] = MicroOp::AToRam; break;
     case Opcode::ADDM: ops[n++] = MicroOp::IrToMar; ops[n++] = MicroOp::RamToB; ops[n++] = MicroOp::AluToA; break;
     default: break;   // NOP
@@ -116,7 +116,7 @@ void Cpu::planExecute() {
     push(Kind::Decode);
     if (n == 0) push(Kind::Exec, MicroOp::None);      // NOP: CU zeigt "NOP"
     for (int i = 0; i < n; i++) push(Kind::Exec, ops[i]);
-    if (op == Opcode::JMP) push(Kind::Exec, MicroOp::IrToPc);   // Phase JUMP statt PC + 1
+    if (op == Opcode::JMP) push(Kind::Jump);   // Phase JUMP statt PC + 1 (wie im Original)
     else                   push(Kind::PcInc);
   }
 }
@@ -208,6 +208,15 @@ void Cpu::apply(const Step& st) {
       snprintf(s.text, sizeof(s.text), "next instruction");
       break;
 
+    case Kind::Jump:
+      // Reel: nach dem Sprung (EXECUTE hat das Ziel schon in den PC geladen)
+      s.phase  = Phase::Jump;
+      s.active = PART_PC;
+      s.value  = regs_.pc;
+      s.showOp = false;
+      snprintf(s.text, sizeof(s.text), "next addr %02u", regs_.pc);
+      break;
+
     case Kind::Idle:
       // SAP-1: nicht benötigter T-Zustand
       s.phase = Phase::Idle;
@@ -274,13 +283,18 @@ void Cpu::applyMicroOp(MicroOp op) {
       break;
 
     case MicroOp::IrToPc:
+      // Reel: Teil von EXECUTE (Paket IR -> PC wie im Original), danach folgt
+      // die Phase JUMP. SAP-1: T4 heißt gleich JUMP.
       regs_.pc   = operand;
-      s.phase    = Phase::Jump;
       s.active   = PART_IR | PART_CU | PART_PC;
       s.transfer = Transfer::IrToPc;
       s.value    = operand;
-      if (mode_ == CpuMode::Reel) s.showOp = false;
-      snprintf(s.text, sizeof(s.text), "next addr %02u", operand);
+      if (mode_ == CpuMode::Sap1) {
+        s.phase = Phase::Jump;
+        snprintf(s.text, sizeof(s.text), "next addr %02u", operand);
+      } else {
+        snprintf(s.text, sizeof(s.text), "%s", s.op);
+      }
       break;
 
     case MicroOp::IrToMar:

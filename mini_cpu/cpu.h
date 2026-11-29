@@ -134,7 +134,7 @@ public:
 
 private:
   // Ein geplanter Mikroschritt
-  enum class Kind : uint8_t { Tick, PcToMar, Fetch, Decode, Exec, PcInc, Idle };
+  enum class Kind : uint8_t { Tick, PcToMar, Fetch, Decode, Exec, PcInc, Jump, Idle };
   enum class MicroOp : uint8_t { None, IrToA, IrToB, AluToA, AToOut, IrToPc, IrToMar, AToRam, RamToB };
   struct Step { Kind kind; MicroOp op; };
 

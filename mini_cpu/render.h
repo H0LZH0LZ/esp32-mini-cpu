@@ -42,7 +42,7 @@ private:
   void drawChip(const CpuState& s, float progress);
   void drawWires(const CpuState& s, float progress);
   void drawRegisters(const CpuState& s, float progress);
-  void drawAlu(const CpuState& s);
+  void drawAlu(const CpuState& s, float progress);
   void drawOut(const CpuState& s, float progress);
   void drawPacket(const CpuState& s, float progress);
   void drawPhase(const CpuState& s, float progress);

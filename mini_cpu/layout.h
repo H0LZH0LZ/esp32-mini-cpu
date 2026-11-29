@@ -113,6 +113,15 @@ constexpr float NOBUS_ARRIVE = 0.25f;  // Wertwechsel bei Schritten ohne Leitung
 constexpr float FLASH_LEN    = 0.30f;  // Aufblitzen eines neuen Werts
 constexpr float OUT_PULSE_LEN = 0.55f; // OUT hell gelb hinterlegt, dann abklingen
 constexpr float TICK_GLOW_MIN = 0.35f; // TICK: gelber Puls klingt bis auf diesen Rest ab
+constexpr float INFO_TYPE_END = 0.4f;    // Erklärzeile unten ist nach 40 % der Phase fertig getippt
+constexpr float PACKET_FADE   = 0.2f;    // Pakete blenden im ersten/letzten Fünftel ihres Wegs ein/aus
+// ADD wie im Original: A und B laufen in die ALU, "+" leuchtet, Ergebnis (grün) läuft nach A
+constexpr float ADD_IN_START  = 0.04f, ADD_IN_END = 0.26f;   // Operanden-Pakete
+constexpr float ADD_PLUS_AT   = 0.22f;                       // ab hier "+" in der ALU
+constexpr float ADD_OUT_START = 0.36f;                       // Ergebnis-Paket (bis PACKET_END)
+// TICK: gelber Punkt läuft von CLOCK zum Chip, erst dann leuchtet das Gehäuse
+constexpr float TICK_DOT_END  = 0.3f;
+constexpr int   TICK_LANE_Y   = 18;      // y der Strecke über dem Chip
 constexpr float CU_TYPE_END = 0.6f;      // CU-Operation ist nach 60 % der Phase fertig getippt
 constexpr uint32_t PHASE_FADE_MS = 150;   // Überblendung beim Phasenwechsel (Wort bleibt an seiner Stelle)
 
