@@ -204,7 +204,8 @@ Danach die Zeitlupe mit `Z` wieder ausschalten.
 - GitHub-Repo: `H0LZH0LZ/esp32-mini-cpu` (früher `esp32c6-mini-cpu`, alte Links leiten weiter).
 - **Web-Design** wie https://h0lzh0lz.github.io/ESP32_OscilloscopeClock/ (gleiche CSS-Variablen,
   Hell/Dunkel, Kopfleiste mit Versions-Badge, Seitenmenü mit Sprache/Darstellung, aufklappbare
-  Abschnitte, Kacheln). Schrift „ScopeClock Sans“ (Raleway) wird von dort geladen (gleiche Domain).
+  Abschnitte, Kacheln), aber **Akzent grau** (hell `#5f6368`, dunkel `#a1a1aa`) und **Standard dunkel**
+  (ohne gespeicherte Wahl). Schrift „ScopeClock Sans“ (Raleway) wird von dort geladen (gleiche Domain).
 - **Lizenz:** MIT, © 2026 Christian Holz (`LICENSE`). Abschnitt „Herkunft und Lizenzen“ in
   README/README.en und auf der Webseite (Idee: robochacha.pk, SAP-1: Malvino & Brown,
   LovyanGFX FreeBSD, Raleway OFL 1.1, ESP Web Tools Apache 2.0), Fußzeile „© Christian Holz“.

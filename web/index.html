@@ -6,18 +6,20 @@
 <title>Mini CPU v1.0</title>
 <meta name="description" content="Animierte SAP-1-artige Mini-CPU auf dem Waveshare ESP32-S3/C6-LCD-1.47 – Firmware direkt im Browser installieren, Bedienung und Hintergrund.">
 <!-- Sprache und Darstellung vor dem ersten Zeichnen setzen (wie auf der Oscilloscope-Clock-Seite) -->
-<script>try{const m=localStorage.getItem('theme');if(m==='light'||m==='dark'){document.documentElement.dataset.theme=m;document.documentElement.style.colorScheme=m}
+<script>try{let m=localStorage.getItem('theme');if(m!=='light'&&m!=='dark'&&m!=='auto')m='dark';   // Standard: dunkel
+ if(m!=='auto'){document.documentElement.dataset.theme=m;document.documentElement.style.colorScheme=m}
  if(localStorage.getItem('navoff')==='1')document.documentElement.classList.add('navoff');
  const l=localStorage.getItem('lang');document.documentElement.lang=l==='de'||l==='en'?l:((navigator.language||'de').slice(0,2)==='de'?'de':'en')}catch(e){}</script>
 <style>
-/* Design wie https://h0lzh0lz.github.io/ESP32_OscilloscopeClock/ (gleiche Variablen, Kopfleiste, Karten, Menü).
+/* Design wie https://h0lzh0lz.github.io/ESP32_OscilloscopeClock/ (Kopfleiste, Karten, Menü), aber
+   Akzent grau statt grün und Standard-Darstellung dunkel.
    Schrift: Raleway (SIL OFL 1.1) als "ScopeClock Sans" – von der Oscilloscope-Clock-Seite (gleiche Domain) */
 @font-face{font-family:'ScopeClock Sans';src:url(https://h0lzh0lz.github.io/ESP32_OscilloscopeClock/fonts/scopeclock-sans-300.woff2) format('woff2');font-weight:300 500;font-display:swap}
 @font-face{font-family:'ScopeClock Sans';src:url(https://h0lzh0lz.github.io/ESP32_OscilloscopeClock/fonts/scopeclock-sans-600.woff2) format('woff2');font-weight:600 700;font-display:swap}
-:root{--bg:#f2f2f5;--card:#fff;--fg:#000;--mute:#38383d;--line:#e3e3e8;--acc:#0a7d44;--accfg:#fff;--card2:#f2f2f5;--hov:#e9e9ee;--rad:4px;
+:root{--bg:#f2f2f5;--card:#fff;--fg:#000;--mute:#38383d;--line:#e3e3e8;--acc:#5f6368;--accfg:#fff;--card2:#f2f2f5;--hov:#e9e9ee;--rad:4px;
  --sans:'ScopeClock Sans',system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--card:#1c1c1e;--fg:#fff;--mute:#d0d0d6;--line:#2c2c2e;--acc:#30d158;--accfg:#04130a;--card2:#000;--hov:#2c2c2e}}
-:root[data-theme="dark"]{--bg:#000;--card:#1c1c1e;--fg:#fff;--mute:#d0d0d6;--line:#2c2c2e;--acc:#30d158;--accfg:#04130a;--card2:#000;--hov:#2c2c2e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--card:#1c1c1e;--fg:#fff;--mute:#d0d0d6;--line:#2c2c2e;--acc:#a1a1aa;--accfg:#0b0b0d;--card2:#000;--hov:#2c2c2e}}
+:root[data-theme="dark"]{--bg:#000;--card:#1c1c1e;--fg:#fff;--mute:#d0d0d6;--line:#2c2c2e;--acc:#a1a1aa;--accfg:#0b0b0d;--card2:#000;--hov:#2c2c2e}
 *{box-sizing:border-box}
 b,strong{font-weight:600}
 html{background:var(--card)}
@@ -350,7 +352,7 @@ const THEME={de:['Automatisch','Hell','Dunkel'],en:['Automatic','Light','Dark']}
 function themeLabels(){[...$('sTheme').options].forEach((o,i)=>o.textContent=THEME[root.lang==='en'?'en':'de'][i])}
 $('sLang').value=root.lang;themeLabels();
 $('sLang').onchange=e=>{root.lang=e.target.value;themeLabels();allLabel();try{localStorage.setItem('lang',root.lang)}catch(x){}};
-$('sTheme').value=root.dataset.theme||'auto';
+$('sTheme').value=root.dataset.theme||'auto';   // ohne gespeicherte Wahl: dunkel (siehe Kopf)
 $('sTheme').onchange=e=>{const m=e.target.value;if(m==='auto'){delete root.dataset.theme;root.style.colorScheme=''}else{root.dataset.theme=m;root.style.colorScheme=m}
  try{localStorage.setItem('theme',m)}catch(x){}};
 // Firmware-Stand aus dem Manifest
