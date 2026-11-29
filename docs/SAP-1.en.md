@@ -215,11 +215,8 @@ gives 257 → OVERFLOW (`257 > 255 -> A = 1`), then restart.
 - [Building an 8-bit breadboard computer (eater.net)](https://eater.net/8bit) – videos and schematics
 - [CPU control logic](https://eater.net/8bit/control) – microcode and control signals
 
-**Recreations and simulators**
+**Recreations**
 - [dangrie158/SAP-1](https://dangrie158.github.io/SAP-1/isa.html) – instruction set with micro-steps
-- [SAP-1 online simulator (aserrano.es)](https://aserrano.es/portafolio/informatica-con-processing/sap1english/) –
-  Malvino’s SAP-1 in the browser (LDA, ADD, SUB, OUT, HLT), also in
-  [Spanish](https://aserrano.es/portafolio/informatica-con-processing/sap1/)
 - [waldeir/SAP-1](https://github.com/waldeir/SAP-1) – SAP-1 in VHDL
 - [TomNisbet/nqsap](https://github.com/TomNisbet/nqsap) – extended “Not Quite” SAP with a 6502-like instruction set
 

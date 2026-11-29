@@ -217,11 +217,8 @@ Neustart.
 - [Building an 8-bit breadboard computer (eater.net)](https://eater.net/8bit) – Videos und Schaltpläne
 - [CPU control logic](https://eater.net/8bit/control) – Mikrocode und Steuersignale
 
-**Nachbauten und Simulatoren**
+**Nachbauten**
 - [dangrie158/SAP-1](https://dangrie158.github.io/SAP-1/isa.html) – Befehlssatz mit Mikroschritten
-- [SAP-1 Online-Simulator (aserrano.es)](https://aserrano.es/portafolio/informatica-con-processing/sap1english/) –
-  Malvinos SAP-1 im Browser (LDA, ADD, SUB, OUT, HLT), auch auf
-  [Spanisch](https://aserrano.es/portafolio/informatica-con-processing/sap1/)
 - [waldeir/SAP-1](https://github.com/waldeir/SAP-1) – SAP-1 in VHDL
 - [TomNisbet/nqsap](https://github.com/TomNisbet/nqsap) – erweiterter „Not Quite“ SAP mit 6502-ähnlichem Befehlssatz
 
