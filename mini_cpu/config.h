@@ -24,7 +24,7 @@ static constexpr uint8_t DEFAULT_PROGRAM = 0;
 // neu starten. false = still bei 256 umbrechen und weiterzählen.
 static constexpr bool RESTART_ON_OVERFLOW = true;
 
-// Startbildschirm "MINI CPU" (0 = aus)
+// Startbildschirm "ESP32 MINI CPU" (0 = aus)
 static constexpr uint32_t SPLASH_MS = 2000;
 
 // ---------------------------------------------------------------------------

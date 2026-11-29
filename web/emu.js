@@ -26,13 +26,12 @@
   };
 
   // Zustand der Knöpfe aus der Serial-Ausgabe der Firmware ablesen
-  const state = { pause: false, step: false, p1: true, p2: false, reel: true, sap1: false, slow: false };
+  const state = { pause: false, step: false, p1: true, p2: false, slow: false };
   function trackState(l) {
     if (l === 'PAUSE') state.pause = true;
     else if (l === 'WEITER') state.pause = false;
     else if (l.startsWith('EINZELSCHRITT')) { state.step = l.endsWith('an'); state.pause = false; }
     else if (l.startsWith('ZEITLUPE')) state.slow = l.endsWith('an');
-    else if (l.startsWith('--- Modus:')) { state.sap1 = l.includes('SAP-1'); state.reel = !state.sap1; }
     else if (l.startsWith('--- Programm')) { state.p1 = l.startsWith('--- Programm 1'); state.p2 = !state.p1; }
   }
   function syncButtons() {
@@ -78,14 +77,11 @@
     // Leertaste auf dem Display = BOOT, Buchstaben wie über Serial
     cv.addEventListener('keydown', e => {
       if (e.key === ' ' && !e.repeat) { e.preventDefault(); ex.emu_button(1); boot.classList.add('down'); }
-      else if (/^[ptnr12mzh]$/i.test(e.key)) ex.emu_key(e.key.toUpperCase().charCodeAt(0));
+      else if (/^[ptnr12zh]$/i.test(e.key)) ex.emu_key(e.key.toUpperCase().charCodeAt(0));
     });
     cv.addEventListener('keyup', e => { if (e.key === ' ') { ex.emu_button(0); boot.classList.remove('down'); } });
     document.querySelectorAll('#emuBar [data-k]').forEach(b =>
       b.addEventListener('click', () => ex.emu_key(b.dataset.k.charCodeAt(0))));
-    // Reel / SAP-1: die Firmware kennt nur "M" (umschalten) – nur senden, wenn sich etwas ändert
-    document.querySelectorAll('#emuBar [data-mode]').forEach(b =>
-      b.addEventListener('click', () => { if (!state[b.dataset.mode]) ex.emu_key(77); }));
 
     let shownLines = 0;
     function frame(t) {

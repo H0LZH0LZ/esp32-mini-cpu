@@ -193,10 +193,15 @@ void Renderer::drawSplash(float t) {
   g_.fillScreen(C::BG);
   const int cx = SCREEN_W / 2;
 
-  // Titel mit versetztem "Schatten" in Magenta – Neon-Look
+  // Titel "ESP32 / MINI CPU" mit versetztem "Schatten" in Magenta – Neon-Look
   g_.setFont(&fonts::Font8x8C64);
-  g_.setTextSize(3);
   g_.setTextDatum(textdatum_t::middle_center);
+  g_.setTextSize(2);
+  g_.setTextColor(C::MAGENTA);
+  g_.drawString("ESP32", cx + 1, 32 + 1);
+  g_.setTextColor(C::CYAN);
+  g_.drawString("ESP32", cx, 32);
+  g_.setTextSize(3);
   g_.setTextColor(C::MAGENTA);
   g_.drawString("MINI CPU", cx + 2, 62 + 2);
   g_.setTextColor(C::CYAN);
