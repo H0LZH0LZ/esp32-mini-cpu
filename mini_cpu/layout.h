@@ -70,7 +70,7 @@ constexpr int ROW3_Y = 104, ROW3_H = 28;  // CU, B
 
 // Textzeilen in der CONTROL UNIT (relativ zu ROW3_Y)
 constexpr int CU_IDLE1_Y = 6,  CU_IDLE2_Y = 16;                   // nur "CONTROL UNIT"
-constexpr int CU_OP_LABEL_Y = 5, CU_OP_Y = 16;                    // "CTRL UNIT" + Operation
+constexpr int CU_OP_Y = 16;                                        // Operation (darüber "CU" oben links)
 constexpr int CU_OP_CHAR_W = 6;                                    // Font0, Größe 1
 
 // MAR: kleiner Kasten auf der ADDR-Leitung zwischen RAM und Chip
@@ -79,6 +79,7 @@ constexpr int MAR_LABEL_DY = 3, MAR_VALUE_DY = 12;
 // Leitung IR -> MAR: links aus dem IR (y), an der inneren Chipkante (x) hoch
 constexpr int IR_MAR_Y   = ROW2_Y + 7;
 constexpr int MAR_LANE_X = 101;
+constexpr int CPU_LABEL_X = CHIP_X - PIN_LEN - 3, CPU_LABEL_Y = CHIP_Y + CHIP_H;   // "CPU" links unten
 
 constexpr int ROW1_CY = ROW1_Y + ROW1_H / 2;  // 44 – ADDR-Leitung, PC/A-Anschluss
 constexpr int ROW2_CY = ROW2_Y + ROW2_H / 2;  // 81 – DATA-Leitung, IR/ALU-Anschluss

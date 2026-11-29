@@ -439,6 +439,13 @@ void Renderer::drawChip(const CpuState& s, float progress) {
     g_.fillRect(CHIP_X - PIN_LEN, y, PIN_LEN, PIN_THICK, pin);
     g_.fillRect(CHIP_X + CHIP_W, y, PIN_LEN, PIN_THICK, pin);
   }
+
+  // Beschriftung "CPU" links unten neben dem Gehäuse
+  g_.setFont(&fonts::Font0);
+  g_.setTextSize(1);
+  g_.setTextDatum(textdatum_t::bottom_right);
+  g_.setTextColor(C::VALUE);
+  g_.drawString("CPU", CPU_LABEL_X, CPU_LABEL_Y);
 }
 
 // ------------------------------------------------------------------ Leitungen
@@ -579,8 +586,11 @@ void Renderer::drawRegisters(const CpuState& s, float progress) {
   g_.setTextColor(labelColor(C::CU_COL, act));
   if (s.showOp) {
     // DECODE / EXECUTE: Die CU zeigt, welche Operation sie gerade steuert.
-    // Drei Zeilen passen nicht in 28 px, daher kurz "CTRL UNIT" + Operation.
-    g_.drawString("CTRL UNIT", cuCx, ROW3_Y + CU_OP_LABEL_Y);
+    // Beschriftung dann kurz "CU" oben links wie bei PC, IR, A und B
+    // ("CTRL UNIT" wäre so breit wie der Kasten und stieße an den Rahmen).
+    g_.setTextDatum(textdatum_t::top_left);
+    g_.drawString("CU", COL_L_X + 3, ROW3_Y + 3);
+    g_.setTextDatum(textdatum_t::top_center);
     g_.setTextColor(C::YELLOW);   // wie im Original gelb
     // Wie im Original wird die Operation Zeichen für Zeichen "getippt", sobald
     // sie erscheint (Reel: DECODE, SAP-1: T4). Links bündig an der Stelle des

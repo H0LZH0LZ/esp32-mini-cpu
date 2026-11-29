@@ -130,6 +130,9 @@ Wichtige Konventionen:
   dann leuchtet das Gehäuse (`TICK_DOT_END`); RAM leuchtet bei PC/IR → MAR erst bei Ankunft der
   Adresse; IR ist beim FETCH leer bis zur Ankunft; Pakete blenden ein/aus (`PACKET_FADE` = 40 % des Wegs);
   Erklärzeile unten wird getippt (`INFO_TYPE_END` = 80 % der Phase); CU-Text gelb.
+- CU-Kasten: im Ruhezustand „CONTROL / UNIT“, mit Operation nur „CU“ oben links (wie PC/IR/A/B);
+  Operationen (`s.op`) höchstens 8 Zeichen, sonst stoßen sie an den Rahmen (`A = A+B`, `M[15]=A`).
+- „CPU“ in Weiß links unten neben dem Chip (`CPU_LABEL_X/Y`).
 - CU-Operation wird wie im Original getippt (Reel: DECODE, SAP-1: T4; fertig nach `CU_TYPE_END`
   der Phase), links bündig an der Position des fertigen zentrierten Texts, mit Schreibmarke.
 - `PIN_RGB_LED` ist im ESP32-Core ein Makro → eigene Konstanten heißen `CFG_*`.
