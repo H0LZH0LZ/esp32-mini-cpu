@@ -15,6 +15,11 @@ RAM, Register, ALU und Ausgabe, Schritt für Schritt (TICK → PC → FETCH → 
 Board per USB anstecken, Seite in Chrome oder Edge öffnen, Knopf drücken – fertig.
 Die Seite erkennt ESP32-S3 und ESP32-C6 selbst (ESP Web Tools, WebSerial).
 
+**Ohne Board ausprobieren:** Auf derselben Seite läuft die Firmware als Emulation im
+Browser (WebAssembly, derselbe Code wie auf dem Board). Unter dem Display gibt es Pause,
+Einzelschritt, Nächster Schritt, Zeitlupe und die Programmwahl; ein Klick aufs Display
+öffnet das Vollbild, dort läuft die CPU ohne Knöpfe im gewählten Tempo weiter.
+
 <!-- TODO: Foto vom echten Board einfügen, sobald das Ersatz-Display da ist -->
 *Foto vom Board folgt.* Weitere Screenshots: [EXECUTE](docs/screenshot_execute.png),
 [SAP-1-Modus mit T1–T6](docs/screenshot_sap1.png).
@@ -93,6 +98,10 @@ In beiden Modi zeigt die CLOCK-Zeile die Kästchen **T1…T6**. Im Reel-Modus le
 jeweils der T-Zustand, dem die Phase beim echten SAP-1 entspricht (PC = T1, FETCH = T3,
 EXECUTE = T4–T6, PC + 1 = T2). Man sieht so, dass das Reel die Reihenfolge umstellt.
 Bei TICK und DECODE leuchtet keins, weil es diese Schritte beim SAP-1 nicht gibt.
+
+Beim Einschalten zeigt das Display zwei Sekunden lang den Startbildschirm
+„ESP32 MINI CPU“ mit Ladebalken. Beim Phasenwechsel blendet das Phasenwort unten links
+an fester Stelle über (das alte verblasst, das neue wird heller).
 
 Die RGB-LED blitzt bei jedem Takt in der Farbe der Phase auf: im Automatikbetrieb
 einmal und gedimmt, im Einzelschritt als Doppelschlag („lub-dub“). Auf der seriellen

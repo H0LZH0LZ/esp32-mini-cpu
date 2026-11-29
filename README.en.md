@@ -15,6 +15,11 @@ program live – clock, program counter, RAM, registers, ALU and output, step by
 Plug in the board via USB, open the page in Chrome or Edge, press the button – done.
 The page detects ESP32-S3 and ESP32-C6 automatically (ESP Web Tools, WebSerial).
 
+**Try it without a board:** the same page runs the firmware as an emulation in the
+browser (WebAssembly, the same code as on the board). Below the display there are pause,
+single step, next step, slow motion and the program choice; clicking the display opens
+fullscreen, where the CPU keeps running without buttons at the chosen speed.
+
 <!-- TODO: add a photo of the real board once the replacement display has arrived -->
 *Photo of the board coming soon.* More screenshots: [EXECUTE](docs/screenshot_execute.png),
 [SAP-1 mode with T1–T6](docs/screenshot_sap1.png).
@@ -93,6 +98,10 @@ In both modes the CLOCK row shows the boxes **T1…T6**. In reel mode the box of
 that the phase corresponds to on a real SAP-1 lights up (PC = T1, FETCH = T3,
 EXECUTE = T4–T6, PC + 1 = T2), so you can see how the reel reorders the steps.
 TICK and DECODE light no box, because the SAP-1 has no such steps.
+
+At power-up the display shows the start screen “ESP32 MINI CPU” with a progress bar
+for two seconds. On a phase change the phase word at the bottom left cross-fades in place
+(the old one fades out, the new one brightens).
 
 The RGB LED flashes in the color of the phase on every clock tick: once and dimmed in
 automatic mode, as a double beat (“lub-dub”) in single-step mode. The serial console

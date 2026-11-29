@@ -121,6 +121,9 @@ Wichtige Konventionen:
 - Farben als RGB888-`uint32_t` – LovyanGFX wandelt selbst nach RGB565.
 - Schriften: `Font8x8C64` (Pixel-Retro), `Font0` (klein); Zahlen in PC/A/B/OUT über `seg7Draw`.
 - Alle Kästen mit runden Ecken (`BOX_RADIUS`).
+- Startbildschirm (`drawSplash`): „ESP32 MINI CPU“ in einer Zeile (Font8x8C64, Größe 2) und
+  Untertitel im Grün des Ladebalkens, kein Schatten/Neon. Phasenwort: Überblendung an fester
+  Stelle (`PHASE_FADE_MS`), kein seitlicher Versatz.
 - `PIN_RGB_LED` ist im ESP32-Core ein Makro → eigene Konstanten heißen `CFG_*`.
 
 ## Hardware
