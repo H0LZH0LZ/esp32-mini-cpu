@@ -660,17 +660,15 @@ void Renderer::drawPhase(const CpuState& s, float progress) {
   g_.setTextSize(2);
   g_.setTextDatum(textdatum_t::top_left);
 
-  // Phasenwechsel mit Glitch: altes Wort verblasst leicht versetzt, das neue
-  // zittert seitlich ein und wird dabei heller (wie im Original "PC + 1" über "EXECUTE")
+  // Phasenwechsel: altes Wort verblasst, das neue wird heller – beide an
+  // derselben Stelle, damit das Wort nicht verrutscht
   const uint32_t elapsed = uint32_t(progress * STEP_MS);
-  if (elapsed < PHASE_GLITCH_MS && s.prevPhase != s.phase) {
-    const float k = float(elapsed) / PHASE_GLITCH_MS;   // 0 -> 1
+  if (elapsed < PHASE_FADE_MS && s.prevPhase != s.phase) {
+    const float k = float(elapsed) / PHASE_FADE_MS;   // 0 -> 1
     g_.setTextColor(blend(C::BG, phaseColor(s.prevPhase), 0.75f * (1.0f - k)));
-    g_.drawString(phaseName(s.prevPhase), PHASE_X + GLITCH_DX, PHASE_Y - 1);
-    const int dir = (elapsed / GLITCH_JITTER_MS) % 2 ? 1 : -1;
-    const int dx  = int(dir * GLITCH_DX * (1.0f - k) + 0.5f * dir);
+    g_.drawString(phaseName(s.prevPhase), PHASE_X, PHASE_Y);
     g_.setTextColor(blend(C::BG, col, 0.5f + 0.5f * k));
-    g_.drawString(phaseName(s.phase), PHASE_X + dx, PHASE_Y);
+    g_.drawString(phaseName(s.phase), PHASE_X, PHASE_Y);
   } else {
     g_.setTextColor(col);
     g_.drawString(phaseName(s.phase), PHASE_X, PHASE_Y);

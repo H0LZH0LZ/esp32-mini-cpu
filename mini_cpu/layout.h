@@ -112,9 +112,7 @@ constexpr float NOBUS_ARRIVE = 0.25f;  // Wertwechsel bei Schritten ohne Leitung
 constexpr float FLASH_LEN    = 0.30f;  // Aufblitzen eines neuen Werts
 constexpr float OUT_PULSE_LEN = 0.55f; // OUT hell gelb hinterlegt, dann abklingen
 constexpr float TICK_GLOW_MIN = 0.35f; // TICK: gelber Puls klingt bis auf diesen Rest ab
-constexpr uint32_t PHASE_GLITCH_MS = 150; // Überblendung beim Phasenwechsel
-constexpr uint32_t GLITCH_JITTER_MS = 30; // Takt des seitlichen Zitterns
-constexpr int GLITCH_DX = 3;              // Versatz in Pixeln
+constexpr uint32_t PHASE_FADE_MS = 150;   // Überblendung beim Phasenwechsel (Wort bleibt an seiner Stelle)
 
 }  // namespace L
 

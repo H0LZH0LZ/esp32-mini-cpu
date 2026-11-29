@@ -14,7 +14,7 @@ unten steht die Phase (TICK / PC / FETCH / DECODE / EXECUTE / PC + 1 / JUMP) plu
 
 ## Aktueller Stand (2026-11-29)
 - `mini_cpu/` ist vollständig: CPU-Logik, Layout, Hervorhebungen, Animation
-  (Datenpakete, Taktwelle, Glitch beim Phasenwechsel, TICK-Puls, OUT-Puls),
+  (Datenpakete, Taktwelle, Überblendung beim Phasenwechsel an fester Stelle, TICK-Puls, OUT-Puls),
   Startbildschirm, LED in der Phasenfarbe, BOOT-Taste, Serial-Befehle, MAR,
   Adressbefehle (STA, ADD addr), zwei Programme, Reel- und SAP-1-Modus.
   Läuft auf dem C6 mit ~32 fps (ohne SPI-DMA, siehe Hardware).

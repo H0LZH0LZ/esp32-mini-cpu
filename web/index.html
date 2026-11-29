@@ -70,13 +70,22 @@ section{background:var(--card);border:1px solid var(--line);border-radius:var(--
 .intro canvas{display:block;width:100%;height:auto;aspect-ratio:320/172;border-radius:var(--rad);background:#000;image-rendering:pixelated;
  cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .intro canvas:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.emubar{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.emubar button{height:32px;padding:0 10px;border:1px solid var(--line);border-radius:var(--rad);background:var(--card2);color:var(--fg);
- font:600 13px var(--sans);cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.emubar{display:flex;flex-wrap:wrap;gap:10px 14px;margin-top:12px;font-family:var(--sans)}
+.emubar .eg{display:flex;flex-direction:column;gap:4px;min-width:0}
+.emubar .cap{font:600 11px/1.2 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+/* Gruppe als zusammenhängende Leiste, alle Knöpfe gleich formatiert */
+.emubar .seg{display:flex;flex-wrap:wrap}
+.emubar button{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:34px;margin:0 -1px 0 0;padding:0 12px;
+ border:1px solid var(--line);border-radius:0;background:var(--card2);color:var(--fg);
+ font:600 13px/1 var(--sans);letter-spacing:.01em;font-variant-numeric:lining-nums;white-space:nowrap;
+ cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.emubar .seg button:first-child{border-radius:var(--rad) 0 0 var(--rad)}
+.emubar .seg button:last-child{border-radius:0 var(--rad) var(--rad) 0;margin-right:0}
+.emubar .seg button:only-child{border-radius:var(--rad)}
 .emubar button:hover{background:var(--hov)}
-.emubar button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--accfg)}
-.emubar .boot{display:inline-flex;align-items:center;gap:8px}
-.emubar .boot.down{background:var(--hov);transform:translateY(1px)}
+.emubar button:focus-visible{outline:2px solid var(--acc);outline-offset:1px;position:relative;z-index:1}
+.emubar button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--accfg);position:relative}
+.emubar .boot.down{background:var(--hov)}
 .led{width:12px;height:12px;border-radius:50%;background:#222;box-shadow:0 0 0 1px rgba(127,127,127,.4)}
 .emuhint{margin:8px 0 0!important;font-size:12.5px!important}
 .emulog{margin-top:8px;font-size:12.5px;color:var(--mute)}
@@ -198,16 +207,30 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
   </button>
  </div>
  <div class="emubar" id="emuBar" hidden>
-  <button type="button" class="boot" id="bootBtn"><span class="led" id="led" aria-hidden="true"></span>BOOT</button>
-  <button type="button" data-k="P" data-s="pause"><span data-l="de">Pause</span><span data-l="en">Pause</span></button>
-  <button type="button" data-k="T" data-s="step"><span data-l="de">Einzelschritt</span><span data-l="en">Single step</span></button>
-  <button type="button" data-k="N"><span data-l="de">Nächster Schritt</span><span data-l="en">Next step</span></button>
-  <button type="button" data-k="1" data-s="p1"><span data-l="de">Programm 1</span><span data-l="en">Program 1</span></button>
-  <button type="button" data-k="2" data-s="p2"><span data-l="de">Programm 2</span><span data-l="en">Program 2</span></button>
-  <button type="button" data-k="M" data-s="sap1">SAP-1</button>
-  <button type="button" data-k="Z" data-s="slow"><span data-l="de">Zeitlupe</span><span data-l="en">Slow motion</span></button>
-  <button type="button" data-k="R"><span data-l="de">Neustart</span><span data-l="en">Restart</span></button>
-  <button type="button" id="fsBtn2"><span data-l="de">Vollbild</span><span data-l="en">Fullscreen</span></button>
+  <div class="eg"><span class="cap"><span data-l="de">Taste</span><span data-l="en">Button</span></span>
+   <div class="seg"><button type="button" class="boot" id="bootBtn"><span class="led" id="led" aria-hidden="true"></span>BOOT</button></div></div>
+  <div class="eg"><span class="cap"><span data-l="de">Ablauf</span><span data-l="en">Run</span></span>
+   <div class="seg">
+    <button type="button" data-k="P" data-s="pause"><span data-l="de">Pause</span><span data-l="en">Pause</span></button>
+    <button type="button" data-k="T" data-s="step"><span data-l="de">Einzelschritt</span><span data-l="en">Single step</span></button>
+    <button type="button" data-k="N"><span data-l="de">Nächster Schritt</span><span data-l="en">Next step</span></button>
+   </div></div>
+  <div class="eg"><span class="cap"><span data-l="de">Programm</span><span data-l="en">Program</span></span>
+   <div class="seg">
+    <button type="button" data-k="1" data-s="p1"><span data-l="de">Zweierpotenzen</span><span data-l="en">Powers of two</span></button>
+    <button type="button" data-k="2" data-s="p2"><span data-l="de">Reel-Demo</span><span data-l="en">Reel demo</span></button>
+   </div></div>
+  <div class="eg"><span class="cap"><span data-l="de">Ablaufmodus</span><span data-l="en">Sequence</span></span>
+   <div class="seg">
+    <button type="button" data-mode="reel" data-s="reel">Reel</button>
+    <button type="button" data-mode="sap1" data-s="sap1">SAP-1</button>
+   </div></div>
+  <div class="eg"><span class="cap"><span data-l="de">Ansicht</span><span data-l="en">View</span></span>
+   <div class="seg">
+    <button type="button" data-k="Z" data-s="slow"><span data-l="de">Zeitlupe</span><span data-l="en">Slow motion</span></button>
+    <button type="button" id="fsBtn2"><span data-l="de">Vollbild</span><span data-l="en">Fullscreen</span></button>
+    <button type="button" data-k="R"><span data-l="de">Neustart</span><span data-l="en">Restart</span></button>
+   </div></div>
  </div>
  <p class="emuhint" id="emuHint" hidden><span data-l="de">Läuft im Browser mit dem Code der Firmware (WebAssembly). Display oder
   BOOT antippen wie die Taste am Board: kurz = Pause, doppelt = Programm wechseln, lang = Einzelschritt.</span><span data-l="en">Runs
