@@ -98,18 +98,38 @@ constexpr float OUT_PULSE_LEN = 0.38f; // Pulsieren von OUT bei neuer Ausgabe
 }  // namespace L
 
 // Neonfarben (RGB888 als uint32_t – LovyanGFX wandelt selbst um)
+//
+// Wie im Original-Reel hat jedes Bauteil eine feste Identitätsfarbe, die immer
+// sichtbar ist: inaktiv gedimmt (DIM), aktiv hell mit dickem Rahmen und Glow.
+// Die Phasenfarbe gilt nur für Phasenwort, aktive Leitung und Datenpaket.
 namespace C {
 constexpr uint32_t BG        = 0x000000;
-constexpr uint32_t WIRE      = 0x26303E;   // inaktive Leitungen
-constexpr uint32_t FRAME     = 0x3A4658;   // inaktive Rahmen
-constexpr uint32_t CHIP      = 0x5A6C86;   // Chip-Gehäuse
-constexpr uint32_t PIN       = 0x6E7F99;
-constexpr uint32_t DIM_TEXT  = 0x6A7488;
-constexpr uint32_t LABEL     = 0xFFD400;   // Gelb
-constexpr uint32_t VALUE     = 0xFFFFFF;
+constexpr uint32_t VALUE     = 0xFFFFFF;   // Zahlenwerte
+constexpr uint32_t TEXT      = 0xC4C8D0;   // normaler Text (RAM-Zeilen, CLOCK)
+constexpr uint32_t DIM_TEXT  = 0x6A7488;   // Nebensächliches (Binärwert unter OUT)
+
+// Bauteile
+constexpr uint32_t PC_COL    = 0x00E5FF;   // Cyan
+constexpr uint32_t REG_COL   = 0xA050FF;   // A, B: Violett
+constexpr uint32_t CU_COL    = 0xFF9A1F;   // Orange
+constexpr uint32_t ALU_COL   = 0x4CFF3A;   // Grün
+constexpr uint32_t IR_COL    = 0x3A7BFF;   // Blau
+constexpr uint32_t IR_BITS   = 0xFFD400;   // Binärcode im IR: Gelb
+constexpr uint32_t RAM_COL   = 0xFFC21F;   // Gelb/Ocker
+constexpr uint32_t OUT_COL   = 0xFFE020;   // Gelb
+constexpr uint32_t CHIP      = 0xC8CCD4;   // Chip-Gehäuse hellgrau
+constexpr uint32_t PIN       = 0xE4E7EC;
+constexpr uint32_t CLOCK_COL = 0x7CFF3A;   // Taktwelle hellgrün
+constexpr uint32_t BUS_IDLE  = 0x6B5A1E;   // ruhende Leitungen: dunkles Ocker
+constexpr uint32_t BUS_LABEL = 0x8C7628;   // "ADDR"/"DATA" (etwas heller, lesbar)
+
+// Phasen
+constexpr uint32_t YELLOW    = 0xFFE020;
+constexpr uint32_t ORANGE    = 0xFFB020;
 constexpr uint32_t CYAN      = 0x00E5FF;
 constexpr uint32_t GREEN     = 0x39FF14;
 constexpr uint32_t MAGENTA   = 0xFF2BD6;
 constexpr uint32_t RED       = 0xFF3030;
-constexpr uint32_t WAVE_OLD  = 0x0A6E7A;   // ältere Takte in der CLOCK-Welle
+
+constexpr float DIM = 0.45f;   // Helligkeit inaktiver Bauteile
 }  // namespace C

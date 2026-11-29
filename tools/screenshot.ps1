@@ -129,7 +129,12 @@ try {
   if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Force $dir | Out-Null }
 
   for ($i = 1; $i -le $Count; $i++) {
-    $bmp  = [MiniCpuShot]::Grab($sp, 5000)
+    # Einzelne Übertragungen können abbrechen (USB-CDC verwirft Daten bei vollem Puffer)
+    $bmp = $null
+    for ($try = 1; $try -le 3 -and -not $bmp; $try++) {
+      try { $bmp = [MiniCpuShot]::Grab($sp, 3000) }
+      catch { if ($try -eq 3) { throw }; Write-Warning "Screenshot $i unvollständig, neuer Versuch" }
+    }
     $big  = [MiniCpuShot]::Scale($bmp, $Scale)
     $file = if ($Count -gt 1) { Join-Path $dir ("{0}_{1:D2}.png" -f $base, $i) } else { $outFull }
     $big.Save($file, [System.Drawing.Imaging.ImageFormat]::Png)

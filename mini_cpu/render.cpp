@@ -34,6 +34,13 @@ static uint32_t phaseColor(Phase p) {
   return C::VALUE;
 }
 
+// Farbe der aktiven Leitung und des Datenpakets: Phasenfarbe,
+// außer A -> OUT, das wie im Original gelb (Farbe von OUT) läuft.
+static uint32_t transferColor(const CpuState& s) {
+  if (s.transfer == Transfer::AToOut) return C::OUT_COL;
+  return phaseColor(s.phase);
+}
+
 // Zeitpunkt (Anteil des Schritts), ab dem der neue Wert im Ziel steht
 static float arriveAt(const CpuState& s) {
   return s.transfer == Transfer::None ? NOBUS_ARRIVE : PACKET_END;
@@ -144,14 +151,21 @@ static int aluEdgeY(int x, bool top) {
 // Renderer
 // =========================================================================
 
+// Bauteil-Rahmen: immer in der Identitätsfarbe, inaktiv gedimmt,
+// aktiv hell mit doppeltem Rahmen und leicht gefülltem Hintergrund (Glow)
 void Renderer::drawBox(int x, int y, int w, int h, bool active, uint32_t color) {
   if (active) {
-    g_.fillRect(x, y, w, h, blend(C::BG, color, 0.14f));
+    g_.fillRect(x, y, w, h, blend(C::BG, color, 0.18f));
     g_.drawRect(x, y, w, h, color);
     g_.drawRect(x + 1, y + 1, w - 2, h - 2, color);
   } else {
-    g_.drawRect(x, y, w, h, C::FRAME);
+    g_.drawRect(x, y, w, h, blend(C::BG, color, C::DIM));
   }
+}
+
+// Beschriftung in Identitätsfarbe: aktiv voll, inaktiv etwas gedämpft
+static uint32_t labelColor(uint32_t identity, bool active) {
+  return active ? identity : blend(C::BG, identity, 0.8f);
 }
 
 void Renderer::drawSplash(float t) {
@@ -168,14 +182,14 @@ void Renderer::drawSplash(float t) {
   g_.drawString("MINI CPU", cx, 62);
 
   g_.setTextSize(1);
-  g_.setTextColor(C::LABEL);
+  g_.setTextColor(C::YELLOW);
   g_.drawString("SAP-1 STYLE  //  ESP32-C6", cx, 96);
 
   // Ladebalken aus "Chip-Pins"
   constexpr int BAR_X = 60, BAR_W = 200, BAR_Y = 120, PIN_STEP = 6;
   const int lit = int(smooth(t) * BAR_W);
   for (int x = 0; x < BAR_W; x += PIN_STEP) {
-    g_.fillRect(BAR_X + x, BAR_Y, PIN_STEP - 2, 8, x < lit ? C::GREEN : C::WIRE);
+    g_.fillRect(BAR_X + x, BAR_Y, PIN_STEP - 2, 8, x < lit ? C::GREEN : C::BUS_IDLE);
   }
 }
 
@@ -197,30 +211,29 @@ void Renderer::drawFrame(const Cpu& cpu, float progress, uint32_t simNow,
 // ------------------------------------------------------------------ CLOCK
 void Renderer::drawClock(const CpuState& s, uint32_t simNow, const ClockTrace& clock,
                          const UiStatus& ui) {
+  (void)s;
   g_.setFont(&fonts::Font0);
   g_.setTextSize(1);
   g_.setTextDatum(textdatum_t::top_left);
-  g_.setTextColor(C::LABEL);
+  g_.setTextColor(C::TEXT);
   g_.drawString("CLOCK", CLK_LABEL_X, CLK_LABEL_Y);
 
   // Die Welle zeigt die letzten CLK_VISIBLE_STEPS Takte; rechts ist "jetzt".
+  // Wie im Original immer hellgrün.
   const float msPerPx = float(STEP_MS * CLK_VISIBLE_STEPS) / (CLK_WAVE_X1 - CLK_WAVE_X0);
   const int32_t highMs = STEP_MS / 2;
-  const uint32_t current = phaseColor(s.phase);
 
   int prevY = -1;
   for (int x = CLK_WAVE_X0; x <= CLK_WAVE_X1; x++) {
     const int32_t t = int32_t(simNow) - int32_t((CLK_WAVE_X1 - x) * msPerPx);
     bool high = false;
-    bool newest = false;
     for (int i = 0; i < clock.count(); i++) {
       const int32_t tick = int32_t(clock.tick(i));
-      if (t >= tick && t < tick + highMs) { high = true; newest = (i == 0); break; }
+      if (t >= tick && t < tick + highMs) { high = true; break; }
     }
     const int y = high ? CLK_WAVE_HI : CLK_WAVE_LO;
-    const uint32_t col = newest ? current : C::WAVE_OLD;
-    if (prevY >= 0 && prevY != y) g_.drawFastVLine(x, CLK_WAVE_HI, CLK_WAVE_LO - CLK_WAVE_HI + 1, col);
-    g_.drawPixel(x, y, col);
+    if (prevY >= 0 && prevY != y) g_.drawFastVLine(x, CLK_WAVE_HI, CLK_WAVE_LO - CLK_WAVE_HI + 1, C::CLOCK_COL);
+    g_.drawPixel(x, y, C::CLOCK_COL);
     prevY = y;
   }
 
@@ -235,22 +248,19 @@ void Renderer::drawClock(const CpuState& s, uint32_t simNow, const ClockTrace& c
     g_.setTextColor(C::RED);
     g_.drawString(mode, SCREEN_W - BOX_W / 2, 1 + BOX_H / 2);
   }
-
-  g_.drawFastHLine(0, CLK_H + 1, SCREEN_W, C::WIRE);
 }
 
 // ------------------------------------------------------------------ RAM
 void Renderer::drawRam(const Cpu& cpu, const CpuState& s) {
-  const uint32_t col = phaseColor(s.phase);
   const bool ramActive = s.active & PART_RAM;
-  drawBox(RAM_X, RAM_Y, RAM_W, RAM_H, ramActive, col);
+  drawBox(RAM_X, RAM_Y, RAM_W, RAM_H, ramActive, C::RAM_COL);
 
   g_.setFont(&fonts::Font8x8C64);
   g_.setTextSize(1);
   g_.setTextDatum(textdatum_t::top_center);
-  g_.setTextColor(C::LABEL);
+  g_.setTextColor(labelColor(C::RAM_COL, ramActive));
   g_.drawString("RAM", RAM_X + RAM_W / 2, RAM_TITLE_Y);
-  g_.drawFastHLine(RAM_X + 2, RAM_ROW_Y0 - 3, RAM_W - 4, C::FRAME);
+  g_.drawFastHLine(RAM_X + 2, RAM_ROW_Y0 - 3, RAM_W - 4, blend(C::BG, C::RAM_COL, C::DIM));
 
   // Fenster so scrollen, dass die aktuelle Adresse sichtbar ist
   const int len = cpu.programLength();
@@ -265,18 +275,19 @@ void Renderer::drawRam(const Cpu& cpu, const CpuState& s) {
     if (hasOperand(ins.op)) snprintf(line, sizeof(line), "%X %s %u", addr, mnemonic(ins.op), ins.operand);
     else                    snprintf(line, sizeof(line), "%X %s", addr, mnemonic(ins.op));
 
-    const int y = RAM_ROW_Y0 + i * RAM_ROW_H;
+    const int y  = RAM_ROW_Y0 + i * RAM_ROW_H;
     const int cy = y + RAM_ROW_H / 2 - 2;
+    const int ry = cy - RAM_ROW_H / 2 + 2;
     if (addr == s.ramAddr) {
-      if (ramActive) {      // RAM wird gerade gelesen: Zeile voll leuchtend
-        g_.fillRect(RAM_X + 2, cy - RAM_ROW_H / 2 + 2, RAM_W - 4, RAM_ROW_H - 3, col);
+      if (ramActive) {      // RAM wird gerade gelesen: Zeile gelb hinterlegt
+        g_.fillRect(RAM_X + 2, ry, RAM_W - 4, RAM_ROW_H - 3, C::RAM_COL);
         g_.setTextColor(C::BG);
-      } else {              // aktueller Befehl: Rahmen in Phasenfarbe
-        g_.drawRect(RAM_X + 2, cy - RAM_ROW_H / 2 + 2, RAM_W - 4, RAM_ROW_H - 3, col);
-        g_.setTextColor(col);
+      } else {              // aktueller Befehl: gelber Rahmen, heller Text
+        g_.drawRect(RAM_X + 2, ry, RAM_W - 4, RAM_ROW_H - 3, blend(C::BG, C::RAM_COL, 0.7f));
+        g_.setTextColor(C::VALUE);
       }
     } else {
-      g_.setTextColor(C::DIM_TEXT);
+      g_.setTextColor(C::TEXT);
     }
     g_.drawString(line, RAM_TEXT_X, cy + 1);
   }
@@ -298,27 +309,27 @@ void Renderer::drawChip() {
 
 // ------------------------------------------------------------------ Leitungen
 void Renderer::drawWires(const CpuState& s, float progress) {
-  const uint32_t col = phaseColor(s.phase);
+  const uint32_t col = transferColor(s);
 
-  // Grundnetz (inaktiv, dünn)
-  drawSeg(g_, RAM_R, ROW1_CY, COL_L_X, ROW1_CY, C::WIRE, false);   // ADDR
-  drawSeg(g_, RAM_R, ROW2_CY, COL_L_X, ROW2_CY, C::WIRE, false);   // DATA
-  drawSeg(g_, BUS_X, BUS_Y0, BUS_X, BUS_Y1, C::WIRE, false);       // interner Bus
-  drawSeg(g_, COL_LR, ROW1_CY, COL_R_X, ROW1_CY, C::WIRE, false);  // PC - Bus - A
-  drawSeg(g_, COL_LR, ROW2_CY, ALU_X0, ROW2_CY, C::WIRE, false);   // IR - Bus - ALU
-  drawSeg(g_, COL_LR, ROW3_CY, COL_R_X, ROW3_CY, C::WIRE, false);  // CU - Bus - B
-  drawSeg(g_, COL_RR, ROW1_CY, OUT_X, ROW1_CY, C::WIRE, false);    // A -> OUT
-  drawSeg(g_, ALU_IN_X, ROW1_Y + ROW1_H, ALU_IN_X, aluEdgeY(ALU_IN_X, true), C::WIRE, false);
-  drawSeg(g_, ALU_IN_X, ROW3_Y, ALU_IN_X, aluEdgeY(ALU_IN_X, false), C::WIRE, false);
+  // Grundnetz (ruhend, dünn, dunkles Ocker)
+  drawSeg(g_, RAM_R, ROW1_CY, COL_L_X, ROW1_CY, C::BUS_IDLE, false);   // ADDR
+  drawSeg(g_, RAM_R, ROW2_CY, COL_L_X, ROW2_CY, C::BUS_IDLE, false);   // DATA
+  drawSeg(g_, BUS_X, BUS_Y0, BUS_X, BUS_Y1, C::BUS_IDLE, false);       // interner Bus
+  drawSeg(g_, COL_LR, ROW1_CY, COL_R_X, ROW1_CY, C::BUS_IDLE, false);  // PC - Bus - A
+  drawSeg(g_, COL_LR, ROW2_CY, ALU_X0, ROW2_CY, C::BUS_IDLE, false);   // IR - Bus - ALU
+  drawSeg(g_, COL_LR, ROW3_CY, COL_R_X, ROW3_CY, C::BUS_IDLE, false);  // CU - Bus - B
+  drawSeg(g_, COL_RR, ROW1_CY, OUT_X, ROW1_CY, C::BUS_IDLE, false);    // A -> OUT
+  drawSeg(g_, ALU_IN_X, ROW1_Y + ROW1_H, ALU_IN_X, aluEdgeY(ALU_IN_X, true), C::BUS_IDLE, false);
+  drawSeg(g_, ALU_IN_X, ROW3_Y, ALU_IN_X, aluEdgeY(ALU_IN_X, false), C::BUS_IDLE, false);
 
   // Beschriftung der externen Busse
   g_.setFont(&fonts::Font0);
   g_.setTextSize(1);
   g_.setTextDatum(textdatum_t::bottom_center);
   const int labelX = (RAM_R + CHIP_X) / 2;
-  g_.setTextColor(s.transfer == Transfer::PcToRam ? col : C::DIM_TEXT);
+  g_.setTextColor(s.transfer == Transfer::PcToRam ? col : C::BUS_LABEL);
   g_.drawString("ADDR", labelX, ROW1_CY - 3);
-  g_.setTextColor(s.transfer == Transfer::RamToIr ? col : C::DIM_TEXT);
+  g_.setTextColor(s.transfer == Transfer::RamToIr ? col : C::BUS_LABEL);
   g_.drawString("DATA", labelX, ROW2_CY - 3);
 
   // ADD: beide ALU-Eingänge leuchten
@@ -337,25 +348,24 @@ void Renderer::drawWires(const CpuState& s, float progress) {
 }
 
 // ------------------------------------------------------------------ Register
-// Zeichnet ein Register mit Beschriftung und großem 7-Segment-Wert
+// Zeichnet ein Register mit Beschriftung (Identitätsfarbe) und großem weißem Wert
 static void drawRegister(LGFX_Sprite& g, const char* label, int x, int y, int w, int h,
-                         const char* valueText, uint32_t col, bool active, float flash) {
-  if (flash > 0) g.fillRect(x + 2, y + 2, w - 4, h - 4, blend(C::BG, col, 0.65f * flash));
+                         const char* valueText, uint32_t identity, bool active, float flash) {
+  if (flash > 0) g.fillRect(x + 2, y + 2, w - 4, h - 4, blend(blend(C::BG, identity, 0.18f), identity, 0.6f * flash));
   g.setFont(&fonts::Font0);
   g.setTextSize(1);
   g.setTextDatum(textdatum_t::top_left);
-  g.setTextColor(C::LABEL);
+  g.setTextColor(labelColor(identity, active));
   g.drawString(label, x + 3, y + 3);
 
   g.setFont(&fonts::Font7);
   g.setTextSize(REG_NUM_SCALE);
   g.setTextDatum(textdatum_t::middle_right);
-  g.setTextColor(active ? blend(C::VALUE, col, 0.25f) : C::VALUE);
+  g.setTextColor(C::VALUE);
   g.drawString(valueText, x + w - 4, y + h / 2 + 1);
 }
 
 void Renderer::drawRegisters(const CpuState& s, float progress) {
-  const uint32_t col = phaseColor(s.phase);
   const float arrive = arriveAt(s);
   const bool after = progress >= arrive;
   const Registers& r = after ? s.regs : s.prev;
@@ -363,30 +373,33 @@ void Renderer::drawRegisters(const CpuState& s, float progress) {
 
   // PC
   bool act = s.active & PART_PC;
-  drawBox(COL_L_X, ROW1_Y, COL_L_W, ROW1_H, act, col);
+  drawBox(COL_L_X, ROW1_Y, COL_L_W, ROW1_H, act, C::PC_COL);
   snprintf(buf, sizeof(buf), "%02u", r.pc);
-  drawRegister(g_, "PC", COL_L_X, ROW1_Y, COL_L_W, ROW1_H, buf, col, act,
+  drawRegister(g_, "PC", COL_L_X, ROW1_Y, COL_L_W, ROW1_H, buf, C::PC_COL, act,
                flashAmount(s.prev.pc != s.regs.pc, progress, arrive, FLASH_LEN));
 
   // A
   act = s.active & PART_A;
-  drawBox(COL_R_X, ROW1_Y, COL_R_W, ROW1_H, act, col);
+  drawBox(COL_R_X, ROW1_Y, COL_R_W, ROW1_H, act, C::REG_COL);
   snprintf(buf, sizeof(buf), "%u", r.a);
-  drawRegister(g_, "A", COL_R_X, ROW1_Y, COL_R_W, ROW1_H, buf, col, act,
+  drawRegister(g_, "A", COL_R_X, ROW1_Y, COL_R_W, ROW1_H, buf, C::REG_COL, act,
                flashAmount(s.prev.a != s.regs.a, progress, arrive, FLASH_LEN));
 
   // B
   act = s.active & PART_B;
-  drawBox(COL_R_X, ROW3_Y, COL_R_W, ROW3_H, act, col);
+  drawBox(COL_R_X, ROW3_Y, COL_R_W, ROW3_H, act, C::REG_COL);
   snprintf(buf, sizeof(buf), "%u", r.b);
-  drawRegister(g_, "B", COL_R_X, ROW3_Y, COL_R_W, ROW3_H, buf, col, act,
+  drawRegister(g_, "B", COL_R_X, ROW3_Y, COL_R_W, ROW3_H, buf, C::REG_COL, act,
                flashAmount(s.prev.b != s.regs.b, progress, arrive, FLASH_LEN));
 
-  // IR: Mnemonic + Binärcode
+  // IR: Mnemonic weiß + Binärcode gelb
   act = s.active & PART_IR;
-  drawBox(COL_L_X, ROW2_Y, COL_L_W, ROW2_H, act, col);
+  drawBox(COL_L_X, ROW2_Y, COL_L_W, ROW2_H, act, C::IR_COL);
   const float irFlash = flashAmount(s.prev.ir != s.regs.ir, progress, arrive, FLASH_LEN);
-  if (irFlash > 0) g_.fillRect(COL_L_X + 2, ROW2_Y + 2, COL_L_W - 4, ROW2_H - 4, blend(C::BG, col, 0.65f * irFlash));
+  if (irFlash > 0) {
+    g_.fillRect(COL_L_X + 2, ROW2_Y + 2, COL_L_W - 4, ROW2_H - 4,
+                blend(blend(C::BG, C::IR_COL, 0.18f), C::IR_COL, 0.6f * irFlash));
+  }
   const Opcode op = Opcode(r.ir >> 4);
   const uint8_t operand = r.ir & 0x0F;
   if (hasOperand(op)) snprintf(buf, sizeof(buf), "%s %u", mnemonic(op), operand);
@@ -395,31 +408,31 @@ void Renderer::drawRegisters(const CpuState& s, float progress) {
   g_.setFont(&fonts::Font0);
   g_.setTextSize(1);
   g_.setTextDatum(textdatum_t::top_left);
-  g_.setTextColor(C::LABEL);
+  g_.setTextColor(labelColor(C::IR_COL, act));
   g_.drawString("IR", COL_L_X + 3, ROW2_Y + 3);
   g_.setFont(&fonts::Font8x8C64);
   g_.setTextDatum(textdatum_t::top_center);
-  g_.setTextColor(act ? blend(C::VALUE, col, 0.25f) : C::VALUE);
+  g_.setTextColor(C::VALUE);
   g_.drawString(buf, irCx, ROW2_Y + 13);
   formatBinary(r.ir, buf);
   g_.setFont(&fonts::Font0);
-  g_.setTextColor(act ? col : C::DIM_TEXT);
+  g_.setTextColor(act ? C::IR_BITS : blend(C::BG, C::IR_BITS, 0.8f));
   g_.drawString(buf, irCx, ROW2_Y + 25);
 
   // CONTROL UNIT
   act = s.active & PART_CU;
-  drawBox(COL_L_X, ROW3_Y, COL_L_W, ROW3_H, act, col);
-  g_.setTextColor(act ? col : C::LABEL);
+  drawBox(COL_L_X, ROW3_Y, COL_L_W, ROW3_H, act, C::CU_COL);
+  g_.setTextColor(labelColor(C::CU_COL, act));
   g_.drawString("CONTROL", COL_L_X + COL_L_W / 2, ROW3_Y + 6);
   g_.drawString("UNIT", COL_L_X + COL_L_W / 2, ROW3_Y + 16);
 }
 
 // ------------------------------------------------------------------ ALU
 void Renderer::drawAlu(const CpuState& s) {
-  const uint32_t col = phaseColor(s.phase);
   const bool act = s.active & PART_ALU;
+  const uint32_t col = act ? C::ALU_COL : blend(C::BG, C::ALU_COL, C::DIM);
 
-  // Umriss: Spitze links, Kerbe rechts
+  // Umriss: Spitze links, Kerbe rechts (das "V" des ALU-Symbols)
   const int notchTop = ROW2_CY - ALU_NOTCH_HALF, notchBot = ROW2_CY + ALU_NOTCH_HALF;
   const int notchX = ALU_X1 - ALU_NOTCH_DEPTH;
   const Pt pts[] = {
@@ -428,57 +441,55 @@ void Renderer::drawAlu(const CpuState& s) {
   constexpr int N = sizeof(pts) / sizeof(pts[0]);
 
   if (act) {   // Füllung in Dreiecken (Form ist wegen der Kerbe nicht konvex)
-    const uint32_t fill = blend(C::BG, col, 0.22f);
+    const uint32_t fill = blend(C::BG, C::ALU_COL, 0.22f);
     g_.fillTriangle(pts[0].x, pts[0].y, pts[1].x, pts[1].y, pts[2].x, pts[2].y, fill);
     g_.fillTriangle(pts[0].x, pts[0].y, pts[2].x, pts[2].y, pts[3].x, pts[3].y, fill);
     g_.fillTriangle(pts[0].x, pts[0].y, pts[3].x, pts[3].y, pts[6].x, pts[6].y, fill);
     g_.fillTriangle(pts[6].x, pts[6].y, pts[3].x, pts[3].y, pts[4].x, pts[4].y, fill);
     g_.fillTriangle(pts[6].x, pts[6].y, pts[4].x, pts[4].y, pts[5].x, pts[5].y, fill);
   }
-  const uint32_t line = act ? col : C::FRAME;
   for (int i = 0; i < N; i++) {
     const Pt& a = pts[i];
     const Pt& b = pts[(i + 1) % N];
-    g_.drawLine(a.x, a.y, b.x, b.y, line);
-    if (act) g_.drawLine(a.x + 1, a.y, b.x + 1, b.y, line);
+    g_.drawLine(a.x, a.y, b.x, b.y, col);
+    if (act) g_.drawLine(a.x + 1, a.y, b.x + 1, b.y, col);
   }
 
   g_.setFont(&fonts::Font0);
   g_.setTextSize(1);
   g_.setTextDatum(textdatum_t::middle_center);
-  g_.setTextColor(act ? C::VALUE : C::LABEL);
+  g_.setTextColor(labelColor(C::ALU_COL, act));
   g_.drawString("ALU", (ALU_X0 + notchX) / 2 + 1, ROW2_CY);
 }
 
 // ------------------------------------------------------------------ OUT
 void Renderer::drawOut(const CpuState& s, float progress) {
-  const uint32_t col = phaseColor(s.phase);
   const bool act = s.active & PART_OUT;
   const float arrive = arriveAt(s);
   const uint8_t value = progress >= arrive ? s.regs.out : s.prev.out;
   const bool changed = s.transfer == Transfer::AToOut;   // auch gleicher Wert pulsiert
   const float pulse = flashAmount(changed, progress, arrive, OUT_PULSE_LEN);
 
-  drawBox(OUT_X, OUT_Y, OUT_W, OUT_H, act, col);
+  drawBox(OUT_X, OUT_Y, OUT_W, OUT_H, act, C::OUT_COL);
   // Leuchtender Rand beim Pulsieren
   for (int i = 1; i <= 3 && pulse > 0; i++) {
     g_.drawRect(OUT_X - i, OUT_Y - i, OUT_W + 2 * i, OUT_H + 2 * i,
-                blend(C::BG, col, pulse * (1.0f - i / 4.0f)));
+                blend(C::BG, C::OUT_COL, pulse * (1.0f - i / 4.0f)));
   }
 
   g_.setFont(&fonts::Font8x8C64);
   g_.setTextSize(1);
   g_.setTextDatum(textdatum_t::top_center);
-  g_.setTextColor(C::LABEL);
+  g_.setTextColor(C::OUT_COL);
   g_.drawString("OUT", OUT_X + OUT_W / 2, OUT_TITLE_Y);
-  g_.drawFastHLine(OUT_X + 2, OUT_TITLE_Y + 11, OUT_W - 4, C::FRAME);
+  g_.drawFastHLine(OUT_X + 2, OUT_TITLE_Y + 11, OUT_W - 4, blend(C::BG, C::OUT_COL, C::DIM));
 
   char buf[12];
   snprintf(buf, sizeof(buf), "%u", value);
   g_.setFont(&fonts::Font7);
   g_.setTextSize(OUT_NUM_SCALE * (1.0f + 0.12f * pulse));
   g_.setTextDatum(textdatum_t::middle_center);
-  g_.setTextColor(blend(C::VALUE, col, pulse));
+  g_.setTextColor(C::OUT_COL);
   g_.drawString(buf, OUT_X + OUT_W / 2, OUT_NUM_CY);
 
   formatBinary(value, buf);
@@ -493,7 +504,7 @@ void Renderer::drawOut(const CpuState& s, float progress) {
 void Renderer::drawPacket(const CpuState& s, float progress) {
   const Path path = pathFor(s.transfer);
   if (!path.n || progress < PACKET_START || progress >= PACKET_END) return;
-  const uint32_t col = phaseColor(s.phase);
+  const uint32_t col = transferColor(s);
   const float f = smooth((progress - PACKET_START) / (PACKET_END - PACKET_START));
 
   char label[8];
@@ -516,7 +527,7 @@ void Renderer::drawPacket(const CpuState& s, float progress) {
 // ------------------------------------------------------------------ Phase
 void Renderer::drawPhase(const CpuState& s) {
   const uint32_t col = phaseColor(s.phase);
-  g_.drawFastHLine(0, BOTTOM_LINE_Y, SCREEN_W, C::WIRE);
+  g_.drawFastHLine(0, BOTTOM_LINE_Y, SCREEN_W, blend(C::BG, C::TEXT, 0.2f));
 
   g_.setFont(&fonts::Font8x8C64);
   g_.setTextSize(2);
