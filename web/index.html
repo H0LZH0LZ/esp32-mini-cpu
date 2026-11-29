@@ -64,13 +64,12 @@ section{background:var(--card);border:1px solid var(--line);border-radius:var(--
 .fsbtn .fs-off,.screen.fs .fsbtn .fs-on{display:none}
 .screen.fs .fsbtn .fs-off{display:inline}
 .screen.fs{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#000;
- padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
- --fsw:min(calc(100vw - 32px),calc((100vh - 140px) * 320 / 172))}
-.screen.fs .stage{width:var(--fsw);cursor:zoom-out}
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+/* Vollbild: nur das Display, so groß wie möglich (Seitenverhältnis bleibt), keine Knöpfe */
+.screen.fs .stage{width:min(100vw,calc(100vh * 320 / 172));cursor:zoom-out}
+.screen.fs:not(.emu) .stage{width:min(100vw,calc(100vh * 640 / 344))}
 .screen.fs img,.screen.fs canvas{width:100%;height:auto;border-radius:0}
-/* GIF ohne Knopfleiste: ganze Fläche */
-.screen.fs:not(.emu) .stage{width:min(calc(100vw - 32px),calc(100vh * 640 / 344))}
-.screen.fs .emubar{width:var(--fsw);margin-top:0}
+.screen.fs .emubar{display:none}
 /* Emulation: Canvas in Display-Auflösung, hochskaliert ohne Weichzeichnen */
 .intro canvas{display:block;width:100%;height:auto;aspect-ratio:320/172;border-radius:var(--rad);background:#000;image-rendering:pixelated;
  -webkit-user-select:none;user-select:none}
@@ -448,11 +447,11 @@ $('sLang').onchange=e=>{root.lang=e.target.value;themeLabels();allLabel();try{lo
 $('sTheme').value=root.dataset.theme||'auto';   // ohne gespeicherte Wahl: dunkel (siehe Kopf)
 $('sTheme').onchange=e=>{const m=e.target.value;if(m==='auto'){delete root.dataset.theme;root.style.colorScheme=''}else{root.dataset.theme=m;root.style.colorScheme=m}
  try{localStorage.setItem('theme',m)}catch(x){}};
-// Display im Vollbild (Klick aufs Display oder Knopf): echtes Vollbild (Fullscreen API), wo nicht verfügbar (iPhone) das ganze Browserfenster
+// Display im Vollbild (Klick aufs Display oder Knopf), ohne Knöpfe – die Emulation läuft dort automatisch: echtes Vollbild (Fullscreen API), wo nicht verfügbar (iPhone) das ganze Browserfenster
 {const sc=$('screen'),fsApi=!!(sc.requestFullscreen||sc.webkitRequestFullscreen);
  const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
  const show=on=>{sc.classList.toggle('fs',on);root.classList.toggle('fslock',on)};
- const enter=()=>{show(true);if(fsApi){const r=sc.requestFullscreen?sc.requestFullscreen():sc.webkitRequestFullscreen();if(r&&r.catch)r.catch(()=>{})}};
+ const enter=()=>{show(true);if(window.emuAutoRun)window.emuAutoRun();if(fsApi){const r=sc.requestFullscreen?sc.requestFullscreen():sc.webkitRequestFullscreen();if(r&&r.catch)r.catch(()=>{})}};
  const leave=()=>{if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}show(false)};
  const toggle=()=>sc.classList.contains('fs')?leave():enter();
  $('stage').addEventListener('click',toggle);   // Klicks in der Knopfleiste schalten das Vollbild nicht um

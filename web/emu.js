@@ -68,6 +68,11 @@
     });
     document.querySelectorAll('#emuBar [data-k]').forEach(b =>
       b.addEventListener('click', () => ex.emu_key(b.dataset.k.charCodeAt(0))));
+    // Vollbild hat keine Knöpfe: Pause bzw. Einzelschritt beenden, Zeitlupe bleibt wie gewählt
+    window.emuAutoRun = () => {
+      if (state.step) ex.emu_key(84);        // T: Einzelschritt aus (hebt auch die Pause auf)
+      else if (state.pause) ex.emu_key(80);  // P: weiter
+    };
 
     let shownLines = 0;
     function frame(t) {
