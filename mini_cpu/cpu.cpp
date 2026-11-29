@@ -76,6 +76,7 @@ void Cpu::push(Kind k, MicroOp op) {
 void Cpu::startInstruction() {
   qHead_ = qLen_ = 0;
   tCount_ = 0;
+  execCount_ = 0;
   if (mode_ == CpuMode::Reel) {
     push(Kind::Tick);
     push(Kind::PcToMar);
@@ -144,7 +145,7 @@ const CpuState& Cpu::step() {
   s.transfer = Transfer::None;
   s.active   = PART_NONE;
   s.mode     = mode_;
-  s.tState   = (mode_ == CpuMode::Sap1) ? ++tCount_ : 0;
+  s.tState   = (mode_ == CpuMode::Sap1) ? ++tCount_ : reelTState(st);
 
   apply(st);
   if (st.kind == Kind::Fetch) planExecute();
@@ -325,4 +326,21 @@ void Cpu::describeOperation() {
     default:           snprintf(s.op, sizeof(s.op), "NOP"); break;
   }
   s.showOp = true;
+}
+
+// Reel-Modus: Welchem T-Zustand des echten SAP-1 entspricht die Phase?
+// PC = T1, PC + 1 = T2, FETCH = T3, Execute-Teilschritte = T4..T6 (JUMP lädt den
+// PC wie beim SAP-1 in T4). TICK, DECODE und der reine CU-Schritt bei JMP/NOP
+// gibt es beim SAP-1 nicht -> 0 (kein Kästchen leuchtet).
+// So sieht man, dass das Reel die Reihenfolge umstellt: T1, T3, T4..., T2.
+uint8_t Cpu::reelTState(const Step& st) {
+  switch (st.kind) {
+    case Kind::PcToMar: return 1;
+    case Kind::PcInc:   return 2;
+    case Kind::Fetch:   execCount_ = 0; return 3;
+    case Kind::Exec:
+      if (st.op == MicroOp::None) return 0;
+      return uint8_t(4 + (execCount_ < 2 ? execCount_++ : 2));
+    default:            return 0;
+  }
 }

@@ -258,9 +258,9 @@ void Renderer::drawClock(const CpuState& s, float progress, uint32_t simNow,
   }
   g_.drawString("CLOCK", CLK_LABEL_X, CLK_LABEL_Y);
 
-  // SAP-1-Modus: T-Zustände T1..T6 als kleine Kästchen, der aktuelle leuchtet
-  const bool sap = s.mode == CpuMode::Sap1;
-  if (sap) {
+  // T-Zustände T1..T6 als kleine Kästchen (beide Modi), der aktuelle leuchtet.
+  // Im Reel-Modus leuchtet bei TICK und DECODE keins (gibt es beim SAP-1 nicht).
+  {
     g_.setTextDatum(textdatum_t::middle_center);
     for (int t = 1; t <= 6; t++) {
       const int x = TBOX_X0 + (t - 1) * (TBOX_W + TBOX_GAP);
@@ -277,7 +277,7 @@ void Renderer::drawClock(const CpuState& s, float progress, uint32_t simNow,
 
   // Die Welle zeigt die letzten CLK_VISIBLE_STEPS Takte; rechts ist "jetzt".
   // Wie im Original immer hellgrün.
-  const int waveX0 = sap ? CLK_WAVE_X0_SAP : CLK_WAVE_X0;
+  const int waveX0 = CLK_WAVE_X0_SAP;   // Welle beginnt rechts neben den T-Kästchen
   const float msPerPx = float(STEP_MS * CLK_VISIBLE_STEPS) / (CLK_WAVE_X1 - CLK_WAVE_X0);
   const int32_t highMs = STEP_MS / 2;
 

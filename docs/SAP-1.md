@@ -127,9 +127,15 @@ Sie entsprechen den T-Zuständen nicht eins zu eins:
 | **DECODE** | `CU reads opcode` | – (läuft im Controller kombinatorisch mit) | Die CU zeigt die Operation, z. B. `A+=M[15]` |
 | **EXECUTE** | `A = 1`, `OUT = A`, `IR -> MAR: 15`, `RAM[15] -> B`, `A = A + B`, `A -> RAM[15]`, `PC = 1` | T4–T6 | 1–3 Teilschritte, jeder mit eigenem Datenpaket; bei `JMP` entscheidet hier nur die CU |
 | **PC + 1** | `next instruction` | T2 Increment State | Im Display erst am Ende, beim SAP-1 direkt nach T1 |
-| **JUMP** | `next addr 01` | Execute von `JMP` | Ersetzt PC + 1: IR-Operand → PC |
+| **JUMP** | `next addr 01` | T4 (Execute von `JMP`) | Ersetzt PC + 1: IR-Operand → PC |
 
 Ein einfacher Befehl hat sechs Phasen (3 s), `STA` hat sieben und `ADD addr` acht.
+
+Die Kästchen **T1…T6** in der CLOCK-Zeile zeigen auch im Reel-Modus den T-Zustand aus
+der Spalte „Entspricht beim SAP-1“. Bei `ADD 15` leuchten sie also in der Reihenfolge
+– (TICK), T1, T3, – (DECODE), T4, T5, T6, T2. Die umgestellte Reihenfolge des Reels
+wird damit direkt sichtbar. Der reine CU-Schritt bei `JMP` (EXECUTE `PC = 1`) hat
+ebenfalls kein Kästchen; geladen wird der PC erst in JUMP (T4).
 
 In echter Hardware ist das Dekodieren kein eigener Schritt: Der Controller
 übersetzt den Opcode laufend in Steuersignale. Die DECODE-Phase ist also eine

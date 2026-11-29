@@ -156,4 +156,6 @@ private:
   Step      queue_[MAX_STEPS];
   uint8_t   qHead_ = 0, qLen_ = 0;
   uint8_t   tCount_ = 0;               // SAP-1: Zähler T1..T6
+  uint8_t   execCount_ = 0;            // Reel: Anzahl bisheriger Execute-Teilschritte (T4, T5, T6)
+  uint8_t   reelTState(const Step& st); // Reel-Phase -> entsprechender SAP-1-T-Zustand (0 = keiner)
 };
