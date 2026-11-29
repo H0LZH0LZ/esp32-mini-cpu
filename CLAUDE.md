@@ -192,6 +192,9 @@ Danach die Zeitlupe mit `Z` wieder ausschalten.
   App 0x10000; der Browser wählt die Firmware passend zum erkannten Chip).
 - `.github/workflows/web-flasher.yml` baut bei jedem Push auf `main` (Änderungen in `mini_cpu/`,
   `web/`, GIF) beide Firmwares mit Core 3.3.1 / LovyanGFX 1.3.1 und veröffentlicht `site/`.
+- ESP Web Tools wird **nicht** von unpkg geladen, sondern liegt übersetzt in `web/ewt/` (Fenster folgen
+  `<html lang>`). Erzeugt von `tools/ewt-de/build.mjs` (`npm ci && npm run build` in `tools/ewt-de/`),
+  Version in `tools/ewt-de/package.json` fest; bei Updates bricht das Skript ab, wenn ein Text fehlt.
 - Lokal bauen und testen: `ARDUINO_CLI=… BUILD_PREFIX="$TEMP/" bash tools/build_web.sh`,
   dann `site/` z. B. mit `python -m http.server` auf localhost ausliefern.
 - Die Teile + Offsets wurden am C6 per esptool (erase + write) geprüft: Board startet.

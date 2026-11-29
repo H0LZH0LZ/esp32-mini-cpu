@@ -20,3 +20,7 @@ Thumbs.db
 
 # Web-Flasher (wird von tools/build_web.sh erzeugt)
 site/
+
+# ESP Web Tools auf Deutsch (tools/ewt-de/build.mjs erzeugt web/ewt/)
+tools/ewt-de/node_modules/
+tools/ewt-de/work/

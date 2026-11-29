@@ -45,6 +45,7 @@ Beide: ST7789-Display 172×320, RGB-LED, microSD, BOOT-Taste.
 | `tools/screenshot.ps1` | Holt das aktuelle Bild per USB vom Board als PNG |
 | `tools/make_gif.ps1` | Macht aus Screenshots ein animiertes GIF |
 | `web/`, `tools/build_web.sh` | Web-Flasher-Seite; GitHub Actions baut und veröffentlicht sie bei jedem Push |
+| `tools/ewt-de/` | Baut ESP Web Tools mit deutschen Texten nach `web/ewt/` |
 | `tools/compare.ps1` | Legt einen Frame aus dem Original-Reel neben einen Screenshot |
 
 ## Schnellstart
@@ -148,6 +149,6 @@ Aufbau, Befehlszyklus, Unterschiede zum Original und Quellen: [docs/SAP-1.md](do
 |---|---|---|
 | LovyanGFX | Grafikbibliothek in der Firmware | FreeBSD |
 | Raleway | Schrift der Web-Flasher-Seite („ScopeClock Sans“) | SIL Open Font License 1.1 |
-| ESP Web Tools | Installation im Browser (Web-Flasher) | Apache License 2.0 |
+| ESP Web Tools | Installation im Browser (Web-Flasher, um deutsche Texte ergänzt) | Apache License 2.0 |
 
 © Christian Holz

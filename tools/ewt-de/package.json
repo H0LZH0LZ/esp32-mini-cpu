@@ -1,0 +1,11 @@
+{
+  "name": "ewt-de",
+  "private": true,
+  "description": "ESP Web Tools mit deutschen Texten für den Web-Flasher (siehe build.mjs)",
+  "type": "module",
+  "scripts": { "build": "node build.mjs" },
+  "dependencies": {
+    "esbuild": "0.24.2",
+    "esp-web-tools": "10.5.2"
+  }
+}

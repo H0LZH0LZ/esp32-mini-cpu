@@ -136,7 +136,7 @@ esp-web-install-button{display:block;margin:10px 0 14px}
 footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;padding:8px 16px calc(24px + env(safe-area-inset-bottom))}
 </style>
 <!-- ESP Web Tools (Apache License 2.0): flasht per WebSerial aus dem Browser -->
-<script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+<script type="module" src="ewt/install-button.js"></script>
 </head>
 <body>
 <div id="prog" aria-hidden="true"></div>
@@ -208,7 +208,7 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
    selbst, ob ein <b>ESP32-S3</b> oder <b>ESP32-C6</b> angeschlossen ist, und spielt die passende Firmware auf.</p>
   <div class="step"><b class="n">1</b><div>Board mit einem USB-Datenkabel an den PC anschließen.</div></div>
   <div class="step"><b class="n">2</b><div>Auf <b>„Firmware installieren“</b> klicken und im Fenster den Anschluss wählen (meist „USB JTAG/serial debug unit“).</div></div>
-  <div class="step"><b class="n">3</b><div><b>„Installieren“</b> wählen und etwa eine Minute warten. Danach das Board einmal ab- und wieder anstecken.</div></div>
+  <div class="step"><b class="n">3</b><div><b>„Mini CPU installieren“</b>, dann <b>„Weiter“</b> und <b>„Installieren“</b> wählen und ein bis zwei Minuten warten. Danach das Board einmal ab- und wieder anstecken.</div></div>
   <esp-web-install-button manifest="manifest.json">
    <button slot="activate" class="flashbtn">Firmware installieren</button>
    <span slot="unsupported" class="flashmsg">Dieser Browser kann nicht auf USB-Geräte zugreifen. Bitte Chrome oder Edge am PC verwenden – oder den Sketch mit der Arduino IDE hochladen (siehe README).</span>
@@ -224,7 +224,7 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
    whether an <b>ESP32-S3</b> or <b>ESP32-C6</b> is connected and installs the matching firmware.</p>
   <div class="step"><b class="n">1</b><div>Connect the board to the PC with a USB data cable.</div></div>
   <div class="step"><b class="n">2</b><div>Click <b>“Install firmware”</b> and pick the port in the dialog (usually “USB JTAG/serial debug unit”).</div></div>
-  <div class="step"><b class="n">3</b><div>Choose <b>“Install”</b> and wait about a minute. Then unplug the board and plug it back in once.</div></div>
+  <div class="step"><b class="n">3</b><div>Choose <b>“Install Mini CPU”</b>, then <b>“Next”</b> and <b>“Install”</b>, and wait one to two minutes. Then unplug the board and plug it back in once.</div></div>
   <esp-web-install-button manifest="manifest.json">
    <button slot="activate" class="flashbtn">Install firmware</button>
    <span slot="unsupported" class="flashmsg">This browser cannot access USB devices. Please use Chrome or Edge on a PC – or upload the sketch with the Arduino IDE (see README).</span>
@@ -321,7 +321,7 @@ F  0         ; data cell</pre>
    <tr><th>Komponente</th><th>Verwendung</th><th>Lizenz</th></tr>
    <tr><td>LovyanGFX</td><td>Grafikbibliothek in der Firmware</td><td>FreeBSD</td></tr>
    <tr><td>Raleway</td><td>Schrift dieser Seite („ScopeClock Sans“)</td><td>SIL Open Font License 1.1</td></tr>
-   <tr><td>ESP Web Tools</td><td>Installation im Browser</td><td>Apache License 2.0</td></tr>
+   <tr><td>ESP Web Tools</td><td>Installation im Browser (um deutsche Texte ergänzt)</td><td>Apache License 2.0</td></tr>
   </table></div>
  </div>
  <div data-l="en">
@@ -338,7 +338,7 @@ F  0         ; data cell</pre>
    <tr><th>Component</th><th>Used for</th><th>Licence</th></tr>
    <tr><td>LovyanGFX</td><td>Graphics library in the firmware</td><td>FreeBSD</td></tr>
    <tr><td>Raleway</td><td>Font of this page (“ScopeClock Sans”)</td><td>SIL Open Font License 1.1</td></tr>
-   <tr><td>ESP Web Tools</td><td>Installing from the browser</td><td>Apache License 2.0</td></tr>
+   <tr><td>ESP Web Tools</td><td>Installing from the browser (German texts added)</td><td>Apache License 2.0</td></tr>
   </table></div>
  </div>
 </section></div>

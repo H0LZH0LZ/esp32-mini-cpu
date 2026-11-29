@@ -47,6 +47,7 @@ for chip in esp32c6 esp32s3; do
 done
 
 cp web/index.html docs/mini_cpu.gif "$OUT/"
+cp -r web/ewt "$OUT/"   # ESP Web Tools mit deutschen Texten, siehe tools/ewt-de/build.mjs
 sed "s/__VERSION__/$VERSION/" web/manifest.json > "$OUT/manifest.json"
 echo "Fertig: $OUT (Version $VERSION)"
 ls -lR "$OUT"
