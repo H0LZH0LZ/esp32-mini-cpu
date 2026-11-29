@@ -148,4 +148,4 @@ Nach dem Start steht 5 in A und 3 in B. Danach läuft die Schleife
 - [TomNisbet/nqsap](https://github.com/TomNisbet/nqsap) – erweiterter „Not Quite“ SAP mit 6502-ähnlichem Befehlssatz
 
 **Vorbild der Animation**
-- Instagram-Reel von robochacha.pk (Referenzbilder in `docs/reference/`)
+- [Instagram-Reel von robochacha.pk](https://www.instagram.com/reel/DfaD4hCOQoc/) (Referenzbilder in `docs/reference/`)

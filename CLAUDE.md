@@ -4,7 +4,7 @@
 Animierte Mini-CPU-Visualisierung (SAP-1-artig) auf dem
 **Waveshare ESP32-C6-LCD-1.47** (ST7789, 172×320, Board per USB-C am Rechner).
 
-Vorbild: Instagram-Reel von robochacha.pk – ein rundes 240×240-Display (GC9A01)
+Vorbild: [Instagram-Reel von robochacha.pk](https://www.instagram.com/reel/DfaD4hCOQoc/) – ein rundes 240×240-Display (GC9A01)
 zeigt eine CPU bei der Arbeit: CLOCK-Signal oben, RAM (Programm), PC, Register A/B,
 IR, ALU, CONTROL UNIT, OUT. Aktive Bauteile/Leitungen werden farbig hervorgehoben,
 unten steht die Phase (FETCH / EXECUTE / JUMP) plus kurze Erklärung.

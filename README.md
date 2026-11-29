@@ -4,6 +4,9 @@ Eine animierte Mini-CPU auf einem 1,47"-Display: Man sieht live, wie ein
 SAP-1-artiger Prozessor ein kleines Programm abarbeitet – Takt, Programmzähler,
 RAM, Register, ALU und Ausgabe, Schritt für Schritt (FETCH → EXECUTE → JUMP).
 
+> Nachbau dieses [Instagram-Reels von robochacha.pk](https://www.instagram.com/reel/DfaD4hCOQoc/),
+> angepasst an ein 1,47"-Display im Querformat.
+
 ![Mini-CPU im EXECUTE-Schritt (Screenshot vom Board, 2× vergrößert)](docs/screenshot_execute.png)
 
 <!-- TODO: Foto vom echten Board einfügen, sobald das Ersatz-Display da ist -->
@@ -64,4 +67,4 @@ Die Mini-CPU basiert auf dem **SAP-1** („Simple-As-Possible“) aus Malvino & 
 Lehrbuch *Digital Computer Electronics*, bekannt durch Ben Eaters 8-Bit-Steckbrett-Rechner.
 Aufbau, Befehlszyklus, Unterschiede zum Original und Quellen: [docs/SAP-1.md](docs/SAP-1.md).
 
-Inspiriert von einem Reel von robochacha.pk.
+Inspiriert von [diesem Instagram-Reel](https://www.instagram.com/reel/DfaD4hCOQoc/) von [robochacha.pk](https://www.instagram.com/robochacha.pk/).
