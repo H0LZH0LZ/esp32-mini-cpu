@@ -68,7 +68,7 @@ section{background:var(--card);border:1px solid var(--line);border-radius:var(--
 .screen.fs img,.screen.fs canvas{width:100%;height:100%;object-fit:contain;border-radius:0}
 /* Emulation: Canvas in Display-Auflösung, hochskaliert ohne Weichzeichnen */
 .intro canvas{display:block;width:100%;height:auto;aspect-ratio:320/172;border-radius:var(--rad);background:#000;image-rendering:pixelated;
- cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+ -webkit-user-select:none;user-select:none}
 .intro canvas:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .emubar{display:flex;flex-wrap:wrap;gap:10px 14px;margin-top:12px;font-family:var(--sans)}
 .emubar .eg{display:flex;flex-direction:column;gap:4px;min-width:0}
@@ -85,7 +85,7 @@ section{background:var(--card);border:1px solid var(--line);border-radius:var(--
 .emubar button:hover{background:var(--hov)}
 .emubar button:focus-visible{outline:2px solid var(--acc);outline-offset:1px;position:relative;z-index:1}
 .emubar button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--accfg);position:relative}
-.emubar .boot.down{background:var(--hov)}
+.emubar button:disabled{opacity:.4;cursor:default;background:var(--card2)}
 /* LED als eigene Anzeige (kein Knopf), gleiche Höhe wie die Knöpfe */
 .ledbox{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border:1px solid var(--line);border-radius:var(--rad);background:#000}
 .led{width:16px;height:16px;border-radius:50%;background:#222;box-shadow:0 0 0 1px rgba(127,127,127,.4)}
@@ -197,7 +197,7 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
 <section class="intro">
  <div class="screen" id="screen">
   <canvas id="emu" width="320" height="172" tabindex="0"
-          aria-label="Emulierte Mini-CPU – Klick = BOOT-Taste / Emulated mini CPU – click = BOOT button"></canvas>
+          aria-label="Emulierte Mini-CPU / Emulated mini CPU"></canvas>
   <img id="gif" width="640" height="344" hidden
        alt="Die Mini-CPU rechnet Zweierpotenzen / The mini CPU computing powers of two">
   <noscript><img src="mini_cpu.gif" width="640" height="344"
@@ -211,13 +211,11 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
  <div class="emubar" id="emuBar" hidden>
   <div class="eg"><span class="cap">LED</span>
    <div class="ledbox" title="RGB-LED / RGB LED"><span class="led" id="led" role="img" aria-label="RGB-LED"></span></div></div>
-  <div class="eg"><span class="cap"><span data-l="de">Taste</span><span data-l="en">Button</span></span>
-   <div class="seg"><button type="button" class="boot" id="bootBtn">BOOT</button></div></div>
   <div class="eg"><span class="cap"><span data-l="de">Ablauf</span><span data-l="en">Run</span></span>
    <div class="seg">
     <button type="button" data-k="P" data-s="pause"><span data-l="de">Pause</span><span data-l="en">Pause</span></button>
     <button type="button" data-k="T" data-s="step"><span data-l="de">Einzelschritt</span><span data-l="en">Single step</span></button>
-    <button type="button" data-k="N"><span data-l="de">Nächster Schritt</span><span data-l="en">Next step</span></button>
+    <button type="button" data-k="N" id="nextBtn"><span data-l="de">Nächster Schritt</span><span data-l="en">Next step</span></button>
    </div></div>
   <div class="eg"><span class="cap"><span data-l="de">Programm</span><span data-l="en">Program</span></span>
    <div class="seg">
@@ -228,13 +226,11 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
    <div class="seg">
     <button type="button" data-k="Z" data-s="slow"><span data-l="de">Zeitlupe</span><span data-l="en">Slow motion</span></button>
     <button type="button" id="fsBtn2"><span data-l="de">Vollbild</span><span data-l="en">Fullscreen</span></button>
-    <button type="button" data-k="R"><span data-l="de">Neustart</span><span data-l="en">Restart</span></button>
    </div></div>
  </div>
- <p class="emuhint" id="emuHint" hidden><span data-l="de">Läuft im Browser mit dem Code der Firmware (WebAssembly). Display oder
-  BOOT antippen wie die Taste am Board: kurz = Pause, doppelt = Programm wechseln, lang = Einzelschritt.</span><span data-l="en">Runs
-  in the browser on the firmware's own code (WebAssembly). Tap the display or BOOT like the button on the board:
-  short = pause, double = switch program, long = single step.</span></p>
+ <p class="emuhint" id="emuHint" hidden><span data-l="de">Läuft im Browser mit dem Code der Firmware (WebAssembly).
+  Im Einzelschritt geht es mit „Nächster Schritt“ weiter.</span><span data-l="en">Runs in the browser on the firmware's own
+  code (WebAssembly). In single-step mode, “Next step” advances.</span></p>
  <details class="emulog" id="emuLog" hidden><summary><span data-l="de">Serielle Ausgabe</span><span data-l="en">Serial output</span></summary><pre id="emuOut"></pre></details>
  <b>ESP32 Mini CPU</b>
  <p data-l="de">Eine animierte Mini-CPU auf dem 1,47"-Display: Man sieht live, wie ein SAP-1-artiger Prozessor
@@ -454,7 +450,7 @@ $('sLang').onchange=e=>{root.lang=e.target.value;themeLabels();allLabel();try{lo
 $('sTheme').value=root.dataset.theme||'auto';   // ohne gespeicherte Wahl: dunkel (siehe Kopf)
 $('sTheme').onchange=e=>{const m=e.target.value;if(m==='auto'){delete root.dataset.theme;root.style.colorScheme=''}else{root.dataset.theme=m;root.style.colorScheme=m}
  try{localStorage.setItem('theme',m)}catch(x){}};
-// Display im Vollbild (nur über den Knopf, Klick aufs Display ist die BOOT-Taste): echtes Vollbild (Fullscreen API), wo nicht verfügbar (iPhone) das ganze Browserfenster
+// Display im Vollbild (über die Knöpfe): echtes Vollbild (Fullscreen API), wo nicht verfügbar (iPhone) das ganze Browserfenster
 {const sc=$('screen'),fsApi=!!(sc.requestFullscreen||sc.webkitRequestFullscreen);
  const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
  const show=on=>{sc.classList.toggle('fs',on);root.classList.toggle('fslock',on)};

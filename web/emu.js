@@ -36,6 +36,9 @@
   }
   function syncButtons() {
     document.querySelectorAll('#emuBar [data-s]').forEach(b => b.setAttribute('aria-pressed', String(!!state[b.dataset.s])));
+    // Im Einzelschritt gibt es keine Pause, außerhalb keinen nächsten Schritt
+    $('nextBtn').disabled = !state.step;
+    document.querySelector('#emuBar [data-s="pause"]').disabled = state.step;
   }
 
   const imports = { env: {
@@ -60,26 +63,10 @@
     ['emuBar', 'emuHint', 'emuLog'].forEach(id => { $(id).hidden = false; });
     $('screen').classList.add('emu');
 
-    // BOOT-Taste: Display oder Knopf gedrückt halten wie am Board
-    const boot = $('bootBtn');
-    const press = down => e => {
-      if (e.button > 0) return;
-      e.preventDefault();
-      ex.emu_button(down ? 1 : 0);
-      boot.classList.toggle('down', down);
-    };
-    for (const el of [cv, boot]) {
-      el.addEventListener('pointerdown', e => { el.setPointerCapture?.(e.pointerId); press(true)(e); });
-      el.addEventListener('pointerup', press(false));
-      el.addEventListener('pointercancel', press(false));
-      el.addEventListener('contextmenu', e => e.preventDefault());
-    }
-    // Leertaste auf dem Display = BOOT, Buchstaben wie über Serial
+    // Tastatur auf dem Display: Buchstaben wie über Serial
     cv.addEventListener('keydown', e => {
-      if (e.key === ' ' && !e.repeat) { e.preventDefault(); ex.emu_button(1); boot.classList.add('down'); }
-      else if (/^[ptnr12zh]$/i.test(e.key)) ex.emu_key(e.key.toUpperCase().charCodeAt(0));
+      if (/^[ptn12z]$/i.test(e.key)) ex.emu_key(e.key.toUpperCase().charCodeAt(0));
     });
-    cv.addEventListener('keyup', e => { if (e.key === ' ') { ex.emu_button(0); boot.classList.remove('down'); } });
     document.querySelectorAll('#emuBar [data-k]').forEach(b =>
       b.addEventListener('click', () => ex.emu_key(b.dataset.k.charCodeAt(0))));
 
