@@ -128,8 +128,8 @@ Wichtige Konventionen:
   Stelle (`PHASE_FADE_MS`), kein seitlicher Versatz.
 - Wie im Original (Video vom 2026-11-29 ausgewertet): TICK-Punkt läuft von CLOCK zum Chip, erst
   dann leuchtet das Gehäuse (`TICK_DOT_END`); RAM leuchtet bei PC/IR → MAR erst bei Ankunft der
-  Adresse; IR ist beim FETCH leer bis zur Ankunft; Pakete blenden ein/aus (`PACKET_FADE`);
-  Erklärzeile unten wird getippt (`INFO_TYPE_END`); CU-Text gelb.
+  Adresse; IR ist beim FETCH leer bis zur Ankunft; Pakete blenden ein/aus (`PACKET_FADE` = 40 % des Wegs);
+  Erklärzeile unten wird getippt (`INFO_TYPE_END` = 80 % der Phase); CU-Text gelb.
 - CU-Operation wird wie im Original getippt (Reel: DECODE, SAP-1: T4; fertig nach `CU_TYPE_END`
   der Phase), links bündig an der Position des fertigen zentrierten Texts, mit Schreibmarke.
 - `PIN_RGB_LED` ist im ESP32-Core ein Makro → eigene Konstanten heißen `CFG_*`.
