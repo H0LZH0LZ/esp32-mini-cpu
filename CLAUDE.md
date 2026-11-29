@@ -182,8 +182,9 @@ Die Webseite zeigt statt des GIFs die laufende Firmware (WebAssembly, ~80 KB); i
 - `emu/emu.cpp`: Exporte für JS (`emu_frame` → RGBA, `emu_button`, `emu_key`, `emu_led`), Zeit und
   Serial als Importe. Startbildschirm wird Frame für Frame gezeigt, die Warteschleife in `setup()`
   übersprungen (`millis()` springt dabei um `SPLASH_MS`).
-- `web/emu.js`: Canvas, BOOT (Display oder Knopf gedrückt halten), Serial-Befehle als Knöpfe,
-  LED-Punkt, serielle Ausgabe. Ohne WebAssembly oder bei Ladefehler wird das GIF gezeigt.
+- `web/emu.js`: Canvas, Knöpfe für Pause / Einzelschritt / Nächster Schritt, Programm 1/2,
+  Zeitlupe, Vollbild (bewusst schlank: kein BOOT, keine LED, kein Reel/SAP-1-Umschalter),
+  serielle Ausgabe. Ohne WebAssembly oder bei Ladefehler wird das GIF gezeigt.
 - Lokal: `bash emu/build.sh` (→ `web/emu/`, ignoriert), `web/` mit `python -m http.server` ausliefern.
 
 ## Screenshots ohne Display

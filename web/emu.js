@@ -57,9 +57,8 @@
   function start({ instance }) {
     ex = instance.exports;
     ex._initialize();
-    const W = ex.emu_width(), H = ex.emu_height(), ledMax = ex.emu_led_max();
+    const W = ex.emu_width(), H = ex.emu_height();
     const ctx = cv.getContext('2d'), img = ctx.createImageData(W, H);
-    const led = $('led');
     ['emuBar', 'emuHint', 'emuLog'].forEach(id => { $(id).hidden = false; });
     $('screen').classList.add('emu');
 
@@ -78,12 +77,6 @@
       const p = ex.emu_frame();
       img.data.set(new Uint8ClampedArray(ex.memory.buffer, p, W * H * 4));
       ctx.putImageData(img, 0, 0);
-
-      // LED: an die WS2812 gehen gedimmte Werte (bis LED_MAX), hier aufhellen
-      const c = ex.emu_led(), k = 255 / ledMax;
-      const r = Math.min(255, ((c >> 16) & 255) * k), g = Math.min(255, ((c >> 8) & 255) * k), b = Math.min(255, (c & 255) * k);
-      led.style.background = `rgb(${r},${g},${b})`;
-      led.style.boxShadow = `0 0 ${Math.max(r, g, b) / 20}px rgb(${r},${g},${b})`;
 
       if (totalLines !== shownLines) {
         const atEnd = out.scrollTop + out.clientHeight >= out.scrollHeight - 4;
