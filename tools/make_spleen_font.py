@@ -18,6 +18,14 @@ import urllib.request
 URL = "https://raw.githubusercontent.com/fcambus/spleen/master/{}"
 FIRST, LAST = 32, 126
 
+# Eigene Anpassungen an Spleen 5x8: In 4 px Breite fehlt "M" und "W" die
+# Mittelspitze, sie sehen aus wie ein "H" mit Balken. Hier 5 px breit (nutzen
+# die Abstandsspalte, stoßen also an das folgende Zeichen).
+OVERRIDES_5X8 = {
+    "M": [".....", "#...#", "##.##", "#.#.#", "#...#", "#...#", "#...#", "....."],
+    "W": [".....", "#...#", "#...#", "#...#", "#.#.#", "##.##", "#...#", "....."],
+}
+
 
 def load(name, folder):
     if folder:
@@ -26,7 +34,7 @@ def load(name, folder):
         return r.read().decode("latin1")
 
 
-def convert(bdf):
+def convert(bdf, overrides=None):
     W, H, X0, Y0 = map(int, re.search(r"FONTBOUNDINGBOX (\S+) (\S+) (\S+) (\S+)", bdf).groups())
     ascent = H + Y0
     glyphs = {}
@@ -45,6 +53,8 @@ def convert(bdf):
                 if (v >> (nbits - 1 - x)) & 1 and 0 <= px < W and 0 <= py < H:
                     rows[py][px] = 1
         glyphs[enc] = rows
+    for ch, rows in (overrides or {}).items():
+        glyphs[ord(ch)] = [[1 if c == "#" else 0 for c in r] for r in rows]
     bpr = (W + 7) // 8
     data = []
     for c in range(FIRST, LAST + 1):
@@ -70,7 +80,7 @@ def c_array(name, data, per_line=16):
 def main():
     folder = sys.argv[1] if len(sys.argv) > 1 else None
     out = ["""// Spleen-Pixelschrift für Display und Browser-Emulation – ERZEUGT von
-// tools/make_spleen_font.py, nicht von Hand ändern.
+// tools/make_spleen_font.py, nicht von Hand ändern ("M" und "W" in 5x8 angepasst).
 //
 // Spleen (https://github.com/fcambus/spleen)
 // Copyright (c) 2018-2026, Frederic Cambus. All rights reserved.
@@ -92,7 +102,7 @@ static const uint8_t SPLEEN_INFO[] = {%d, %d, 0};
     objs = []
     for fname, cname, oname in (("spleen-5x8.bdf", "spleen5x8_bits", "SPLEEN_5X8"),
                                 ("spleen-8x16.bdf", "spleen8x16_bits", "SPLEEN_8X16")):
-        W, H, asc, data = convert(load(fname, folder))
+        W, H, asc, data = convert(load(fname, folder), OVERRIDES_5X8 if fname == "spleen-5x8.bdf" else None)
         out.append(f"\n// {fname}: {W} x {H}, Grundlinie {asc}\n" + c_array(cname, data))
         objs.append(f"static const lgfx::FixedBMPfont {oname}({cname}, SPLEEN_INFO, {W}, {H}, {asc});")
     out.append("\n" + "\n".join(objs) + "\n")

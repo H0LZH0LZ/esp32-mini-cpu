@@ -124,7 +124,8 @@ Wichtige Konventionen:
 - Schriften: **Spleen** (BSD-2, `mini_cpu/spleen_fonts.h`, erzeugt von `tools/make_spleen_font.py`,
   Lizenz `mini_cpu/LICENSE.Spleen`): `FONT_S` = 5×8 für fast alles, `FONT_L` = 8×16 für Phasenwort
   und Startbildschirm-Titel (dort doppelt). Format LovyanGFX `FixedBMPfont`, die Emulation liest
-  dasselbe. Zahlen in PC/A/B/OUT über `seg7Draw`. (Vorher C64 8×8 + Font0, am 2026-11-29 ersetzt.)
+  dasselbe. „M“ und „W“ in 5×8 sind angepasst (5 px breit, `OVERRIDES_5X8` im Skript), im
+  Original fehlte ihnen die Mittelspitze. Zahlen in PC/A/B/OUT über `seg7Draw`. (Vorher C64 8×8 + Font0, am 2026-11-29 ersetzt.)
 - Alle Kästen mit runden Ecken (`BOX_RADIUS`).
 - Startbildschirm (`drawSplash`): „ESP32 MINI CPU“ in einer Zeile (Spleen 8×16, doppelt) und
   Untertitel im Grün des Ladebalkens, kein Schatten/Neon. Phasenwort: Überblendung an fester
