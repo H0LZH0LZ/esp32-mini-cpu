@@ -1,4 +1,4 @@
-# esp32c6-mini-cpu
+# esp32-mini-cpu
 
 Eine animierte Mini-CPU auf einem 1,47"-Display: Man sieht live, wie ein
 SAP-1-artiger Prozessor ein kleines Programm abarbeitet – Takt, Programmzähler,
@@ -9,7 +9,7 @@ RAM, Register, ALU und Ausgabe, Schritt für Schritt (TICK → PC → FETCH → 
 
 ![Animation: Die Mini-CPU rechnet Zweierpotenzen (vom Board aufgenommen, Echtzeit)](docs/mini_cpu.gif)
 
-### [▶ Direkt im Browser auf das Board flashen](https://h0lzh0lz.github.io/esp32c6-mini-cpu/)
+### [▶ Direkt im Browser auf das Board flashen](https://h0lzh0lz.github.io/esp32-mini-cpu/)
 Board per USB anstecken, Seite in Chrome oder Edge öffnen, Knopf drücken – fertig.
 Die Seite erkennt ESP32-S3 und ESP32-C6 selbst (ESP Web Tools, WebSerial).
 
@@ -51,7 +51,10 @@ Beide: ST7789-Display 172×320, RGB-LED, microSD, BOOT-Taste.
 .\tools\flash.ps1
 ```
 Das Skript findet den Port, erkennt per esptool ESP32-S3 oder ESP32-C6 und baut mit
-den passenden Einstellungen.
+den passenden Einstellungen. Meldet Windows „Ausführung von Skripts ist deaktiviert“:
+```
+powershell -ExecutionPolicy Bypass -File .\tools\flash.ps1
+```
 
 **Mit der Arduino IDE:**
 | Einstellung | ESP32-S3-LCD-1.47 | ESP32-C6-LCD-1.47 |
@@ -81,6 +84,11 @@ Im **Reel-Modus** (Standard) läuft jeder Befehl wie im Vorbild ab:
 TICK → PC → FETCH → DECODE → EXECUTE → PC + 1 (bzw. JUMP). Befehle mit RAM-Adresse
 haben mehrere EXECUTE-Teilschritte. Der **SAP-1-Modus** zeigt die echte Reihenfolge
 mit sechs T-Zuständen (T1 PC → MAR, T2 PC + 1, T3 RAM → IR, T4–T6 Ausführung).
+
+In beiden Modi zeigt die CLOCK-Zeile die Kästchen **T1…T6**. Im Reel-Modus leuchtet
+jeweils der T-Zustand, dem die Phase beim echten SAP-1 entspricht (PC = T1, FETCH = T3,
+EXECUTE = T4–T6, PC + 1 = T2). Man sieht so, dass das Reel die Reihenfolge umstellt.
+Bei TICK und DECODE leuchtet keins, weil es diese Schritte beim SAP-1 nicht gibt.
 
 Die RGB-LED blitzt bei jedem Takt in der Farbe der Phase auf: im Automatikbetrieb
 einmal und gedimmt, im Einzelschritt als Doppelschlag („lub-dub“). Auf der seriellen

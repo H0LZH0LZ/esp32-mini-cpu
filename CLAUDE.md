@@ -1,4 +1,4 @@
-# CLAUDE.md – esp32c6-mini-cpu
+# CLAUDE.md – esp32-mini-cpu
 
 ## Projektziel
 Animierte Mini-CPU-Visualisierung (SAP-1-artig) auf den Waveshare-1,47"-Boards
@@ -78,7 +78,11 @@ Jede Phase dauert `PHASE_MS` = 500 ms.
 | JUMP | cyan | statt PC + 1 bei JMP: IR → PC | `next addr 02` |
 
 **SAP-1-Modus:** T1 PC → MAR, T2 PC + 1, T3 RAM → IR, T4–T6 Ausführung (leere T
-grau als IDLE). Kein TICK/DECODE. T-Anzeige T1…T6 in der CLOCK-Zeile.
+grau als IDLE). Kein TICK/DECODE.
+
+T-Anzeige T1…T6 in der CLOCK-Zeile in **beiden** Modi. Reel-Modus: `Cpu::reelTState()`
+ordnet die Phase dem SAP-1-T-Zustand zu (PC = T1, PC + 1 = T2, FETCH = T3, Execute-
+Teilschritte = T4–T6, JUMP = T4; TICK/DECODE/CU-only = 0 → kein Kästchen).
 
 Farben: Jedes Bauteil hat eine feste Identitätsfarbe (PC cyan, A/B violett, CU orange,
 ALU grün, IR blau, RAM/MAR/OUT gelb, Datenzellen hellblau, Chip hellgrau, ruhende
@@ -183,7 +187,7 @@ Echtzeit abspielen:
 Danach die Zeitlupe mit `Z` wieder ausschalten.
 
 ## Web-Flasher (GitHub Pages)
-- Seite: https://h0lzh0lz.github.io/esp32c6-mini-cpu/ – `web/index.html` mit ESP Web Tools,
+- Seite: https://h0lzh0lz.github.io/esp32-mini-cpu/ – `web/index.html` mit ESP Web Tools,
   `web/manifest.json` (Teile je Chip: Bootloader 0x0, Partitionen 0x8000, boot_app0 0xe000,
   App 0x10000; der Browser wählt die Firmware passend zum erkannten Chip).
 - `.github/workflows/web-flasher.yml` baut bei jedem Push auf `main` (Änderungen in `mini_cpu/`,

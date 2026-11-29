@@ -2,7 +2,7 @@
 # Web-Flasher-Seite (ESP Web Tools) auf GitHub Pages.
 #
 # Einmalig nötig: Repo-Einstellungen -> Pages -> Source: "GitHub Actions".
-# Danach ist die Seite unter https://h0lzh0lz.github.io/esp32c6-mini-cpu/ erreichbar.
+# Danach ist die Seite unter https://h0lzh0lz.github.io/esp32-mini-cpu/ erreichbar.
 name: Web-Flasher
 
 on:
