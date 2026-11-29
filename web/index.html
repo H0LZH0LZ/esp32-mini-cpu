@@ -86,7 +86,9 @@ section{background:var(--card);border:1px solid var(--line);border-radius:var(--
 .emubar button:focus-visible{outline:2px solid var(--acc);outline-offset:1px;position:relative;z-index:1}
 .emubar button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--accfg);position:relative}
 .emubar .boot.down{background:var(--hov)}
-.led{width:12px;height:12px;border-radius:50%;background:#222;box-shadow:0 0 0 1px rgba(127,127,127,.4)}
+/* LED als eigene Anzeige (kein Knopf), gleiche Höhe wie die Knöpfe */
+.ledbox{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border:1px solid var(--line);border-radius:var(--rad);background:#000}
+.led{width:16px;height:16px;border-radius:50%;background:#222;box-shadow:0 0 0 1px rgba(127,127,127,.4)}
 .emuhint{margin:8px 0 0!important;font-size:12.5px!important}
 .emulog{margin-top:8px;font-size:12.5px;color:var(--mute)}
 .emulog summary{cursor:pointer}
@@ -207,8 +209,10 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
   </button>
  </div>
  <div class="emubar" id="emuBar" hidden>
+  <div class="eg"><span class="cap">LED</span>
+   <div class="ledbox" title="RGB-LED / RGB LED"><span class="led" id="led" role="img" aria-label="RGB-LED"></span></div></div>
   <div class="eg"><span class="cap"><span data-l="de">Taste</span><span data-l="en">Button</span></span>
-   <div class="seg"><button type="button" class="boot" id="bootBtn"><span class="led" id="led" aria-hidden="true"></span>BOOT</button></div></div>
+   <div class="seg"><button type="button" class="boot" id="bootBtn">BOOT</button></div></div>
   <div class="eg"><span class="cap"><span data-l="de">Ablauf</span><span data-l="en">Run</span></span>
    <div class="seg">
     <button type="button" data-k="P" data-s="pause"><span data-l="de">Pause</span><span data-l="en">Pause</span></button>
