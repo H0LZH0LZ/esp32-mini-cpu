@@ -150,10 +150,10 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
  <h3><span data-l="de">Abschnitte</span><span data-l="en">Sections</span></h3>
  <a href="#projekt-h" class="cur"><span data-l="de">Projekt</span><span data-l="en">Project</span></a>
  <a href="#downloads-h"><span data-l="de">Links &amp; Dokumente</span><span data-l="en">Links &amp; documents</span></a>
- <a href="#kap1"><span data-l="de">1 Firmware installieren</span><span data-l="en">1 Installing the firmware</span></a>
- <a href="#kap2"><span data-l="de">2 Bedienung</span><span data-l="en">2 Operation</span></a>
- <a href="#kap3"><span data-l="de">3 Programme</span><span data-l="en">3 Programs</span></a>
- <a href="#kap4"><span data-l="de">4 Unterstützte Boards</span><span data-l="en">4 Supported boards</span></a>
+ <a href="#kap1"><span data-l="de">1 Unterstützte Boards</span><span data-l="en">1 Supported boards</span></a>
+ <a href="#kap2"><span data-l="de">2 Firmware installieren</span><span data-l="en">2 Installing the firmware</span></a>
+ <a href="#kap3"><span data-l="de">3 Bedienung</span><span data-l="en">3 Operation</span></a>
+ <a href="#kap4"><span data-l="de">4 Programme</span><span data-l="en">4 Programs</span></a>
  <a href="#kap5"><span data-l="de">5 Herkunft und Lizenzen</span><span data-l="en">5 Origin and licences</span></a>
 </nav>
 <div id="shade"></div>
@@ -185,7 +185,7 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
 <div class="grp"><h2 id="downloads-h" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">Links &amp; Dokumente</span><span data-l="en">Links &amp; documents</span></h2>
 <section class="tiles">
  <a class="row" target="_blank" rel="noopener" href="https://github.com/H0LZH0LZ/esp32-mini-cpu"><span>GitHub<small class="note" data-l="de">Quellcode, Werkzeuge und Dokumentation</small><small class="note" data-l="en">Source code, tools and documentation</small></span><span>›</span></a>
- <a class="row" href="#kap1"><span><span data-l="de">Firmware installieren</span><span data-l="en">Install firmware</span><small class="note" data-l="de">Direkt im Browser auf das Board schreiben – ESP32-S3 und ESP32-C6</small><small class="note" data-l="en">Write it to the board right from the browser – ESP32-S3 and ESP32-C6</small></span><span>›</span></a>
+ <a class="row" href="#kap2"><span><span data-l="de">Firmware installieren</span><span data-l="en">Install firmware</span><small class="note" data-l="de">Direkt im Browser auf das Board schreiben – ESP32-S3 und ESP32-C6</small><small class="note" data-l="en">Write it to the board right from the browser – ESP32-S3 and ESP32-C6</small></span><span>›</span></a>
  <a class="row" target="_blank" rel="noopener" data-l="de" href="https://github.com/H0LZH0LZ/esp32-mini-cpu/blob/main/docs/SAP-1.md"><span>Hintergrund: SAP-1<small class="note">Aufbau, T-Zustände, Vergleich mit der Mini-CPU, Quellen</small></span><span>›</span></a>
  <a class="row" target="_blank" rel="noopener" data-l="en" href="https://github.com/H0LZH0LZ/esp32-mini-cpu/blob/main/docs/SAP-1.en.md"><span>Background: SAP-1<small class="note">Architecture, T-states, comparison with the mini CPU, sources</small></span><span>›</span></a>
  <a class="row" target="_blank" rel="noopener" data-l="de" href="https://github.com/H0LZH0LZ/esp32-mini-cpu/blob/main/README.md"><span>Anleitung (README)<small class="note">Arduino IDE, Werkzeuge, Programme anpassen</small></span><span>›</span></a>
@@ -194,7 +194,17 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
  <a class="row" target="_blank" rel="noopener" href="https://aserrano.es/portafolio/informatica-con-processing/sap1english/"><span><span data-l="de">SAP-1-Simulator</span><span data-l="en">SAP-1 simulator</span><small class="note" data-l="de">Malvinos SAP-1 im Browser ausprobieren (aserrano.es)</small><small class="note" data-l="en">Try Malvino’s SAP-1 in the browser (aserrano.es)</small></span><span>›</span></a>
 </section></div>
 
-<div class="grp"><h2 id="kap1" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">1 Firmware installieren</span><span data-l="en">1 Installing the firmware</span></h2>
+<div class="grp"><h2 id="kap1" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">1 Unterstützte Boards</span><span data-l="en">1 Supported boards</span></h2>
+<section class="doc">
+ <div class="tw"><table>
+  <tr><th>Board</th><th>Chip</th><th><span data-l="de">Anschluss</span><span data-l="en">Connector</span></th></tr>
+  <tr><td><a href="https://www.waveshare.com/wiki/ESP32-S3-LCD-1.47" target="_blank" rel="noopener">Waveshare ESP32-S3-LCD-1.47</a></td><td>ESP32-S3</td><td><span data-l="de">USB-A-Stick</span><span data-l="en">USB-A stick</span></td></tr>
+  <tr><td><a href="https://www.waveshare.com/wiki/ESP32-C6-LCD-1.47" target="_blank" rel="noopener">Waveshare ESP32-C6-LCD-1.47</a></td><td>ESP32-C6</td><td>USB-C</td></tr>
+ </table></div>
+ <p class="small" data-l="de">Beide mit ST7789-Display 172 × 320, RGB-LED und BOOT-Taste – keine Verkabelung nötig.</p>
+ <p class="small" data-l="en">Both with ST7789 display 172 × 320, RGB LED and BOOT button – no wiring needed.</p>
+</section></div>
+<div class="grp"><h2 id="kap2" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">2 Firmware installieren</span><span data-l="en">2 Installing the firmware</span></h2>
 <section class="doc">
  <div data-l="de">
   <p>Die fertige Firmware lässt sich direkt von dieser Seite auf das Board schreiben – in <b>Chrome oder Edge am PC</b>
@@ -230,7 +240,7 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
  </div>
 </section></div>
 
-<div class="grp"><h2 id="kap2" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">2 Bedienung</span><span data-l="en">2 Operation</span></h2>
+<div class="grp"><h2 id="kap3" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">3 Bedienung</span><span data-l="en">3 Operation</span></h2>
 <section class="doc">
  <div data-l="de">
   <div class="tw"><table>
@@ -260,10 +270,10 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
  </div>
 </section></div>
 
-<div class="grp"><h2 id="kap3" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">3 Programme</span><span data-l="en">3 Programs</span></h2>
+<div class="grp"><h2 id="kap4" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">4 Programme</span><span data-l="en">4 Programs</span></h2>
 <section class="doc">
  <div data-l="de">
-  <h3>3.1 Zweierpotenzen (Standard)</h3>
+  <h3>4.1 Zweierpotenzen (Standard)</h3>
   <pre>0  LDA 1     ; A = 1
 1  OUT       ; Ausgabe
 2  STA 15    ; RAM[15] = A
@@ -271,7 +281,7 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
 4  JMP 1
 F  0         ; Datenzelle</pre>
   <p>OUT zeigt 1, 2, 4 … 128, im Binärwert wandert eine 1 nach links. 128 + 128 passt nicht mehr in 8 Bit → OVERFLOW, Neustart.</p>
-  <h3>3.2 Das Programm aus dem Reel</h3>
+  <h3>4.2 Das Programm aus dem Reel</h3>
   <pre>0  LDA 5     ; A = 5
 1  LDB 3     ; B = 3
 2  ADD       ; A = A + B
@@ -280,7 +290,7 @@ F  0         ; Datenzelle</pre>
   <p>Die Ausgabe zählt in 3er-Schritten: 8, 11, 14 …</p>
  </div>
  <div data-l="en">
-  <h3>3.1 Powers of two (default)</h3>
+  <h3>4.1 Powers of two (default)</h3>
   <pre>0  LDA 1     ; A = 1
 1  OUT       ; output
 2  STA 15    ; RAM[15] = A
@@ -288,7 +298,7 @@ F  0         ; Datenzelle</pre>
 4  JMP 1
 F  0         ; data cell</pre>
   <p>OUT shows 1, 2, 4 … 128, and a single 1 moves to the left in the binary value. 128 + 128 no longer fits into 8 bits → OVERFLOW, restart.</p>
-  <h3>3.2 The program from the reel</h3>
+  <h3>4.2 The program from the reel</h3>
   <pre>0  LDA 5     ; A = 5
 1  LDB 3     ; B = 3
 2  ADD       ; A = A + B
@@ -298,16 +308,6 @@ F  0         ; data cell</pre>
  </div>
 </section></div>
 
-<div class="grp"><h2 id="kap4" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">4 Unterstützte Boards</span><span data-l="en">4 Supported boards</span></h2>
-<section class="doc">
- <div class="tw"><table>
-  <tr><th>Board</th><th>Chip</th><th><span data-l="de">Anschluss</span><span data-l="en">Connector</span></th></tr>
-  <tr><td><a href="https://www.waveshare.com/wiki/ESP32-S3-LCD-1.47" target="_blank" rel="noopener">Waveshare ESP32-S3-LCD-1.47</a></td><td>ESP32-S3</td><td><span data-l="de">USB-A-Stick</span><span data-l="en">USB-A stick</span></td></tr>
-  <tr><td><a href="https://www.waveshare.com/wiki/ESP32-C6-LCD-1.47" target="_blank" rel="noopener">Waveshare ESP32-C6-LCD-1.47</a></td><td>ESP32-C6</td><td>USB-C</td></tr>
- </table></div>
- <p class="small" data-l="de">Beide mit ST7789-Display 172 × 320, RGB-LED und BOOT-Taste – keine Verkabelung nötig.</p>
- <p class="small" data-l="en">Both with ST7789 display 172 × 320, RGB LED and BOOT button – no wiring needed.</p>
-</section></div>
 
 <div class="grp"><h2 id="kap5" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">5 Herkunft und Lizenzen</span><span data-l="en">5 Origin and licences</span></h2>
 <section class="doc">
