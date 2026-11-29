@@ -126,6 +126,8 @@ Wichtige Konventionen:
 - Startbildschirm (`drawSplash`): „ESP32 MINI CPU“ in einer Zeile (Font8x8C64, Größe 2) und
   Untertitel im Grün des Ladebalkens, kein Schatten/Neon. Phasenwort: Überblendung an fester
   Stelle (`PHASE_FADE_MS`), kein seitlicher Versatz.
+- CU-Operation wird wie im Original getippt (Reel: DECODE, SAP-1: T4; fertig nach `CU_TYPE_END`
+  der Phase), links bündig an der Position des fertigen zentrierten Texts, mit Schreibmarke.
 - `PIN_RGB_LED` ist im ESP32-Core ein Makro → eigene Konstanten heißen `CFG_*`.
 
 ## Hardware

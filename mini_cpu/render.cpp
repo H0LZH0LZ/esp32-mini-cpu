@@ -540,7 +540,24 @@ void Renderer::drawRegisters(const CpuState& s, float progress) {
     // Drei Zeilen passen nicht in 28 px, daher kurz "CTRL UNIT" + Operation.
     g_.drawString("CTRL UNIT", cuCx, ROW3_Y + CU_OP_LABEL_Y);
     g_.setTextColor(C::VALUE);
-    g_.drawString(s.op, cuCx, ROW3_Y + CU_OP_Y);
+    // Wie im Original wird die Operation Zeichen für Zeichen "getippt", sobald
+    // sie erscheint (Reel: DECODE, SAP-1: T4). Links bündig an der Stelle des
+    // fertigen, zentrierten Texts, damit nichts verrutscht.
+    const bool typing = s.phase == Phase::Decode || (s.mode == CpuMode::Sap1 && s.tState == 4);
+    const int len = strlen(s.op);
+    int shown = len;
+    if (typing) shown = int(clamp01(progress / CU_TYPE_END) * len + 0.5f);
+    char part[sizeof(s.op)];
+    memcpy(part, s.op, shown);
+    part[shown] = 0;
+    const int x0 = cuCx - len * CU_OP_CHAR_W / 2;
+    g_.setTextDatum(textdatum_t::top_left);
+    g_.drawString(part, x0, ROW3_Y + CU_OP_Y);
+    // Schreibmarke während des Tippens
+    if (typing && shown < len) {
+      g_.fillRect(x0 + shown * CU_OP_CHAR_W, ROW3_Y + CU_OP_Y + 7, CU_OP_CHAR_W - 1, 1, C::VALUE);
+    }
+    g_.setTextDatum(textdatum_t::top_center);
   } else {
     g_.drawString("CONTROL", cuCx, ROW3_Y + CU_IDLE1_Y);
     g_.drawString("UNIT", cuCx, ROW3_Y + CU_IDLE2_Y);

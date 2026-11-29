@@ -71,6 +71,7 @@ constexpr int ROW3_Y = 104, ROW3_H = 28;  // CU, B
 // Textzeilen in der CONTROL UNIT (relativ zu ROW3_Y)
 constexpr int CU_IDLE1_Y = 6,  CU_IDLE2_Y = 16;                   // nur "CONTROL UNIT"
 constexpr int CU_OP_LABEL_Y = 5, CU_OP_Y = 16;                    // "CTRL UNIT" + Operation
+constexpr int CU_OP_CHAR_W = 6;                                    // Font0, Größe 1
 
 // MAR: kleiner Kasten auf der ADDR-Leitung zwischen RAM und Chip
 constexpr int MAR_X = 72, MAR_Y = 33, MAR_W = 22, MAR_H = 22;
@@ -112,6 +113,7 @@ constexpr float NOBUS_ARRIVE = 0.25f;  // Wertwechsel bei Schritten ohne Leitung
 constexpr float FLASH_LEN    = 0.30f;  // Aufblitzen eines neuen Werts
 constexpr float OUT_PULSE_LEN = 0.55f; // OUT hell gelb hinterlegt, dann abklingen
 constexpr float TICK_GLOW_MIN = 0.35f; // TICK: gelber Puls klingt bis auf diesen Rest ab
+constexpr float CU_TYPE_END = 0.6f;      // CU-Operation ist nach 60 % der Phase fertig getippt
 constexpr uint32_t PHASE_FADE_MS = 150;   // Überblendung beim Phasenwechsel (Wort bleibt an seiner Stelle)
 
 }  // namespace L
