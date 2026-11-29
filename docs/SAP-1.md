@@ -61,6 +61,20 @@ Der Original-SAP-1 nach Malvino kennt nur fünf Befehle: `LDA`, `ADD`, `SUB`
 erst ab SAP-2. Ben Eater ergänzt unter anderem `LDI` (Wert direkt laden), `STA`,
 `JMP` und bedingte Sprünge.
 
+Die Opcodes unserer Mini-CPU sind frei gewählt und stimmen **nicht** mit Malvinos
+überein (Quelle Malvino: SFU-Notizen, siehe unten):
+
+| Befehl | SAP-1 (Malvino) | Mini-CPU (`cpu.h`) |
+|---|---|---|
+| NOP | – | `0000` |
+| LDA | `0000` (Adresse) | `0001` (Wert direkt) |
+| LDB | – | `0010` (Wert direkt) |
+| ADD | `0001` (Adresse) | `0011` (A + B, ohne Operand) |
+| SUB | `0010` (Adresse) | – |
+| OUT | `1110` | `0100` |
+| JMP | – | `0101` |
+| HLT | `1111` | – |
+
 ## Der Befehlszyklus (T-Zustände)
 
 Ein Ringzähler teilt jeden Befehl in **T-Zustände** (Mikroschritte). Beim
@@ -98,15 +112,18 @@ Datenzellen im RAM, und jede Zeile im Display ist ein Befehl.
 Die sechs Phasen der Animation folgen dem Instagram-Vorbild und sind auf
 Anschaulichkeit ausgelegt. Sie entsprechen den T-Zuständen nicht eins zu eins:
 
-| Phase im Display | Entspricht beim SAP-1 | Anmerkung |
-|---|---|---|
-| **TICK** | – | Macht die Taktflanke sichtbar, die jeden T-Zustand weiterschaltet |
-| **PC** | T1 Address State | PC → MAR über den ADDR-Bus |
-| **FETCH** | T3 Memory State | RAM → IR über den DATA-Bus |
-| **DECODE** | – (läuft im Controller kombinatorisch mit) | Zeigt, was der Opcode bedeutet |
-| **EXECUTE** | T4–T6 | Die eigentliche Ausführung |
-| **PC + 1** | T2 Increment State | Im Display erst am Ende, beim SAP-1 direkt nach T1 |
-| **JUMP** | Execute von `JMP` | Ersetzt PC + 1: IR-Operand → PC |
+| Phase im Display | Text im Display | Entspricht beim SAP-1 | Anmerkung |
+|---|---|---|---|
+| **TICK** | `clock edge rises` | – | Macht die Taktflanke sichtbar, die jeden T-Zustand weiterschaltet |
+| **PC** | `PC sends addr 03` | T1 Address State | PC → MAR über den ADDR-Bus |
+| **FETCH** | `RAM -> IR: ADD` | T3 Memory State | RAM → IR über den DATA-Bus |
+| **DECODE** | `CU reads opcode` | – (läuft im Controller kombinatorisch mit) | Die CU zeigt die Operation, z. B. `A = A + B` |
+| **EXECUTE** | `A = 5`, `A = A + B`, `OUT = A`, `PC = 2` | T4–T6 | Die eigentliche Ausführung; bei `JMP` entscheidet hier nur die CU |
+| **PC + 1** | `next instruction` | T2 Increment State | Im Display erst am Ende, beim SAP-1 direkt nach T1 |
+| **JUMP** | `next addr 02` | Execute von `JMP` | Ersetzt PC + 1: IR-Operand → PC |
+
+Jede Phase dauert einen Takt. Ein Befehl hat immer sechs Phasen und dauert
+standardmäßig 3 s, also 500 ms pro Phase (`INSTRUCTION_MS` in `config.h`).
 
 In echter Hardware ist das Dekodieren kein eigener Schritt: Der Controller
 übersetzt den Opcode laufend in Steuersignale. Die DECODE-Phase ist also eine
@@ -124,7 +141,14 @@ didaktische Zeitlupe.
 
 Nach dem Start steht 5 in A und 3 in B. Danach läuft die Schleife
 `ADD → OUT → JMP` endlos, und die Ausgabe zählt 8, 11, 14, … in
-3er-Schritten. Bei 8 Bit läuft A nach 255 über.
+3er-Schritten bis 254.
+
+Der nächste `ADD` ergibt 257 und passt nicht mehr in 8 Bit. Die Phase heißt
+dann **OVERFLOW** (rot), der Text lautet `257 > 255 -> A = 1`, und A bricht
+auf 1 um. Mit `RESTART_ON_OVERFLOW = true` (Standard in `config.h`) startet die
+CPU danach neu bei Adresse 0 mit gelöschten Registern. OUT zeigt die 1 also nie
+an. Mit `false` wird OVERFLOW nur angezeigt, danach geht das Programm normal weiter
+und OUT zählt 1, 4, 7, … Ein Carry-Flag wie bei Ben Eater gibt es nicht.
 
 ## Quellen und weiterführende Links
 
@@ -135,7 +159,7 @@ Nach dem Start steht 5 in A und 3 in B. Danach läuft die Schleife
 - [SAP-1 Instructions and Instruction Cycle](https://deeprajbhujel.blogspot.com/2015/12/sap-1-instructions-and-instruction-cycle.html) –
   T-Zustände, Ringzähler, Fetch/Execute
 - [Some Notes on the SAP-1 (Simon Fraser University, PDF)](https://www2.cs.sfu.ca/CourseCentral/150/dbg/overheads/w7_sap-1-notes.pdf) –
-  Befehlsformat und Fetch-Taktzyklen
+  Befehlsformat, Opcodes, Fetch- und Execute-Taktzyklen, Steuersignale
 
 **Ben Eater**
 - [Building an 8-bit breadboard computer (eater.net)](https://eater.net/8bit) – Videos und Schaltpläne
@@ -143,7 +167,9 @@ Nach dem Start steht 5 in A und 3 in B. Danach läuft die Schleife
 
 **Nachbauten und Simulatoren**
 - [dangrie158/SAP-1](https://dangrie158.github.io/SAP-1/isa.html) – Befehlssatz mit Mikroschritten
-- [SAP-1 Online-Simulator (aserrano.es)](https://www.aserrano.es/) – im Browser ausprobieren
+- [SAP-1 Online-Simulator (aserrano.es)](https://aserrano.es/portafolio/informatica-con-processing/sap1english/) –
+  Malvinos SAP-1 im Browser (LDA, ADD, SUB, OUT, HLT), auch auf
+  [Spanisch](https://aserrano.es/portafolio/informatica-con-processing/sap1/)
 - [waldeir/SAP-1](https://github.com/waldeir/SAP-1) – SAP-1 in VHDL
 - [TomNisbet/nqsap](https://github.com/TomNisbet/nqsap) – erweiterter „Not Quite“ SAP mit 6502-ähnlichem Befehlssatz
 
