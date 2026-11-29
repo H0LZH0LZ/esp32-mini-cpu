@@ -22,6 +22,7 @@ unten steht die Phase (FETCH / EXECUTE / JUMP) plus kurze Erklärung.
   den Sprite-Inhalt, den das Board rendert.
 - Der ESP32-C6 selbst, Flashen, Serial und die RGB-LED funktionieren
   (LED-Farbreihenfolge Rot/Grün/Blau bestätigt).
+- BOOT-Taste am Gerät bestätigt (kurz = Pause/Weiter, lang = Einzelschritt).
 
 ## Programm im RAM (`mini_cpu/program.h`)
 ```
