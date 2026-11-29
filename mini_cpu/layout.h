@@ -115,7 +115,7 @@ constexpr float NOBUS_ARRIVE = 0.25f;  // Wertwechsel bei Schritten ohne Leitung
 constexpr float FLASH_LEN    = 0.30f;  // Aufblitzen eines neuen Werts
 constexpr float OUT_PULSE_LEN = 0.55f; // OUT hell gelb hinterlegt, dann abklingen
 constexpr float TICK_GLOW_MIN = 0.35f; // TICK: gelber Puls klingt bis auf diesen Rest ab
-constexpr float INFO_TYPE_END = 0.8f;    // Erklärzeile unten ist nach 80 % der Phase fertig getippt
+constexpr float INFO_FADE_END = 0.25f;   // Erklärzeile unten ist nach 25 % der Phase voll eingeblendet
 constexpr float PACKET_FADE   = 0.4f;    // Pakete blenden über die ersten/letzten 40 % ihres Wegs ein/aus
 // ADD wie im Original: A und B laufen in die ALU, "+" leuchtet, Ergebnis (grün) läuft nach A
 constexpr float ADD_IN_START  = 0.04f, ADD_IN_END = 0.26f;   // Operanden-Pakete

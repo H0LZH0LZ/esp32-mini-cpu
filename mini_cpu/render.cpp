@@ -791,14 +791,8 @@ void Renderer::drawPhase(const CpuState& s, float progress) {
     g_.drawString(phaseName(s.phase), PHASE_X, PHASE_Y);
   }
 
-  // Erklärzeile wird getippt (links bündig, verrutscht also nicht)
+  // Erklärzeile blendet ein (ruhiger und besser lesbar als Tippen)
   g_.setTextSize(1);
-  g_.setTextColor(C::TEXT);
-  const int len = strlen(s.text);
-  const int shown = min(len, int(clamp01(progress / INFO_TYPE_END) * len + 0.5f));
-  char part[sizeof(s.text)];
-  memcpy(part, s.text, shown);
-  part[shown] = 0;
-  g_.drawString(part, INFO_X, INFO_Y);
-  if (shown < len) g_.fillRect(INFO_X + shown * 8, INFO_Y + 7, 7, 1, C::TEXT);   // Schreibmarke
+  g_.setTextColor(blend(C::BG, C::TEXT, smooth(progress / INFO_FADE_END)));
+  g_.drawString(s.text, INFO_X, INFO_Y);
 }

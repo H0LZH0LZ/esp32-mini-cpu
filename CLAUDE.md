@@ -129,7 +129,7 @@ Wichtige Konventionen:
 - Wie im Original (Video vom 2026-11-29 ausgewertet): TICK-Punkt läuft von CLOCK zum Chip, erst
   dann leuchtet das Gehäuse (`TICK_DOT_END`); RAM leuchtet bei PC/IR → MAR erst bei Ankunft der
   Adresse; IR ist beim FETCH leer bis zur Ankunft; Pakete blenden ein/aus (`PACKET_FADE` = 40 % des Wegs);
-  Erklärzeile unten wird getippt (`INFO_TYPE_END` = 80 % der Phase); CU-Text gelb.
+  Erklärzeile unten blendet ein (`INFO_FADE_END`, Tippen war zu unruhig); CU-Text gelb.
 - CU-Kasten: im Ruhezustand „CONTROL / UNIT“, mit Operation nur „CU“ oben links (wie PC/IR/A/B);
   Operationen (`s.op`) höchstens 7 Zeichen, sonst eng am Rahmen (`A = A+B`, `[15]=A`, `A+=[15]`).
 - Abstände zum (aktiv doppelten) Rahmen: Beschriftung oben links `LABEL_DX/DY` = 4, RAM-Markierung
