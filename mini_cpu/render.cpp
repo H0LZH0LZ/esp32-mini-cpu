@@ -655,11 +655,10 @@ void Renderer::drawAlu(const CpuState& s, float progress) {
   // ADD: sobald die Operanden da sind, rechnet die ALU – großes "+" statt "ALU"
   const bool adding = s.transfer == Transfer::AluToA && progress >= ADD_PLUS_AT;
   if (adding) {
-    g_.setFont(&fonts::Font8x8C64);
-    g_.setTextSize(2);
-    g_.setTextColor(C::VALUE);
-    g_.drawString("+", (ALU_X0 + notchX) / 2 + 2, ROW2_CY + 1);
-    g_.setTextSize(1);
+    // Selbst gezeichnet: das "+" der C64-Schrift hat ungleich dicke Balken
+    const int cx = (ALU_X0 + notchX) / 2 + 1, cy = ROW2_CY;
+    g_.fillRect(cx - ALU_PLUS_ARM, cy - ALU_PLUS_HALF, 2 * ALU_PLUS_ARM + 1, 2 * ALU_PLUS_HALF + 1, C::VALUE);
+    g_.fillRect(cx - ALU_PLUS_HALF, cy - ALU_PLUS_ARM, 2 * ALU_PLUS_HALF + 1, 2 * ALU_PLUS_ARM + 1, C::VALUE);
   } else {
     g_.setTextColor(labelColor(C::ALU_COL, act));
     g_.drawString("ALU", (ALU_X0 + notchX) / 2 + 1, ROW2_CY);

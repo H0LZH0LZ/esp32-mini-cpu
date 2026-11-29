@@ -90,6 +90,7 @@ constexpr int ROW3_CY = ROW3_Y + ROW3_H / 2;  // 118 – CU/B-Anschluss
 constexpr int ALU_X0 = 186, ALU_X1 = COL_R_X + COL_R_W;    // 186..228
 constexpr int ALU_TIP_Y0 = ROW2_CY - 10, ALU_TIP_Y1 = ROW2_CY + 10;
 constexpr int ALU_NOTCH_DEPTH = 8, ALU_NOTCH_HALF = 6;
+constexpr int ALU_PLUS_ARM = 5, ALU_PLUS_HALF = 1;   // "+" in der ALU: 11 x 11 px, Balken 3 px
 constexpr int ALU_IN_X = 214;                            // x der Eingangsleitungen
 
 // ---------------------------------------------------------------- OUT (rechts)
