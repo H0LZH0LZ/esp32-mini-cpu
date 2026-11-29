@@ -193,11 +193,11 @@ void Renderer::drawSplash(float t) {
   g_.fillScreen(C::BG);
   const int cx = SCREEN_W / 2;
 
-  // Titel und Untertitel schlicht in einer Farbe; Titel in einer Zeile
+  // Titel und Untertitel schlicht im Grün des Ladebalkens; Titel in einer Zeile
   // (Größe 2: 14 Zeichen x 16 px = 224 px, Größe 3 wäre breiter als das Display)
   g_.setFont(&fonts::Font8x8C64);
   g_.setTextDatum(textdatum_t::middle_center);
-  g_.setTextColor(C::CYAN);
+  g_.setTextColor(C::GREEN);
   g_.setTextSize(2);
   g_.drawString("ESP32 MINI CPU", cx, 60);
   g_.setTextSize(1);
