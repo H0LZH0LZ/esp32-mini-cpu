@@ -1,4 +1,4 @@
-// Mini-CPU – animierte SAP-1-artige CPU auf dem Waveshare ESP32-C6-LCD-1.47
+// Mini-CPU – animierte SAP-1-artige CPU auf den Waveshare-1.47"-Boards (ESP32-S3 / ESP32-C6)
 //
 // Dateien:
 //   config.h      Takt, LED, Taste, Pins – hier wird "gedreht"

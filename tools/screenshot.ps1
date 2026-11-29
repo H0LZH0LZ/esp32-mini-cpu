@@ -16,7 +16,7 @@
   .\tools\screenshot.ps1 -Port COM10 -Before "TN" -Count 1   # Einzelschritt an, 1 Schritt weiter
 #>
 param(
-  [string]$Port       = "COM10",
+  [string]$Port       = "",       # leer = angeschlossenes ESP32-Board automatisch suchen
   [string]$Out        = "screenshot.png",
   [int]   $Count      = 1,        # Anzahl Bilder (bei >1 wird _01, _02 ... angehängt)
   [int]   $IntervalMs = 0,        # Pause zwischen den Bildern
@@ -26,6 +26,8 @@ param(
 
 $ErrorActionPreference = "Stop"
 Add-Type -AssemblyName System.Drawing
+. (Join-Path $PSScriptRoot "board_common.ps1")
+if (-not $Port) { $Port = Find-BoardPort }
 
 Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @"
 using System;

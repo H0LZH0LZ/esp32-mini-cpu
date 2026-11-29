@@ -1,4 +1,4 @@
-// Display- und LED-Test für Waveshare ESP32-C6-LCD-1.47
+// Display- und LED-Test für die Waveshare-1.47"-Boards (ESP32-S3 / ESP32-C6), Pins in board.h
 //
 // Was du sehen solltest (Querformat, USB-Buchse rechts oder links):
 //  - Ein 1-Pixel-Rahmen in Weiß, der an ALLEN vier Kanten exakt sichtbar ist
@@ -11,7 +11,7 @@
 
 #include "lgfx_config.h"
 
-static constexpr int LED_PIN = 8;
+static constexpr int LED_PIN = board::LED_PIN;
 
 LGFX lcd;
 LGFX_Sprite canvas(&lcd);
@@ -28,7 +28,7 @@ void setup() {
     Serial.println("Sprite konnte nicht angelegt werden (zu wenig RAM?)");
   }
 
-  Serial.printf("Display: %d x %d\n", lcd.width(), lcd.height());
+  Serial.printf("Board: %s  Display: %d x %d\n", BOARD_NAME, lcd.width(), lcd.height());
 }
 
 void drawFrame(uint32_t frame, float fps) {
@@ -62,7 +62,7 @@ void drawFrame(uint32_t frame, float fps) {
   // Titel
   canvas.setFont(&fonts::Font2);
   canvas.setTextColor(TFT_GREENYELLOW);
-  canvas.drawCenterString("ESP32-C6 LCD 1.47 TEST", w / 2, 8);
+  canvas.drawCenterString(BOARD_NAME " TEST", w / 2, 8);
 
   // Bewegter Ball (zeigt flackerfreies Sprite-Rendering)
   int x = 10 + (frame * 3) % (w - 20);

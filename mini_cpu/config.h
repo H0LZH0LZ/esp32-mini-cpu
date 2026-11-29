@@ -2,6 +2,7 @@
 // Alles, was man zum Ausprobieren ändern möchte, steht hier.
 #pragma once
 #include <stdint.h>
+#include "board.h"
 
 // ---------------------------------------------------------------------------
 // Takt
@@ -22,11 +23,11 @@ static constexpr bool RESTART_ON_OVERFLOW = true;
 static constexpr uint32_t SPLASH_MS = 2000;
 
 // ---------------------------------------------------------------------------
-// Hardware (Waveshare ESP32-C6-LCD-1.47)
+// Hardware: Pins stehen board-abhängig in board.h (ESP32-S3 / ESP32-C6)
 // ---------------------------------------------------------------------------
 // (Namen mit CFG_-Präfix: PIN_RGB_LED ist im ESP32-Core schon als Makro belegt)
-static constexpr int     CFG_LED_PIN  = 8;   // WS2812
-static constexpr int     CFG_BTN_PIN  = 9;   // BOOT-Taste, low-aktiv
+static constexpr int     CFG_LED_PIN  = board::LED_PIN;   // RGB-LED (WS2812)
+static constexpr int     CFG_BTN_PIN  = board::BTN_PIN;   // BOOT-Taste, low-aktiv
 static constexpr uint8_t LCD_ROTATION = 1;   // Querformat 320x172 (3 = 180° gedreht)
 static constexpr uint8_t LCD_BRIGHTNESS = 200;
 

@@ -193,7 +193,7 @@ void Renderer::drawSplash(float t) {
 
   g_.setTextSize(1);
   g_.setTextColor(C::YELLOW);
-  g_.drawString("SAP-1 STYLE  //  ESP32-C6", cx, 96);
+  g_.drawString("SAP-1 STYLE  //  " BOARD_CHIP, cx, 96);
 
   // Ladebalken aus "Chip-Pins"
   constexpr int BAR_X = 60, BAR_W = 200, BAR_Y = 120, PIN_STEP = 6;
