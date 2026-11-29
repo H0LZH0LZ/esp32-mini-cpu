@@ -56,32 +56,38 @@ section{background:var(--card);border:1px solid var(--line);border-radius:var(--
 .intro{padding:20px;border-top:4px solid var(--acc)}
 .intro img{display:block;width:100%;height:auto;border-radius:var(--rad);background:#000;image-rendering:pixelated}
 /* Display (Emulation bzw. GIF) mit Vollbild: Knopf unten rechts; im Vollbild schwarz hinterlegt und bildschirmfüllend (Seitenverhältnis bleibt) */
-.screen{position:relative;cursor:zoom-in}
+.stage{position:relative;cursor:zoom-in}
 .fsbtn{position:absolute;right:10px;bottom:10px;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;
  border:1px solid rgba(255,255,255,.25);border-radius:var(--rad);background:rgba(0,0,0,.6);color:#fff;font:600 13px var(--sans);cursor:pointer;opacity:.85}
 .fsbtn:hover{opacity:1;background:rgba(0,0,0,.8)}
 .fsbtn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .fsbtn .fs-off,.screen.fs .fsbtn .fs-on{display:none}
 .screen.fs .fsbtn .fs-off{display:inline}
-.screen.fs{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:#000;cursor:zoom-out;
- padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-.screen.fs img,.screen.fs canvas{width:100%;height:100%;object-fit:contain;border-radius:0}
+.screen.fs{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#000;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+ --fsw:min(calc(100vw - 32px),calc((100vh - 140px) * 320 / 172))}
+.screen.fs .stage{width:var(--fsw);cursor:zoom-out}
+.screen.fs img,.screen.fs canvas{width:100%;height:auto;border-radius:0}
+/* GIF ohne Knopfleiste: ganze Fläche */
+.screen.fs:not(.emu) .stage{width:min(calc(100vw - 32px),calc(100vh * 640 / 344))}
+.screen.fs .emubar{width:var(--fsw);margin-top:0}
 /* Emulation: Canvas in Display-Auflösung, hochskaliert ohne Weichzeichnen */
 .intro canvas{display:block;width:100%;height:auto;aspect-ratio:320/172;border-radius:var(--rad);background:#000;image-rendering:pixelated;
  -webkit-user-select:none;user-select:none}
 .intro canvas:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+/* Knopfleiste so breit wie das Display: Gruppen und Knöpfe teilen sich die Breite */
 .emubar{display:flex;flex-wrap:wrap;gap:10px 14px;margin-top:12px;font-family:var(--sans)}
 .emubar .eg{display:flex;flex-direction:column;gap:4px;min-width:0}
+.emubar .run{flex:2 1 360px}
+.emubar .prog{flex:1 1 220px}
 .emubar .cap{font:600 11px/1.2 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
-/* Gruppe als zusammenhängende Leiste, alle Knöpfe gleich formatiert */
-.emubar .seg{display:flex;flex-wrap:wrap}
-.emubar button{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:34px;margin:0 -1px 0 0;padding:0 12px;
- border:1px solid var(--line);border-radius:0;background:var(--card2);color:var(--fg);
+.emubar .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.emubar button{display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 10px;
+ border:1px solid var(--line);border-radius:var(--rad);background:var(--card2);color:var(--fg);
  font:600 13px/1 var(--sans);letter-spacing:.01em;font-variant-numeric:lining-nums;white-space:nowrap;
  cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation}
-.emubar .seg button:first-child{border-radius:var(--rad) 0 0 var(--rad)}
-.emubar .seg button:last-child{border-radius:0 var(--rad) var(--rad) 0;margin-right:0}
-.emubar .seg button:only-child{border-radius:var(--rad)}
+/* schmal: Ablauf als 2 x 2 */
+@media (max-width:560px){.emubar .run .seg{grid-auto-flow:row;grid-template-columns:1fr 1fr}}
 .emubar button:hover{background:var(--hov)}
 .emubar button:focus-visible{outline:2px solid var(--acc);outline-offset:1px;position:relative;z-index:1}
 .emubar button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--accfg);position:relative}
@@ -91,7 +97,7 @@ section{background:var(--card);border:1px solid var(--line);border-radius:var(--
 .emulog summary{cursor:pointer}
 .emulog pre{margin:6px 0 0;max-height:220px;overflow:auto;padding:8px;background:var(--card2);border:1px solid var(--line);border-radius:var(--rad);
  font:11.5px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--fg);white-space:pre}
-.screen.fs .fsbtn{top:calc(env(safe-area-inset-top) + 12px);right:calc(env(safe-area-inset-right) + 12px);bottom:auto}
+.screen.fs .fsbtn{position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:calc(env(safe-area-inset-right) + 12px);bottom:auto}
 html.fslock,html.fslock body{overflow:hidden}
 .intro [hidden]{display:none!important}
 .intro b{display:block;font-size:22px;line-height:1.2;margin:16px 0 8px}
@@ -192,6 +198,7 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
  <button type="button" id="allBtn" data-open="1"></button></h2>
 <section class="intro">
  <div class="screen" id="screen">
+ <div class="stage" id="stage">
   <canvas id="emu" width="320" height="172" tabindex="0"
           aria-label="Emulierte Mini-CPU / Emulated mini CPU"></canvas>
   <img id="gif" width="640" height="344" hidden
@@ -205,18 +212,19 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
   </button>
  </div>
  <div class="emubar" id="emuBar" hidden>
-  <div class="eg"><span class="cap"><span data-l="de">Ablauf</span><span data-l="en">Run</span></span>
+  <div class="eg run"><span class="cap"><span data-l="de">Ablauf</span><span data-l="en">Run</span></span>
    <div class="seg">
     <button type="button" data-k="P" data-s="pause"><span data-l="de">Pause</span><span data-l="en">Pause</span></button>
     <button type="button" data-k="T" data-s="step"><span data-l="de">Einzelschritt</span><span data-l="en">Single step</span></button>
     <button type="button" data-k="N" id="nextBtn"><span data-l="de">Nächster Schritt</span><span data-l="en">Next step</span></button>
     <button type="button" data-k="Z" data-s="slow"><span data-l="de">Zeitlupe</span><span data-l="en">Slow motion</span></button>
    </div></div>
-  <div class="eg"><span class="cap"><span data-l="de">Programm</span><span data-l="en">Program</span></span>
+  <div class="eg prog"><span class="cap"><span data-l="de">Programm</span><span data-l="en">Program</span></span>
    <div class="seg">
     <button type="button" data-k="1" data-s="p1"><span data-l="de">Zweierpotenzen</span><span data-l="en">Powers of two</span></button>
     <button type="button" data-k="2" data-s="p2"><span data-l="de">Reel-Demo</span><span data-l="en">Reel demo</span></button>
    </div></div>
+ </div>
  </div>
  <p class="emuhint" id="emuHint" hidden><span data-l="de">Läuft im Browser mit dem Code der Firmware (WebAssembly).
   Im Einzelschritt geht es mit „Nächster Schritt“ weiter.</span><span data-l="en">Runs in the browser on the firmware's own
@@ -447,7 +455,7 @@ $('sTheme').onchange=e=>{const m=e.target.value;if(m==='auto'){delete root.datas
  const enter=()=>{show(true);if(fsApi){const r=sc.requestFullscreen?sc.requestFullscreen():sc.webkitRequestFullscreen();if(r&&r.catch)r.catch(()=>{})}};
  const leave=()=>{if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}show(false)};
  const toggle=()=>sc.classList.contains('fs')?leave():enter();
- sc.addEventListener('click',toggle);
+ $('stage').addEventListener('click',toggle);   // Klicks in der Knopfleiste schalten das Vollbild nicht um
  ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{if(!fsEl())show(false)}));
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sc.classList.contains('fs'))leave()})}
 // Firmware-Stand aus dem Manifest
