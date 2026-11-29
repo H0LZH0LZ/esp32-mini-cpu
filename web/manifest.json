@@ -1,5 +1,5 @@
 {
-  "name": "Mini CPU",
+  "name": "ESP32 Mini CPU",
   "version": "__VERSION__",
   "new_install_prompt_erase": true,
   "builds": [
