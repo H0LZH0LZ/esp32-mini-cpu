@@ -2,10 +2,16 @@
 #include "layout.h"
 #include "config.h"
 #include "seg7.h"
+#include "spleen_fonts.h"
 #include <stdio.h>
 #include <string.h>
 
 using namespace L;
+
+// Schriften: Spleen 5x8 für fast alles, 8x16 für Phasenwort und Titel
+// (mini_cpu/spleen_fonts.h, erzeugt von tools/make_spleen_font.py)
+static const auto* const FONT_S = &SPLEEN_5X8;
+static const auto* const FONT_L = &SPLEEN_8X16;
 
 // =========================================================================
 // Hilfsfunktionen
@@ -182,12 +188,15 @@ static int aluEdgeY(int x, bool top) {
 // =========================================================================
 
 // Bauteil-Rahmen: immer in der Identitätsfarbe, inaktiv gedimmt,
-// aktiv hell mit doppeltem Rahmen und leicht gefülltem Hintergrund (Glow)
+// aktiv hell mit doppeltem Rahmen (innen dunkler) und leicht gefülltem Hintergrund (Glow)
 void Renderer::drawBox(int x, int y, int w, int h, bool active, uint32_t color, bool thick) {
   if (active) {
-    g_.fillRoundRect(x, y, w, h, BOX_RADIUS, blend(C::BG, color, 0.18f));
+    // Glow wie im Original: außen die volle Farbe, die zweite Linie innen
+    // eine Stufe dunkler, dann die leicht eingefärbte Fläche
+    const uint32_t fill = blend(C::BG, color, 0.18f);
+    g_.fillRoundRect(x, y, w, h, BOX_RADIUS, fill);
     g_.drawRoundRect(x, y, w, h, BOX_RADIUS, color);
-    if (thick) g_.drawRoundRect(x + 1, y + 1, w - 2, h - 2, BOX_RADIUS - 1, color);
+    if (thick) g_.drawRoundRect(x + 1, y + 1, w - 2, h - 2, BOX_RADIUS - 1, blend(fill, color, BOX_GLOW_INNER));
   } else {
     g_.fillRoundRect(x, y, w, h, BOX_RADIUS, C::BG);   // Leitungen unter dem Kasten verdecken
     g_.drawRoundRect(x, y, w, h, BOX_RADIUS, blend(C::BG, color, C::DIM));
@@ -209,13 +218,14 @@ void Renderer::drawSplash(float t) {
   const int cx = SCREEN_W / 2;
 
   // Titel und Untertitel schlicht im Grün des Ladebalkens; Titel in einer Zeile
-  // (Größe 2: 14 Zeichen x 16 px = 224 px, Größe 3 wäre breiter als das Display)
-  g_.setFont(&fonts::Font8x8C64);
+  // (Spleen 8x16 doppelt: 14 Zeichen x 16 px = 224 px)
+  g_.setFont(FONT_L);
   g_.setTextDatum(textdatum_t::middle_center);
   g_.setTextColor(C::GREEN);
   g_.setTextSize(2);
   g_.drawString("ESP32 MINI CPU", cx, 60);
   g_.setTextSize(1);
+  g_.setFont(FONT_S);
   g_.drawString("SAP-1 STYLE  //  " BOARD_CHIP, cx, 90);
 
   // Ladebalken aus "Chip-Pins"
@@ -252,14 +262,14 @@ static float tickGlow(const CpuState& s, float progress) {
 // ------------------------------------------------------------------ CLOCK
 void Renderer::drawClock(const CpuState& s, float progress, uint32_t simNow,
                          const ClockTrace& clock, const UiStatus& ui) {
-  g_.setFont(&fonts::Font0);
+  g_.setFont(FONT_S);
   g_.setTextSize(1);
   g_.setTextDatum(textdatum_t::top_left);
 
   // TICK: CLOCK bekommt einen gelben Kasten
   const float glow = tickGlow(s, progress);
   if (glow > 0) {
-    constexpr int PAD = 2, LABEL_W = 5 * 6;   // "CLOCK" in Font0
+    constexpr int PAD = 2, LABEL_W = 5 * FONT_W;   // "CLOCK"
     const uint32_t col = blend(C::BG, C::YELLOW, glow);
     g_.fillRoundRect(CLK_LABEL_X - PAD, CLK_LABEL_Y - PAD - 1, LABEL_W + 2 * PAD - 1, 8 + 2 * PAD + 1,
                      ROW_RADIUS, blend(C::BG, C::YELLOW, 0.25f * glow));
@@ -314,7 +324,7 @@ void Renderer::drawClock(const CpuState& s, float progress, uint32_t simNow,
     constexpr int BOX_W = 46, BOX_H = 14;
     g_.fillRoundRect(SCREEN_W - BOX_W, 1, BOX_W, BOX_H, ROW_RADIUS, C::BG);
     g_.drawRoundRect(SCREEN_W - BOX_W, 1, BOX_W, BOX_H, ROW_RADIUS, C::RED);
-    g_.setFont(&fonts::Font8x8C64);
+    g_.setFont(FONT_S);
     g_.setTextDatum(textdatum_t::middle_center);
     g_.setTextColor(C::RED);
     g_.drawString(mode, SCREEN_W - BOX_W / 2, 1 + BOX_H / 2);
@@ -328,7 +338,7 @@ void Renderer::drawRam(const Cpu& cpu, const CpuState& s, float progress) {
   const bool ramActive = (s.active & PART_RAM) && !(addrTransfer && progress < arriveAt(s));
   drawBox(RAM_X, RAM_Y, RAM_W, RAM_H, ramActive, C::RAM_COL);
 
-  g_.setFont(&fonts::Font8x8C64);
+  g_.setFont(FONT_S);
   g_.setTextSize(1);
   g_.setTextDatum(textdatum_t::top_center);
   g_.setTextColor(labelColor(C::RAM_COL, ramActive));
@@ -385,9 +395,9 @@ void Renderer::drawRam(const Cpu& cpu, const CpuState& s, float progress) {
     } else {
       g_.setTextColor(normal);
     }
-    g_.setFont(&fonts::Font0);
+    g_.setFont(FONT_S);
     g_.drawString(adr, RAM_TEXT_X, cy + 1);
-    g_.setFont(&fonts::Font8x8C64);
+    g_.setFont(FONT_S);
     g_.drawString(line, RAM_TEXT_X + RAM_ADDR_W, cy + 1);
   }
 }
@@ -404,7 +414,7 @@ void Renderer::drawMar(const CpuState& s, float progress) {
   if (flash > 0) fillInner(g_, MAR_X, MAR_Y, MAR_W, MAR_H, blend(blend(C::BG, C::RAM_COL, 0.18f), C::RAM_COL, 0.6f * flash));
 
   const int cx = MAR_X + MAR_W / 2;
-  g_.setFont(&fonts::Font0);
+  g_.setFont(FONT_S);
   g_.setTextSize(1);
   g_.setTextDatum(textdatum_t::top_center);
   g_.setTextColor(labelColor(C::RAM_COL, act));
@@ -435,7 +445,7 @@ void Renderer::drawChip(const CpuState& s, float progress) {
   }
 
   // Beschriftung "CPU" links unten neben dem Gehäuse
-  g_.setFont(&fonts::Font0);
+  g_.setFont(FONT_S);
   g_.setTextSize(1);
   g_.setTextDatum(textdatum_t::bottom_right);
   g_.setTextColor(C::VALUE);
@@ -460,7 +470,7 @@ void Renderer::drawWires(const CpuState& s, float progress) {
   drawSeg(g_, MAR_LANE_X, IR_MAR_Y, MAR_LANE_X, ROW1_CY, C::BUS_IDLE, false);
 
   // Beschriftung der externen Busse
-  g_.setFont(&fonts::Font0);
+  g_.setFont(FONT_S);
   g_.setTextSize(1);
   g_.setTextDatum(textdatum_t::bottom_center);
   const int labelX = (RAM_R + CHIP_X) / 2;
@@ -495,7 +505,7 @@ static void drawRegister(LGFX_Sprite& g, const char* label, int x, int y, int w,
   const uint32_t boxBg = active ? blend(C::BG, identity, 0.18f) : C::BG;
   const uint32_t bg    = blend(boxBg, identity, 0.6f * flash);
   if (flash > 0) fillInner(g, x, y, w, h, bg);
-  g.setFont(&fonts::Font0);
+  g.setFont(FONT_S);
   g.setTextSize(1);
   g.setTextDatum(textdatum_t::top_left);
   g.setTextColor(labelColor(identity, active));
@@ -519,10 +529,10 @@ void Renderer::drawRegisters(const CpuState& s, float progress) {
 
   // JUMP: kleines Schild über dem PC (wie im Original)
   if (s.phase == Phase::Jump) {
-    constexpr int W = 4 * 6 + 4, H = 9;
+    constexpr int W = 4 * FONT_W + 4, H = 9;
     const int cx = COL_L_X + COL_L_W / 2;
     g_.fillRoundRect(cx - W / 2, ROW1_Y - H / 2 - 1, W, H, 2, C::BG);
-    g_.setFont(&fonts::Font0);
+    g_.setFont(FONT_S);
     g_.setTextDatum(textdatum_t::middle_center);
     g_.setTextColor(C::PC_COL);
     g_.drawString("JUMP", cx, ROW1_Y - 1);
@@ -558,29 +568,28 @@ void Renderer::drawRegisters(const CpuState& s, float progress) {
   else                snprintf(buf, sizeof(buf), "%s", mnemonic(op));
   if (irEmpty) buf[0] = 0;
   const int irCx = COL_L_X + COL_L_W / 2;
-  g_.setFont(&fonts::Font0);
+  g_.setFont(FONT_S);
   g_.setTextSize(1);
   g_.setTextDatum(textdatum_t::top_left);
   g_.setTextColor(labelColor(C::IR_COL, act));
   g_.drawString("IR", COL_L_X + LABEL_DX, ROW2_Y + LABEL_DY);
-  g_.setFont(&fonts::Font8x8C64);
+  g_.setFont(FONT_S);
   g_.setTextDatum(textdatum_t::top_center);
   g_.setTextColor(C::VALUE);
   g_.drawString(buf, irCx, ROW2_Y + 13);
-  // Binärcode: "0011 0000" wäre so breit wie der Kasten. Daher ohne Leerzeichen,
-  // Opcode (obere 4 Bit) gelb, Operand heller – nur 1 px Fuge dazwischen.
+  // Binärcode "0011 0000": Opcode (obere 4 Bit) gelb, Operand heller
   if (!irEmpty) {
     formatBinary(r.ir, buf);   // "0011 0000"
     buf[4] = 0;
     const uint32_t opCol = act ? C::IR_BITS : blend(C::BG, C::IR_BITS, 0.8f);
     const uint32_t argCol = blend(opCol, C::VALUE, 0.55f);
-    const int x0 = irCx - (8 * 6 + 1) / 2;
-    g_.setFont(&fonts::Font0);
+    const int x0 = irCx - 9 * FONT_W / 2;
+    g_.setFont(FONT_S);
     g_.setTextDatum(textdatum_t::top_left);
     g_.setTextColor(opCol);
     g_.drawString(buf, x0, ROW2_Y + 25);
     g_.setTextColor(argCol);
-    g_.drawString(buf + 5, x0 + 4 * 6 + 1, ROW2_Y + 25);
+    g_.drawString(buf + 5, x0 + 5 * FONT_W, ROW2_Y + 25);
     g_.setTextDatum(textdatum_t::top_center);
   }
 
@@ -646,10 +655,10 @@ void Renderer::drawAlu(const CpuState& s, float progress) {
     const Pt& a = pts[i];
     const Pt& b = pts[(i + 1) % N];
     g_.drawLine(a.x, a.y, b.x, b.y, col);
-    if (act) g_.drawLine(a.x + 1, a.y, b.x + 1, b.y, col);
+    if (act) g_.drawLine(a.x + 1, a.y, b.x + 1, b.y, blend(blend(C::BG, C::ALU_COL, 0.22f), col, BOX_GLOW_INNER));
   }
 
-  g_.setFont(&fonts::Font0);
+  g_.setFont(FONT_S);
   g_.setTextSize(1);
   g_.setTextDatum(textdatum_t::middle_center);
   // ADD: sobald die Operanden da sind, rechnet die ALU – großes "+" statt "ALU"
@@ -687,7 +696,7 @@ void Renderer::drawOut(const CpuState& s, float progress) {
   // Auf hellem Grund wird die Schrift dunkel, damit sie lesbar bleibt
   const uint32_t fg = blend(C::OUT_COL, C::BG, pulse);
 
-  g_.setFont(&fonts::Font8x8C64);
+  g_.setFont(FONT_S);
   g_.setTextSize(1);
   g_.setTextDatum(textdatum_t::top_center);
   g_.setTextColor(fg);
@@ -699,7 +708,7 @@ void Renderer::drawOut(const CpuState& s, float progress) {
   seg7Draw(g_, buf, OUT_X + OUT_W / 2, OUT_NUM_CY, OUT_SEG_H, Seg7Align::Center, fg, fill);
 
   formatBinary(value, buf);
-  g_.setFont(&fonts::Font0);
+  g_.setFont(FONT_S);
   g_.setTextSize(1);
   g_.setTextDatum(textdatum_t::top_center);
   g_.setTextColor(blend(C::DIM_TEXT, C::BG, pulse));
@@ -711,12 +720,12 @@ void Renderer::drawOut(const CpuState& s, float progress) {
 static void drawPacketAt(LGFX_Sprite& g_, const Path& path, float t, const char* label, uint32_t col) {
   const float alpha = packetAlpha(t);
   if (alpha <= 0) return;
-  constexpr int CHAR_W = 8, PAD = 2, BOX_H = 12;
+  constexpr int CHAR_W = FONT_W, PAD = 2, BOX_H = 11;
   const int w = strlen(label) * CHAR_W + 2 * PAD;
   int x, y;
   pointOnPath(path, smooth(t), x, y);
   g_.fillRoundRect(x - w / 2, y - BOX_H / 2, w, BOX_H, 2, blend(C::BG, col, alpha));
-  g_.setFont(&fonts::Font8x8C64);
+  g_.setFont(FONT_S);
   g_.setTextSize(1);
   g_.setTextDatum(textdatum_t::middle_center);
   g_.setTextColor(C::BG);
@@ -755,8 +764,8 @@ void Renderer::drawPhase(const CpuState& s, float progress) {
   const uint32_t col = phaseColor(s.phase);
   g_.drawFastHLine(0, BOTTOM_LINE_Y, SCREEN_W, blend(C::BG, C::TEXT, 0.2f));
 
-  g_.setFont(&fonts::Font8x8C64);
-  g_.setTextSize(2);
+  g_.setFont(FONT_L);
+  g_.setTextSize(1);
   g_.setTextDatum(textdatum_t::top_left);
 
   // Phasenwechsel: altes Wort verblasst, das neue wird heller – beide an
@@ -774,6 +783,7 @@ void Renderer::drawPhase(const CpuState& s, float progress) {
   }
 
   // Erklärzeile blendet ein (ruhiger und besser lesbar als Tippen)
+  g_.setFont(FONT_S);
   g_.setTextSize(1);
   g_.setTextColor(blend(C::BG, C::TEXT, smooth(progress / INFO_FADE_END)));
   g_.drawString(s.text, INFO_X, INFO_Y);

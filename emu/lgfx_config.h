@@ -1,7 +1,7 @@
 // Browser-Emulation: Ersatz für LovyanGFX (nur was mini_cpu benutzt).
 //
 // Ersetzt beim Bauen (emu/build.sh) mini_cpu/lgfx_config.h. Die Zeichen-
-// algorithmen (Linie, Dreieck, runde Rechtecke, GLCD-Schrift) sind aus
+// algorithmen (Linie, Dreieck, runde Rechtecke, Bitmap-Schrift) sind aus
 // LovyanGFX 1.3.1 übernommen, damit das Bild pixelgleich zum Display ist.
 // LovyanGFX: (c) lovyan03, FreeBSD-Lizenz – siehe emu/LICENSE.LovyanGFX.txt.
 #pragma once
@@ -13,23 +13,19 @@
 #ifndef PROGMEM
 #define PROGMEM
 #endif
-
-namespace emu_fonts {
-#include "glcdfont.h"
-#include "Font8x8C64.h"
-}
-
-// GLCD-Schrift: Spalten von oben nach unten als Bits (LSB = oberste Zeile)
-struct GLCDfont {
+// Schriften im Format von LovyanGFX FixedBMPfont (zeilenweise, höchstes Bit
+// links) – so nutzt die Emulation dieselben Daten wie die Firmware
+// (mini_cpu/spleen_fonts.h). Zeichenbereich in info[0..1].
+namespace lgfx {
+struct IFont {};
+struct FixedBMPfont : IFont {
   const uint8_t* table;
-  uint8_t start, end, datawidth;   // Zeichenbereich, Bytes je Zeichen
+  const uint8_t* info;
   uint8_t width, height, baseline;
+  constexpr FixedBMPfont(const void* tbl, const uint8_t* inf, uint8_t w, uint8_t h, uint8_t bl)
+      : table(static_cast<const uint8_t*>(tbl)), info(inf), width(w), height(h), baseline(bl) {}
 };
-
-namespace fonts {
-static const GLCDfont Font0      = { emu_fonts::font, 0, 255, 5, 6, 8, 7 };
-static const GLCDfont Font8x8C64 = { emu_fonts::font8x8_c64, 32, 143, 8, 8, 8, 7 };
-}
+}  // namespace lgfx
 
 enum textdatum_t : uint8_t {
   top_left = 0, top_center = 1, top_right = 2,
@@ -73,7 +69,7 @@ public:
   }
 
   // ---- Text ---------------------------------------------------------------
-  void setFont(const GLCDfont* f) { font_ = f; }
+  void setFont(const lgfx::FixedBMPfont* f) { font_ = f; }
   void setTextSize(float s) { size_ = s; }
   void setTextDatum(textdatum_t d) { datum_ = d; }
   void setTextColor(uint32_t fg) { fore_ = back_ = fg; }
@@ -291,44 +287,30 @@ private:
     if (dlen) { if (steep) writeFillRect(y0, xs, 1, dlen); else writeFillRect(xs, y0, dlen, 1); }
   }
 
-  // GLCD-Zeichen wie LovyanGFX GLCDfont::drawChar
+  // Zeichen wie LovyanGFX FixedBMPfont::drawChar (draw_char_bmp, ohne Hintergrund)
   int32_t drawChar(int32_t x, int32_t y, uint16_t c, int32_t sx, int32_t sy) {
-    const GLCDfont& f = *font_;
-    const int32_t x2 = (f.width * sx) >> 16;
-    if (c < f.start || c > f.end) return x2;
-    if (c >= 176) c++;   // 'classic'-Zeichensatz (cp437 = false)
-    c -= f.start;
-    const uint8_t* addr = f.table + c * f.datawidth;
-    const bool fillbg = back_ != fore_;
-    const uint16_t tbl[2] = { to565(back_), to565(fore_) };
-    const int32_t fh = f.height;
-    uint32_t x1 = 0;
-    int i = 0;
-    do {
-      const uint8_t ln = addr[i];
-      uint8_t flg = ln & 1;
-      int j = 1;
-      uint32_t y1 = 0;
-      const uint32_t x0 = x1;
-      x1 = (++i * sx) >> 16;
-      const uint32_t w = x1 - x0;
-      do {
-        while (flg == ((ln >> j) & 1) && ++j < fh) {}
-        const uint32_t y0 = y1;
-        y1 = (j * sy) >> 16;
-        if (flg || fillbg) { col_ = tbl[flg]; writeFillRect(x, y + y0, w, y1 - y0); }
-        flg = !flg;
-      } while (j < fh);
-      x += w;
-    } while (i < f.datawidth);
-    if (fillbg && f.datawidth < f.width) { col_ = tbl[0]; writeFillRect(x, y, x2 - x1, (fh * sy) >> 16); }
-    return x2;
+    const lgfx::FixedBMPfont& f = *font_;
+    const int32_t adv = (f.width * sx) >> 16;
+    if (c < f.info[0] || c > f.info[1]) return adv;
+    const int bpr = (f.width + 7) >> 3;
+    const uint8_t* addr = f.table + (c - f.info[0]) * bpr * f.height;
+    col_ = to565(fore_);
+    for (int row = 0; row < f.height; row++) {
+      const int32_t y0 = (row * sy) >> 16, y1 = ((row + 1) * sy) >> 16;
+      for (int col = 0; col < f.width; col++) {
+        if (addr[row * bpr + (col >> 3)] & (0x80 >> (col & 7))) {
+          const int32_t x0 = (col * sx) >> 16, x1 = ((col + 1) * sx) >> 16;
+          writeFillRect(x + x0, y + y0, x1 - x0, y1 - y0);
+        }
+      }
+    }
+    return adv;
   }
 
   uint16_t* buf_ = nullptr;
   int32_t w_ = 0, h_ = 0, clipR_ = 0, clipB_ = 0;
   uint16_t col_ = 0;
-  const GLCDfont* font_ = &fonts::Font0;
+  const lgfx::FixedBMPfont* font_ = nullptr;
   float size_ = 1;
   textdatum_t datum_ = top_left;
   uint32_t fore_ = 0xFFFFFF, back_ = 0xFFFFFF;

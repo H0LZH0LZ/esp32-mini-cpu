@@ -332,11 +332,11 @@ void Cpu::describeOperation() {
   switch (op) {
     case Opcode::LDA:  snprintf(s.op, sizeof(s.op), "A = %u", operand); break;
     case Opcode::LDB:  snprintf(s.op, sizeof(s.op), "B = %u", operand); break;
-    case Opcode::ADD:  snprintf(s.op, sizeof(s.op), "A = A+B"); break;   // max. 7 Zeichen, sonst eng am Rahmen
+    case Opcode::ADD:  snprintf(s.op, sizeof(s.op), "A = A + B"); break;   // max. 9 Zeichen (5 px) in der CU
     case Opcode::OUT:  snprintf(s.op, sizeof(s.op), "OUT = A"); break;
     case Opcode::JMP:  snprintf(s.op, sizeof(s.op), "PC = %u", operand); break;
-    case Opcode::STA:  snprintf(s.op, sizeof(s.op), "[%u]=A", operand); break;
-    case Opcode::ADDM: snprintf(s.op, sizeof(s.op), "A+=[%u]", operand); break;
+    case Opcode::STA:  snprintf(s.op, sizeof(s.op), "M[%u] = A", operand); break;
+    case Opcode::ADDM: snprintf(s.op, sizeof(s.op), "A+=M[%u]", operand); break;
     default:           snprintf(s.op, sizeof(s.op), "NOP"); break;
   }
   s.showOp = true;

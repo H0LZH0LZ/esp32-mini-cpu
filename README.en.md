@@ -160,7 +160,8 @@ computer. Architecture, instruction cycle, differences from the original and sou
 ### Components used
 | Component | Used for | Licence |
 |---|---|---|
-| LovyanGFX | Graphics library in the firmware; drawing routines and fonts also in the browser emulation | FreeBSD (Font0: BSD, Adafruit) |
+| LovyanGFX | Graphics library in the firmware; drawing routines also in the browser emulation | FreeBSD |
+| Spleen (Frederic Cambus) | Pixel font on the display (5×8 and 8×16) | BSD-2-Clause (`mini_cpu/LICENSE.Spleen`) |
 | Raleway | Font of the web flasher page (“ScopeClock Sans”) | SIL Open Font License 1.1 |
 | ESP Web Tools | Installing from the browser (web flasher, German texts added) | Apache License 2.0 |
 

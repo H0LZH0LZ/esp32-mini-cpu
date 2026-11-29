@@ -157,7 +157,8 @@ Aufbau, Befehlszyklus, Unterschiede zum Original und Quellen: [docs/SAP-1.md](do
 ### Verwendete Komponenten
 | Komponente | Verwendung | Lizenz |
 |---|---|---|
-| LovyanGFX | Grafikbibliothek in der Firmware; Zeichenfunktionen und Schriften auch in der Browser-Emulation | FreeBSD (Schrift Font0: BSD, Adafruit) |
+| LovyanGFX | Grafikbibliothek in der Firmware; Zeichenfunktionen auch in der Browser-Emulation | FreeBSD |
+| Spleen (Frederic Cambus) | Pixelschrift auf dem Display (5×8 und 8×16) | BSD-2-Clause (`mini_cpu/LICENSE.Spleen`) |
 | Raleway | Schrift der Web-Flasher-Seite („ScopeClock Sans“) | SIL Open Font License 1.1 |
 | ESP Web Tools | Installation im Browser (Web-Flasher, um deutsche Texte ergänzt) | Apache License 2.0 |
 

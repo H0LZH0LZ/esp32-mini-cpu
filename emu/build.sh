@@ -18,7 +18,7 @@ trap 'rm -rf "$TMP"' EXIT
 
 # Firmware-Quellen kopieren, Hardware-Header durch die Emulation ersetzen
 cp mini_cpu/*.h mini_cpu/*.cpp "$TMP/"
-cp emu/lgfx_config.h emu/board.h emu/glcdfont.h emu/Font8x8C64.h emu/emu.cpp "$TMP/"
+cp emu/lgfx_config.h emu/board.h emu/emu.cpp "$TMP/"
 
 mkdir -p "$OUT"
 # shellcheck disable=SC2086

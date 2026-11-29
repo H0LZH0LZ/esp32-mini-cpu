@@ -121,9 +121,12 @@ Wichtige Konventionen:
 - Register werden bis zur Ankunft des Datenpakets mit dem alten Wert (`prev`)
   gezeichnet, danach mit dem neuen (`regs`) und kurzem Aufblitzen.
 - Farben als RGB888-`uint32_t` – LovyanGFX wandelt selbst nach RGB565.
-- Schriften: `Font8x8C64` (Pixel-Retro), `Font0` (klein); Zahlen in PC/A/B/OUT über `seg7Draw`.
+- Schriften: **Spleen** (BSD-2, `mini_cpu/spleen_fonts.h`, erzeugt von `tools/make_spleen_font.py`,
+  Lizenz `mini_cpu/LICENSE.Spleen`): `FONT_S` = 5×8 für fast alles, `FONT_L` = 8×16 für Phasenwort
+  und Startbildschirm-Titel (dort doppelt). Format LovyanGFX `FixedBMPfont`, die Emulation liest
+  dasselbe. Zahlen in PC/A/B/OUT über `seg7Draw`. (Vorher C64 8×8 + Font0, am 2026-11-29 ersetzt.)
 - Alle Kästen mit runden Ecken (`BOX_RADIUS`).
-- Startbildschirm (`drawSplash`): „ESP32 MINI CPU“ in einer Zeile (Font8x8C64, Größe 2) und
+- Startbildschirm (`drawSplash`): „ESP32 MINI CPU“ in einer Zeile (Spleen 8×16, doppelt) und
   Untertitel im Grün des Ladebalkens, kein Schatten/Neon. Phasenwort: Überblendung an fester
   Stelle (`PHASE_FADE_MS`), kein seitlicher Versatz.
 - Wie im Original (Video vom 2026-11-29 ausgewertet): RAM leuchtet bei PC/IR → MAR erst bei Ankunft der
@@ -131,11 +134,12 @@ Wichtige Konventionen:
   Erklärzeile unten blendet ein (`INFO_FADE_END`, Tippen war zu unruhig); CU-Text gelb.
   Bewusst weggelassen: der gelbe TICK-Punkt von CLOCK zum Chip (zu unruhig, Bedeutung unklar).
 - CU-Kasten: im Ruhezustand „CONTROL / UNIT“, mit Operation nur „CU“ oben links (wie PC/IR/A/B);
-  Operationen (`s.op`) höchstens 7 Zeichen, sonst eng am Rahmen (`A = A+B`, `[15]=A`, `A+=[15]`).
+  Operationen (`s.op`) höchstens 9 Zeichen (Spleen 5 px), z. B. `A = A + B`, `M[15] = A`, `A+=M[15]`.
 - Abstände zum (aktiv doppelten) Rahmen: Beschriftung oben links `LABEL_DX/DY` = 4, RAM-Markierung
-  3 px eingerückt, MAR aktiv nur mit einfachem Rahmen (sonst klebt „MAR“ am Rand), IR-Bits ohne
-  Leerzeichen (Opcode gelb, Operand heller, 1 px Fuge). Geprüft mit vergrößerten Ausschnitten aller
-  Kästen im aktiven Zustand (Emulation).
+  3 px eingerückt, MAR aktiv nur mit einfachem Rahmen (sonst klebt „MAR“ am Rand), IR-Bits
+  „0011 0000“ (Opcode gelb, Operand heller). Geprüft mit vergrößerten Ausschnitten aller Kästen im
+  aktiven Zustand (Emulation).
+- Aktive Kästen (und ALU): innere Rahmenlinie dunkler als die äußere (`BOX_GLOW_INNER`) = Glow wie im Original.
 - „CPU“ in Weiß links unten neben dem Chip (`CPU_LABEL_X/Y`).
 - CU-Operation wird wie im Original getippt (Reel: DECODE, SAP-1: T4; fertig nach `CU_TYPE_END`
   der Phase), links bündig an der Position des fertigen zentrierten Texts, mit Schreibmarke.
@@ -196,8 +200,8 @@ Die Webseite zeigt statt des GIFs die laufende Firmware (WebAssembly, ~80 KB); i
   seine Rolle. Compiler: Zig
   (`pip install ziglang`, `ZIG="python3 -m ziglang"`), Ziel `wasm32-wasi` als Reactor.
 - `emu/lgfx_config.h`: `LGFX_Sprite` mit genau den benutzten Funktionen; Linie, Dreieck, runde
-  Rechtecke und GLCD-Schrift sind aus LovyanGFX 1.3.1 übernommen (pixelgleich). Schriften
-  `glcdfont.h`/`Font8x8C64.h` unverändert aus LovyanGFX. **Nutzt `render.cpp` eine neue
+  Rechtecke und Bitmap-Schrift (`FixedBMPfont`) sind aus LovyanGFX 1.3.1 übernommen (pixelgleich).
+  **Nutzt `render.cpp` eine neue
   LovyanGFX-Funktion, muss sie hier nachgebaut werden**, sonst bricht der Web-Build ab.
 - `emu/emu.cpp`: Exporte für JS (`emu_frame` → `App::update` + RGBA, `emu_key` → `App::onChar`,
   `emu_state` → Zustandsbits für die Knöpfe, `emu_led`), Zeit und Serial-Ausgabe als Importe.

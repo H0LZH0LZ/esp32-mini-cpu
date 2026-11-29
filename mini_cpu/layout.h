@@ -46,11 +46,12 @@ constexpr int RAM_ROW_Y0  = RAM_Y + 16;
 constexpr int RAM_ROW_H   = 16;
 constexpr int RAM_ROWS    = 6;     // sichtbare Zeilen (scrollt bei mehr belegten Zellen)
 constexpr int RAM_TEXT_X  = RAM_X + 5;
-constexpr int RAM_ADDR_W  = 9;     // Breite der Adressspalte (Font0) bis zum Befehl
+constexpr int RAM_ADDR_W  = 8;     // Breite der Adressspalte bis zum Befehl
 
 // ---------------------------------------------------------------- CPU-Chip (Mitte)
 constexpr int CHIP_X = 98, CHIP_Y = 24, CHIP_W = 138, CHIP_H = 112;
 constexpr int CHIP_RADIUS = 6;
+constexpr float BOX_GLOW_INNER = 0.5f;  // aktiver Kasten: innere Rahmenlinie 50 % zwischen Fläche und Farbe
 constexpr int BOX_RADIUS  = 4;   // abgerundete Ecken aller Kästen (passt zum runden Display-Rand)
 constexpr int ROW_RADIUS  = 3;   // Markierung der RAM-Zeile
 constexpr int PIN_LEN = 3, PIN_THICK = 2, PIN_PITCH = 8, PIN_MARGIN = 6;
@@ -72,7 +73,8 @@ constexpr int ROW3_Y = 104, ROW3_H = 28;  // CU, B
 constexpr int CU_IDLE1_Y = 6,  CU_IDLE2_Y = 16;                   // nur "CONTROL UNIT"
 constexpr int LABEL_DX = 4, LABEL_DY = 4;   // kleine Beschriftung oben links in PC, A, B, IR, CU
 constexpr int CU_OP_Y = 16;                                        // Operation (darüber "CU" oben links)
-constexpr int CU_OP_CHAR_W = 6;                                    // Font0, Größe 1
+constexpr int FONT_W = 5;                                          // Zeichenbreite Spleen 5x8
+constexpr int CU_OP_CHAR_W = FONT_W;
 
 // MAR: kleiner Kasten auf der ADDR-Leitung zwischen RAM und Chip
 constexpr int MAR_X = 71, MAR_Y = 33, MAR_W = 23, MAR_H = 22;
@@ -102,8 +104,8 @@ constexpr int OUT_SEG_H = 32;            // Ziffernhöhe der 7-Segment-Anzeige i
 
 // ---------------------------------------------------------------- Phase (unten)
 constexpr int BOTTOM_LINE_Y = 141;
-constexpr int PHASE_X = 4,   PHASE_Y = 149;   // Font8x8C64, Größe 2
-constexpr int INFO_X  = 136, INFO_Y  = 153;   // Font8x8C64, Größe 1
+constexpr int PHASE_X = 4,   PHASE_Y = 148;   // Spleen 8x16
+constexpr int INFO_X  = 84,  INFO_Y  = 152;   // Spleen 5x8 (rechts vom längsten Phasenwort)
 
 // ---------------------------------------------------------------- Werte-Schrift
 constexpr int REG_SEG_H = 20;            // Ziffernhöhe in PC, A, B
