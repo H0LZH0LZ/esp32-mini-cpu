@@ -20,13 +20,25 @@ ButtonEvent Button::poll(uint32_t now) {
       pressStart_ = now;
       longFired_  = false;
     } else if (!longFired_) {            // losgelassen, war kurz
-      return ButtonEvent::Short;
+      if (pendingShort_ && now - firstRelease_ <= BTN_DOUBLE_MS) {
+        pendingShort_ = false;
+        return ButtonEvent::Double;
+      }
+      pendingShort_ = true;
+      firstRelease_ = now;
     }
   }
 
   if (stable_ && !longFired_ && now - pressStart_ >= BTN_LONG_MS) {
-    longFired_ = true;
+    longFired_    = true;
+    pendingShort_ = false;
     return ButtonEvent::Long;
+  }
+
+  // Kein zweiter Klick gekommen: es war ein einfacher kurzer Druck
+  if (pendingShort_ && !stable_ && now - firstRelease_ > BTN_DOUBLE_MS) {
+    pendingShort_ = false;
+    return ButtonEvent::Short;
   }
   return ButtonEvent::None;
 }

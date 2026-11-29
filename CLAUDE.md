@@ -15,8 +15,9 @@ unten steht die Phase (TICK / PC / FETCH / DECODE / EXECUTE / PC + 1 / JUMP) plu
 ## Aktueller Stand (2026-11-29)
 - `mini_cpu/` ist vollständig: CPU-Logik, Layout, Hervorhebungen, Animation
   (Datenpakete, Taktwelle, Glitch beim Phasenwechsel, TICK-Puls, OUT-Puls),
-  Startbildschirm, LED-Herzschlag in der Phasenfarbe, BOOT-Taste, Serial-Befehle.
-  Läuft auf dem C6 mit ~38 fps.
+  Startbildschirm, LED in der Phasenfarbe, BOOT-Taste, Serial-Befehle, MAR,
+  Adressbefehle (STA, ADD addr), zwei Programme, Reel- und SAP-1-Modus.
+  Läuft auf dem C6 mit ~36 fps.
 - Optik und Ablauf an das Original-Reel angeglichen (Referenz: `docs/reference/`,
   Vergleichsbilder: `docs/compare/`).
 - **ESP32-C6:** Display beim Versand gebrochen. Chip, Flashen, Serial, RGB-LED
@@ -35,33 +36,58 @@ unten steht die Phase (TICK / PC / FETCH / DECODE / EXECUTE / PC + 1 / JUMP) plu
 3. Bestätigte Werte hier eintragen, `lgfx_config.h` in beide Ordner kopieren.
 4. `.\tools\flash.ps1` (mini_cpu), Screenshots, BOOT-Taste (GPIO 0?) prüfen.
 
-## Programm im RAM (`mini_cpu/program.h`)
-```
-0  LDA 5      ; A = 5
-1  LDB 3      ; B = 3
-2  ADD        ; A = A + B (über die ALU)
-3  OUT        ; OUT = A
-4  JMP 2      ; PC = 2
-```
-→ OUT zählt 8, 11, 14 … (8 Bit; bei Überlauf "OVERFLOW" und Neustart,
-abschaltbar über `RESTART_ON_OVERFLOW` in `config.h`).
-Opcodes (obere 4 Bit): NOP=0000, LDA=0001, LDB=0010, ADD=0011, OUT=0100, JMP=0101.
+## Programme im RAM (`mini_cpu/program.h`)
+Umschalten: Doppelklick BOOT oder Serial `1` / `2`. Start: `DEFAULT_PROGRAM` in `config.h`.
 
-## Phasen (ein Befehl = 6 Phasen, `INSTRUCTION_MS` = 3000 → 500 ms pro Phase)
+**1 – Zweierpotenzen (Standard)**
+```
+0  LDA 1      ; A = 1
+1  OUT
+2  STA 15     ; RAM[15] = A
+3  ADD 15     ; (ADDM) B = RAM[15], A = A + B
+4  JMP 1
+F  0          ; Datenzelle
+```
+→ OUT 1, 2, 4 … 128, dann 256 → OVERFLOW (A = 0) und Neustart.
+
+**2 – Reel-Demo** (Zeile für Zeile wie im Instagram-Vorbild)
+```
+0  LDA 5  /  1  LDB 3  /  2  ADD  /  3  OUT  /  4  JMP 2
+```
+→ OUT 8, 11, 14 … 254, dann 257 → OVERFLOW und Neustart.
+
+Opcodes (obere 4 Bit): NOP=0000, LDA n=0001, LDB n=0010, ADD=0011, OUT=0100,
+JMP=0101, STA addr=0110, ADDM addr=0111 (im Display "ADD addr"). LDA/LDB laden
+Werte direkt (wie im Reel), Adressbefehle laufen über den MAR.
+Programme bestehen aus `INS(addr, op, operand)` und `DAT(addr, wert)`; die
+RAM-Anzeige listet nur diese belegten Zellen (max. 6 ohne Scrollen).
+
+## Ablauf-Modi (Serial `M`, Standard `DEFAULT_MODE` in `config.h`)
+Jede Phase dauert `PHASE_MS` = 500 ms.
+
+**Reel-Modus (Standard)**
 | Phase | Farbe | Aktion | Text |
 |---|---|---|---|
 | TICK | gelb | Taktflanke, CLOCK-Kasten und Chip-Gehäuse leuchten | `clock edge rises` |
-| PC | cyan | PC → RAM-Adresse (ADDR-Bus) | `PC sends addr 03` |
-| FETCH | grün | RAM → IR (DATA-Bus) | `RAM -> IR: ADD` |
+| PC | cyan | PC → MAR (ADDR-Bus) | `PC sends addr 03` |
+| FETCH | grün | RAM[MAR] → IR (DATA-Bus) | `RAM -> IR: ADD 15` |
 | DECODE | orange | CU liest Opcode, zeigt Operation in der CU | `CU reads opcode` |
-| EXECUTE | magenta | LDA/LDB: IR → A/B, ADD: ALU → A, OUT: A → OUT (Paket gelb), JMP: nur CU | `A = A + B`, `OUT = A`, `PC = 2` |
+| EXECUTE | magenta | 1–3 Teilschritte: IR → A/B, ALU → A, A → OUT (Paket gelb), IR → MAR, RAM → B, A → RAM; JMP: nur CU | `A = A + B`, `IR -> MAR: 15`, `RAM[15] -> B`, `A -> RAM[15]` |
 | PC + 1 | cyan | PC zählt hoch (wie im Reel erst am Befehlsende) | `next instruction` |
 | JUMP | cyan | statt PC + 1 bei JMP: IR → PC | `next addr 02` |
 
+**SAP-1-Modus:** T1 PC → MAR, T2 PC + 1, T3 RAM → IR, T4–T6 Ausführung (leere T
+grau als IDLE). Kein TICK/DECODE. T-Anzeige T1…T6 in der CLOCK-Zeile.
+
 Farben: Jedes Bauteil hat eine feste Identitätsfarbe (PC cyan, A/B violett, CU orange,
-ALU grün, IR blau, RAM/OUT gelb, Chip hellgrau, ruhende Leitungen dunkles Ocker),
-inaktiv auf 45 % gedimmt. Die Phasenfarbe gilt nur für Phasenwort, aktive Leitung,
-Datenpaket und die LED.
+ALU grün, IR blau, RAM/MAR/OUT gelb, Datenzellen hellblau, Chip hellgrau, ruhende
+Leitungen dunkles Ocker), inaktiv auf 45 % gedimmt. Die Phasenfarbe gilt nur für
+Phasenwort, aktive Leitung, Datenpaket und die LED.
+
+Datenwege RAM ↔ A/B laufen über die DATA-Leitung durch das IR auf den internen Bus
+(im festen Layout gibt es keinen eigenen Weg); inaktive Kästen sind schwarz gefüllt,
+damit die Leitungen darunter verschwinden. IR → MAR läuft links aus dem IR an der
+inneren Chipkante hoch.
 
 Hintergrund zum SAP-1, T-Zuständen und Abweichungen vom Original: `docs/SAP-1.md`
 (bei Änderungen an Befehlssatz oder Phasen mitpflegen).
@@ -70,14 +96,14 @@ Hintergrund zum SAP-1, T-Zuständen und Abweichungen vom Original: `docs/SAP-1.m
 | Datei | Inhalt |
 |---|---|
 | `board.h` | Pins je Board, automatisch per `CONFIG_IDF_TARGET_ESP32S3/C6` gewählt (identisch in `display_test/`) |
-| `config.h` | Befehlsdauer `INSTRUCTION_MS` → `STEP_MS`, LED-Herzschlag, Taste, Overflow-Verhalten |
-| `program.h` | Programm als Array (max. 16 Befehle) |
-| `cpu.h/.cpp` | Zustandsautomat, liefert `CpuState` (Phase, vorherige Phase, Text, CU-Operation, aktive Bauteile als Bitmaske, Transfer/Leitung, Wert, Register vorher/nachher) – **keine Grafik** |
+| `config.h` | `PHASE_MS`, Startprogramm/-modus, LED, Taste (inkl. Doppelklick), Overflow-Verhalten |
+| `program.h` | Programme als RAM-Abbild (`INS`/`DAT`), Liste `PROGRAMS` |
+| `cpu.h/.cpp` | Zustandsautomat mit Schritt-Warteschlange (Fetch fest, Execute nach dem Fetch geplant), liefert `CpuState` (Modus, Phase, T-Zustand, Text, CU-Operation, aktive Bauteile, Transfer, Wert, Register + RAM vorher/nachher) – **keine Grafik** |
 | `layout.h` | Alle Koordinaten (namespace `L`) und Neonfarben (namespace `C`) |
 | `render.h/.cpp` | Zeichnet nur den `CpuState` in einen 320×172-Sprite (16 bit) |
-| `led.h/.cpp` | Doppelschlag ("lub-dub") in der Phasenfarbe bei jeder Taktflanke, sonst Glimmen |
-| `seg7.h/.cpp` | Eigene 7-Segment-Ziffern aus Sechseck-Segmenten (statt skaliertem `Font7`) |
-| `button.h/.cpp` | BOOT-Taste entprellt, kurz/lang |
+| `led.h/.cpp` | Blitz in der Phasenfarbe: Automatik ein gedimmter Schlag, Einzelschritt Doppelschlag |
+| `seg7.h/.cpp` | Eigene 7-Segment-Ziffern; unbeleuchtete Segmente werden in die echte Hintergrundfarbe gemischt |
+| `button.h/.cpp` | BOOT-Taste entprellt: kurz, doppelt, lang |
 | `lgfx_config.h` | LovyanGFX-Setup, Pins aus `board.h` (identisch in `display_test/`) |
 
 Wichtige Konventionen:

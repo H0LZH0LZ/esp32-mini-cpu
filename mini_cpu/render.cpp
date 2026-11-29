@@ -34,6 +34,7 @@ static uint32_t phaseColor(Phase p) {
     case Phase::Execute:  return C::MAGENTA;
     case Phase::PcInc:    return C::CYAN;
     case Phase::Jump:     return C::CYAN;
+    case Phase::Idle:     return C::IDLE_COL;
     case Phase::Overflow: return C::RED;
   }
   return C::VALUE;
@@ -76,8 +77,14 @@ static constexpr int RAM_R  = RAM_X + RAM_W;        // rechte RAM-Kante
 static constexpr int COL_LR = COL_L_X + COL_L_W;    // rechte Kante linke Spalte
 static constexpr int COL_RR = COL_R_X + COL_R_W;    // rechte Kante rechte Spalte
 
+// PC -> MAR -> RAM (die Adresse läuft durch den MAR-Kasten bis zum RAM)
 static const Pt P_ADDR[]   = {{COL_L_X, ROW1_CY}, {RAM_R, ROW1_CY}};
+// IR-Operand als Adresse: links aus dem IR, an der Chipkante hoch, über den MAR zum RAM
+static const Pt P_IR_MAR[] = {{COL_L_X, IR_MAR_Y}, {MAR_LANE_X, IR_MAR_Y}, {MAR_LANE_X, ROW1_CY}, {RAM_R, ROW1_CY}};
 static const Pt P_DATA[]   = {{RAM_R, ROW2_CY}, {COL_L_X, ROW2_CY}};
+// RAM <-> A/B: über den DATA-Bus, durch das IR hindurch auf den internen Bus
+static const Pt P_A_RAM[]  = {{COL_R_X, ROW1_CY}, {BUS_X, ROW1_CY}, {BUS_X, ROW2_CY}, {COL_L_X, ROW2_CY}, {RAM_R, ROW2_CY}};
+static const Pt P_RAM_B[]  = {{RAM_R, ROW2_CY}, {COL_L_X, ROW2_CY}, {BUS_X, ROW2_CY}, {BUS_X, ROW3_CY}, {COL_R_X, ROW3_CY}};
 static const Pt P_IR_A[]   = {{COL_LR, ROW2_CY}, {BUS_X, ROW2_CY}, {BUS_X, ROW1_CY}, {COL_R_X, ROW1_CY}};
 static const Pt P_IR_B[]   = {{COL_LR, ROW2_CY}, {BUS_X, ROW2_CY}, {BUS_X, ROW3_CY}, {COL_R_X, ROW3_CY}};
 static const Pt P_ALU_A[]  = {{ALU_X0, ROW2_CY}, {BUS_X, ROW2_CY}, {BUS_X, ROW1_CY}, {COL_R_X, ROW1_CY}};
@@ -86,8 +93,11 @@ static const Pt P_IR_PC[]  = {{COL_LR, ROW2_CY}, {BUS_X, ROW2_CY}, {BUS_X, ROW1_
 
 static Path pathFor(Transfer t) {
   switch (t) {
-    case Transfer::PcToRam: return {P_ADDR, 2};
+    case Transfer::PcToMar: return {P_ADDR, 2};
+    case Transfer::IrToMar: return {P_IR_MAR, 4};
     case Transfer::RamToIr: return {P_DATA, 2};
+    case Transfer::AToRam:  return {P_A_RAM, 5};
+    case Transfer::RamToB:  return {P_RAM_B, 5};
     case Transfer::IrToA:   return {P_IR_A, 4};
     case Transfer::IrToB:   return {P_IR_B, 4};
     case Transfer::AluToA:  return {P_ALU_A, 4};
@@ -164,6 +174,7 @@ void Renderer::drawBox(int x, int y, int w, int h, bool active, uint32_t color) 
     g_.drawRoundRect(x, y, w, h, BOX_RADIUS, color);
     g_.drawRoundRect(x + 1, y + 1, w - 2, h - 2, BOX_RADIUS - 1, color);
   } else {
+    g_.fillRoundRect(x, y, w, h, BOX_RADIUS, C::BG);   // Leitungen unter dem Kasten verdecken
     g_.drawRoundRect(x, y, w, h, BOX_RADIUS, blend(C::BG, color, C::DIM));
   }
 }
@@ -208,10 +219,11 @@ void Renderer::drawFrame(const Cpu& cpu, float progress, uint32_t simNow,
   const CpuState& s = cpu.state();
   g_.fillScreen(C::BG);
   drawClock(s, progress, simNow, clock, ui);
-  drawRam(cpu, s);
+  drawRam(cpu, s, progress);
   drawChip(s, progress);
   drawWires(s, progress);
   drawRegisters(s, progress);
+  drawMar(s, progress);
   drawAlu(s);
   drawOut(s, progress);
   drawPacket(s, progress);
@@ -246,13 +258,31 @@ void Renderer::drawClock(const CpuState& s, float progress, uint32_t simNow,
   }
   g_.drawString("CLOCK", CLK_LABEL_X, CLK_LABEL_Y);
 
+  // SAP-1-Modus: T-Zustände T1..T6 als kleine Kästchen, der aktuelle leuchtet
+  const bool sap = s.mode == CpuMode::Sap1;
+  if (sap) {
+    g_.setTextDatum(textdatum_t::middle_center);
+    for (int t = 1; t <= 6; t++) {
+      const int x = TBOX_X0 + (t - 1) * (TBOX_W + TBOX_GAP);
+      const bool on = t == s.tState;
+      const uint32_t col = on ? phaseColor(s.phase) : blend(C::BG, C::TEXT, C::DIM);
+      if (on) g_.fillRoundRect(x, TBOX_Y, TBOX_W, TBOX_H, ROW_RADIUS, col);
+      else    g_.drawRoundRect(x, TBOX_Y, TBOX_W, TBOX_H, ROW_RADIUS, col);
+      char label[3] = {'T', char('0' + t), 0};
+      g_.setTextColor(on ? C::BG : col);
+      g_.drawString(label, x + TBOX_W / 2, TBOX_Y + TBOX_H / 2);
+    }
+    g_.setTextDatum(textdatum_t::top_left);
+  }
+
   // Die Welle zeigt die letzten CLK_VISIBLE_STEPS Takte; rechts ist "jetzt".
   // Wie im Original immer hellgrün.
+  const int waveX0 = sap ? CLK_WAVE_X0_SAP : CLK_WAVE_X0;
   const float msPerPx = float(STEP_MS * CLK_VISIBLE_STEPS) / (CLK_WAVE_X1 - CLK_WAVE_X0);
   const int32_t highMs = STEP_MS / 2;
 
   int prevY = -1;
-  for (int x = CLK_WAVE_X0; x <= CLK_WAVE_X1; x++) {
+  for (int x = waveX0; x <= CLK_WAVE_X1; x++) {
     const int32_t t = int32_t(simNow) - int32_t((CLK_WAVE_X1 - x) * msPerPx);
     bool high = false;
     for (int i = 0; i < clock.count(); i++) {
@@ -279,7 +309,7 @@ void Renderer::drawClock(const CpuState& s, float progress, uint32_t simNow,
 }
 
 // ------------------------------------------------------------------ RAM
-void Renderer::drawRam(const Cpu& cpu, const CpuState& s) {
+void Renderer::drawRam(const Cpu& cpu, const CpuState& s, float progress) {
   const bool ramActive = s.active & PART_RAM;
   drawBox(RAM_X, RAM_Y, RAM_W, RAM_H, ramActive, C::RAM_COL);
 
@@ -290,35 +320,82 @@ void Renderer::drawRam(const Cpu& cpu, const CpuState& s) {
   g_.drawString("RAM", RAM_X + RAM_W / 2, RAM_TITLE_Y);
   g_.drawFastHLine(RAM_X + 2, RAM_ROW_Y0 - 3, RAM_W - 4, blend(C::BG, C::RAM_COL, C::DIM));
 
-  // Fenster so scrollen, dass die aktuelle Adresse sichtbar ist
-  const int len = cpu.programLength();
-  int first = int(s.ramAddr) - RAM_ROWS / 2;
-  first = max(0, min(first, len - RAM_ROWS));
+  // Werte bis zur Ankunft des Datenpakets alt, danach neu (STA schreibt in den RAM)
+  const float arrive = arriveAt(s);
+  const Registers& r = progress >= arrive ? s.regs : s.prev;
+  const uint8_t addrNow = r.mar;   // die markierte Zeile folgt dem MAR
+
+  // Angezeigt werden nur die im Programm belegten Zellen. Passen sie nicht
+  // alle hinein, scrollt das Fenster zur Zeile des MAR.
+  const Program& prog = cpu.program();
+  int marRow = 0;
+  for (int i = 0; i < prog.count; i++) if (prog.cells[i].addr == addrNow) marRow = i;
+  int first = marRow - RAM_ROWS / 2;
+  first = max(0, min(first, int(prog.count) - RAM_ROWS));
 
   g_.setTextDatum(textdatum_t::middle_left);
-  for (int i = 0; i < RAM_ROWS && first + i < len; i++) {
-    const int addr = first + i;
-    const Instruction ins = cpu.instructionAt(addr);
-    char line[12];
-    if (hasOperand(ins.op)) snprintf(line, sizeof(line), "%X %s %u", addr, mnemonic(ins.op), ins.operand);
-    else                    snprintf(line, sizeof(line), "%X %s", addr, mnemonic(ins.op));
+  for (int i = 0; i < RAM_ROWS && first + i < prog.count; i++) {
+    const RamCell& cell = prog.cells[first + i];
+    const uint8_t addr  = cell.addr & 0x0F;
+    const uint8_t value = r.ram[addr];
+    // Adresse klein (Font0), Inhalt in der Pixelschrift – so passt auch "STA 15"
+    char adr[2] = {"0123456789ABCDEF"[addr], 0};
+    char line[10];
+    if (cell.data) {
+      snprintf(line, sizeof(line), "=%3u", value);
+    } else {
+      const Opcode op = Opcode(value >> 4);
+      if (hasOperand(op)) snprintf(line, sizeof(line), "%s %u", mnemonic(op), value & 0x0F);
+      else                snprintf(line, sizeof(line), "%s", mnemonic(op));
+    }
 
     const int y  = RAM_ROW_Y0 + i * RAM_ROW_H;
-    const int cy = y + RAM_ROW_H / 2 - 2;
-    const int ry = cy - RAM_ROW_H / 2 + 2;
-    if (addr == s.ramAddr) {
-      if (ramActive) {      // RAM wird gerade gelesen: Zeile gelb hinterlegt
-        g_.fillRoundRect(RAM_X + 2, ry, RAM_W - 4, RAM_ROW_H - 3, ROW_RADIUS, C::RAM_COL);
-        g_.setTextColor(C::BG);
-      } else {              // aktueller Befehl: gelber Rahmen, heller Text
-        g_.drawRoundRect(RAM_X + 2, ry, RAM_W - 4, RAM_ROW_H - 3, ROW_RADIUS, blend(C::BG, C::RAM_COL, 0.7f));
-        g_.setTextColor(C::VALUE);
-      }
+    const int cy = y + RAM_ROW_H / 2 - 1;
+    const int ry = y;
+    const int rh = RAM_ROW_H - 2;
+    const uint32_t normal = cell.data ? C::DATA_COL : C::TEXT;
+
+    // Datenzelle wurde gerade beschrieben: kurz aufblitzen
+    const float flash = flashAmount(s.prev.ram[addr] != s.regs.ram[addr], progress, arrive, FLASH_LEN);
+    if (addr == addrNow && ramActive) {      // RAM wird gerade gelesen/beschrieben
+      g_.fillRoundRect(RAM_X + 2, ry, RAM_W - 4, rh, ROW_RADIUS, C::RAM_COL);
+      g_.setTextColor(C::BG);
+    } else if (flash > 0) {
+      g_.fillRoundRect(RAM_X + 2, ry, RAM_W - 4, rh, ROW_RADIUS, blend(C::BG, C::RAM_COL, flash));
+      g_.setTextColor(blend(normal, C::BG, flash));
+    } else if (addr == addrNow) {            // MAR zeigt hierhin: gelber Rahmen
+      g_.drawRoundRect(RAM_X + 2, ry, RAM_W - 4, rh, ROW_RADIUS, blend(C::BG, C::RAM_COL, 0.7f));
+      g_.setTextColor(cell.data ? C::DATA_COL : C::VALUE);
     } else {
-      g_.setTextColor(C::TEXT);
+      g_.setTextColor(normal);
     }
-    g_.drawString(line, RAM_TEXT_X, cy + 1);
+    g_.setFont(&fonts::Font0);
+    g_.drawString(adr, RAM_TEXT_X, cy + 1);
+    g_.setFont(&fonts::Font8x8C64);
+    g_.drawString(line, RAM_TEXT_X + RAM_ADDR_W, cy + 1);
   }
+}
+
+// ------------------------------------------------------------------ MAR
+// Memory Address Register: sitzt auf der ADDR-Leitung zwischen Chip und RAM
+void Renderer::drawMar(const CpuState& s, float progress) {
+  const bool act = s.active & PART_MAR;
+  const float arrive = arriveAt(s);
+  const Registers& r = progress >= arrive ? s.regs : s.prev;
+  drawBox(MAR_X, MAR_Y, MAR_W, MAR_H, act, C::RAM_COL);
+  const float flash = flashAmount(s.prev.mar != s.regs.mar, progress, arrive, FLASH_LEN);
+  if (flash > 0) fillInner(g_, MAR_X, MAR_Y, MAR_W, MAR_H, blend(blend(C::BG, C::RAM_COL, 0.18f), C::RAM_COL, 0.6f * flash));
+
+  const int cx = MAR_X + MAR_W / 2;
+  g_.setFont(&fonts::Font0);
+  g_.setTextSize(1);
+  g_.setTextDatum(textdatum_t::top_center);
+  g_.setTextColor(labelColor(C::RAM_COL, act));
+  g_.drawString("MAR", cx, MAR_Y + MAR_LABEL_DY);
+  char buf[4];
+  snprintf(buf, sizeof(buf), "%02u", r.mar);
+  g_.setTextColor(C::VALUE);
+  g_.drawString(buf, cx, MAR_Y + MAR_VALUE_DY);
 }
 
 // ------------------------------------------------------------------ Chip
@@ -355,15 +432,20 @@ void Renderer::drawWires(const CpuState& s, float progress) {
   drawSeg(g_, COL_RR, ROW1_CY, OUT_X, ROW1_CY, C::BUS_IDLE, false);    // A -> OUT
   drawSeg(g_, ALU_IN_X, ROW1_Y + ROW1_H, ALU_IN_X, aluEdgeY(ALU_IN_X, true), C::BUS_IDLE, false);
   drawSeg(g_, ALU_IN_X, ROW3_Y, ALU_IN_X, aluEdgeY(ALU_IN_X, false), C::BUS_IDLE, false);
+  drawSeg(g_, COL_L_X, IR_MAR_Y, MAR_LANE_X, IR_MAR_Y, C::BUS_IDLE, false);      // IR -> MAR
+  drawSeg(g_, MAR_LANE_X, IR_MAR_Y, MAR_LANE_X, ROW1_CY, C::BUS_IDLE, false);
 
   // Beschriftung der externen Busse
   g_.setFont(&fonts::Font0);
   g_.setTextSize(1);
   g_.setTextDatum(textdatum_t::bottom_center);
   const int labelX = (RAM_R + CHIP_X) / 2;
-  g_.setTextColor(s.transfer == Transfer::PcToRam ? col : C::BUS_LABEL);
-  g_.drawString("ADDR", labelX, ROW1_CY - 3);
-  g_.setTextColor(s.transfer == Transfer::RamToIr ? col : C::BUS_LABEL);
+  const bool addrActive = s.transfer == Transfer::PcToMar || s.transfer == Transfer::IrToMar;
+  g_.setTextColor(addrActive ? col : C::BUS_LABEL);
+  g_.drawString("ADDR", labelX, MAR_Y - 1);   // über dem MAR-Kasten
+  const bool dataActive = s.transfer == Transfer::RamToIr || s.transfer == Transfer::AToRam ||
+                          s.transfer == Transfer::RamToB;
+  g_.setTextColor(dataActive ? col : C::BUS_LABEL);
   g_.drawString("DATA", labelX, ROW2_CY - 3);
 
   // ADD: beide ALU-Eingänge leuchten
@@ -385,14 +467,16 @@ void Renderer::drawWires(const CpuState& s, float progress) {
 // Zeichnet ein Register mit Beschriftung (Identitätsfarbe) und großem weißem Wert
 static void drawRegister(LGFX_Sprite& g, const char* label, int x, int y, int w, int h,
                          const char* valueText, uint32_t identity, bool active, float flash) {
-  if (flash > 0) fillInner(g, x, y, w, h, blend(blend(C::BG, identity, 0.18f), identity, 0.6f * flash));
+  const uint32_t boxBg = active ? blend(C::BG, identity, 0.18f) : C::BG;
+  const uint32_t bg    = blend(boxBg, identity, 0.6f * flash);
+  if (flash > 0) fillInner(g, x, y, w, h, bg);
   g.setFont(&fonts::Font0);
   g.setTextSize(1);
   g.setTextDatum(textdatum_t::top_left);
   g.setTextColor(labelColor(identity, active));
   g.drawString(label, x + 3, y + 3);
 
-  seg7Draw(g, valueText, x + w - 5, y + h / 2 + 1, REG_SEG_H, Seg7Align::Right, C::VALUE);
+  seg7Draw(g, valueText, x + w - 5, y + h / 2 + 1, REG_SEG_H, Seg7Align::Right, C::VALUE, bg);
 }
 
 void Renderer::drawRegisters(const CpuState& s, float progress) {
@@ -511,8 +595,10 @@ void Renderer::drawOut(const CpuState& s, float progress) {
 
   drawBox(OUT_X, OUT_Y, OUT_W, OUT_H, act, C::OUT_COL);
   // Neuer Wert: Kasten hell gelb hinterlegt, dann abklingen; dazu leuchtender Rand
+  const uint32_t boxBg = act ? blend(C::BG, C::OUT_COL, 0.18f) : C::BG;
+  const uint32_t fill  = blend(boxBg, C::OUT_COL, 0.85f * pulse);
   if (pulse > 0) {
-    fillInner(g_, OUT_X, OUT_Y, OUT_W, OUT_H, blend(blend(C::BG, C::OUT_COL, 0.18f), C::OUT_COL, 0.85f * pulse));
+    fillInner(g_, OUT_X, OUT_Y, OUT_W, OUT_H, fill);
     for (int i = 1; i <= 3; i++) {
       g_.drawRoundRect(OUT_X - i, OUT_Y - i, OUT_W + 2 * i, OUT_H + 2 * i, BOX_RADIUS + i,
                        blend(C::BG, C::OUT_COL, pulse * (1.0f - i / 4.0f)));
@@ -530,7 +616,7 @@ void Renderer::drawOut(const CpuState& s, float progress) {
 
   char buf[12];
   snprintf(buf, sizeof(buf), "%u", value);
-  seg7Draw(g_, buf, OUT_X + OUT_W / 2, OUT_NUM_CY, OUT_SEG_H, Seg7Align::Center, fg);
+  seg7Draw(g_, buf, OUT_X + OUT_W / 2, OUT_NUM_CY, OUT_SEG_H, Seg7Align::Center, fg, fill);
 
   formatBinary(value, buf);
   g_.setFont(&fonts::Font0);
@@ -548,7 +634,8 @@ void Renderer::drawPacket(const CpuState& s, float progress) {
   const float f = smooth((progress - PACKET_START) / (PACKET_END - PACKET_START));
 
   char label[8];
-  if (s.transfer == Transfer::PcToRam)      snprintf(label, sizeof(label), "%02u", s.value);
+  if (s.transfer == Transfer::PcToMar || s.transfer == Transfer::IrToMar)
+                                            snprintf(label, sizeof(label), "%02u", s.value);
   else if (s.transfer == Transfer::RamToIr) snprintf(label, sizeof(label), "%s", mnemonic(Opcode(s.value >> 4)));
   else                                      snprintf(label, sizeof(label), "%u", s.value);
 

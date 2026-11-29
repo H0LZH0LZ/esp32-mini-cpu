@@ -10,6 +10,8 @@ RAM, Register, ALU und Ausgabe, Schritt für Schritt (TICK → PC → FETCH → 
 ![Mini-CPU im EXECUTE-Schritt (Screenshot vom Board, 2× vergrößert)](docs/screenshot_execute.png)
 
 <!-- TODO: Foto vom echten Board einfügen, sobald das Ersatz-Display da ist -->
+![SAP-1-Modus: T4, IR -> MAR (Screenshot vom Board)](docs/screenshot_sap1.png)
+
 *Foto vom Board folgt.*
 
 ## Hardware
@@ -62,22 +64,44 @@ BOOT gedrückt halten, Stick einstecken, BOOT loslassen.
 | Aktion | BOOT-Taste | Serial (115200 Baud) |
 |---|---|---|
 | Pause / Weiter | kurz drücken | `P` |
+| Programm wechseln | doppelt klicken | `1` / `2` |
 | Einzelschritt-Modus an/aus | lang drücken (0,7 s) | `T` |
 | Nächster Schritt (im Einzelschritt-Modus) | kurz drücken | `N` |
+| Ablauf Reel ↔ SAP-1 (T1–T6) | – | `M` |
 | CPU neu starten | – | `R` |
 | Screenshot | – | `S` (siehe `tools/screenshot.ps1`) |
 
-Jeder Befehl läuft in sechs Phasen ab: TICK → PC → FETCH → DECODE → EXECUTE → PC + 1
-(bzw. JUMP). Die RGB-LED schlägt bei jedem Takt wie ein Herz („lub-dub“), in der Farbe
-der Phase. Auf der seriellen Konsole erscheint jede Phase, z. B.
-`[PC      ] PC sends addr 03     | PC=03 A=35 B=3 OUT=32 IR=30`.
+Im **Reel-Modus** (Standard) läuft jeder Befehl wie im Vorbild ab:
+TICK → PC → FETCH → DECODE → EXECUTE → PC + 1 (bzw. JUMP). Befehle mit RAM-Adresse
+haben mehrere EXECUTE-Teilschritte. Der **SAP-1-Modus** zeigt die echte Reihenfolge
+mit sechs T-Zuständen (T1 PC → MAR, T2 PC + 1, T3 RAM → IR, T4–T6 Ausführung).
+
+Die RGB-LED blitzt bei jedem Takt in der Farbe der Phase auf: im Automatikbetrieb
+einmal und gedimmt, im Einzelschritt als Doppelschlag („lub-dub“). Auf der seriellen
+Konsole erscheint jede Phase, z. B.
+`[   PC      ] PC sends addr 03     | PC=03 MAR=03 A=4 B=2 OUT=4 IR=7F`.
 
 ## Anpassen
-- **Programm:** `mini_cpu/program.h` – Befehle `LDA n`, `LDB n`, `ADD`, `OUT`, `JMP n`, `NOP`
-- **Tempo:** `INSTRUCTION_MS` in `mini_cpu/config.h` (Standard 3 s pro Befehl = 0,5 s pro Phase)
+- **Programme:** `mini_cpu/program.h` – Befehle `LDA n`, `LDB n` (Wert direkt), `ADD`
+  (A + B), `ADD addr` (B = RAM[addr], A = A + B), `STA addr`, `OUT`, `JMP n`, `NOP`;
+  Datenzellen mit `DAT(adresse, wert)`
+- **Tempo:** `PHASE_MS` in `mini_cpu/config.h` (Standard 0,5 s pro Phase)
+- **Start:** `DEFAULT_PROGRAM` und `DEFAULT_MODE` in `mini_cpu/config.h`
 - **Überlauf:** `RESTART_ON_OVERFLOW` in `mini_cpu/config.h`
 
-## Programm der Mini-CPU
+## Programme der Mini-CPU
+**1 – Zweierpotenzen (Standard):** OUT zeigt 1, 2, 4, … 128, im Binärwert wandert eine 1
+nach links. 128 + 128 passt nicht mehr in 8 Bit → OVERFLOW, Neustart.
+```
+0  LDA 1
+1  OUT
+2  STA 15
+3  ADD 15
+4  JMP 1
+F  0        ; Datenzelle
+```
+
+**2 – Das Programm aus dem Reel:** Die Ausgabe zählt in 3er-Schritten: 8, 11, 14, …
 ```
 0  LDA 5
 1  LDB 3
@@ -85,7 +109,6 @@ der Phase. Auf der seriellen Konsole erscheint jede Phase, z. B.
 3  OUT
 4  JMP 2
 ```
-Die Ausgabe zählt in 3er-Schritten hoch: 8, 11, 14, …
 
 ## Hintergrund
 Die Mini-CPU basiert auf dem **SAP-1** („Simple-As-Possible“) aus Malvino & Browns

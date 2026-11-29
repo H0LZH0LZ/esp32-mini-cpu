@@ -16,8 +16,9 @@ void HeartbeatLed::begin() {
   write(LED_BASE);
 }
 
-void HeartbeatLed::beat(uint32_t now, LedColor color) {
+void HeartbeatLed::beat(uint32_t now, LedColor color, bool doubleBeat) {
   color_     = color;
+  double_    = doubleBeat;
   beatStart_ = now;
   beating_   = true;
 }
@@ -25,13 +26,16 @@ void HeartbeatLed::beat(uint32_t now, LedColor color) {
 void HeartbeatLed::update(uint32_t now) {
   float level = LED_BASE;
   if (beating_) {
-    const uint32_t t = now - beatStart_;
-    if (t >= LED_BEAT2_MS + LED_PULSE_MS) {
+    const uint32_t t   = now - beatStart_;
+    const uint32_t end = double_ ? LED_BEAT2_MS + LED_PULSE_MS : LED_BEAT1_MS + LED_PULSE_MS;
+    if (t >= end) {
       beating_ = false;
-    } else {
+    } else if (double_) {   // Einzelschritt: "lub-dub"
       const float p1 = pulse(t, LED_BEAT1_MS) * LED_PEAK;
       const float p2 = pulse(t, LED_BEAT2_MS) * LED_PEAK2;
       level = max(LED_BASE, max(p1, p2));
+    } else {                // Automatik: ein gedimmter Schlag
+      level = max(LED_BASE, pulse(t, LED_BEAT1_MS) * LED_PEAK_AUTO);
     }
   }
   write(level);

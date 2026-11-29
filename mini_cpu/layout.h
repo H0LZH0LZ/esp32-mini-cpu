@@ -34,15 +34,19 @@ constexpr int CLK_WAVE_X0  = 40;
 constexpr int CLK_WAVE_X1  = 316;
 constexpr int CLK_WAVE_HI  = 4;    // y der High-Linie
 constexpr int CLK_WAVE_LO  = 13;   // y der Low-Linie
-constexpr int CLK_VISIBLE_STEPS = 8;  // so viele Takte passen auf die Welle
+constexpr int CLK_VISIBLE_STEPS = 8;
+// SAP-1-Modus: T-Zustände T1..T6 als Kästchen zwischen "CLOCK" und der Welle
+constexpr int TBOX_X0 = 38, TBOX_Y = 2, TBOX_W = 14, TBOX_H = 13, TBOX_GAP = 2;
+constexpr int CLK_WAVE_X0_SAP = TBOX_X0 + 6 * (TBOX_W + TBOX_GAP) + 4;   // Welle beginnt danach  // so viele Takte passen auf die Welle
 
 // ---------------------------------------------------------------- RAM (links)
 constexpr int RAM_X = 2,  RAM_Y = 22, RAM_W = 68, RAM_H = 116;
 constexpr int RAM_TITLE_Y = RAM_Y + 4;
 constexpr int RAM_ROW_Y0  = RAM_Y + 16;
-constexpr int RAM_ROW_H   = 19;
-constexpr int RAM_ROWS    = 5;     // sichtbare Zeilen (scrollt bei längeren Programmen)
+constexpr int RAM_ROW_H   = 16;
+constexpr int RAM_ROWS    = 6;     // sichtbare Zeilen (scrollt bei mehr belegten Zellen)
 constexpr int RAM_TEXT_X  = RAM_X + 4;
+constexpr int RAM_ADDR_W  = 9;     // Breite der Adressspalte (Font0) bis zum Befehl
 
 // ---------------------------------------------------------------- CPU-Chip (Mitte)
 constexpr int CHIP_X = 98, CHIP_Y = 24, CHIP_W = 138, CHIP_H = 112;
@@ -67,6 +71,13 @@ constexpr int ROW3_Y = 104, ROW3_H = 28;  // CU, B
 // Textzeilen in der CONTROL UNIT (relativ zu ROW3_Y)
 constexpr int CU_IDLE1_Y = 6,  CU_IDLE2_Y = 16;                   // nur "CONTROL UNIT"
 constexpr int CU_OP_LABEL_Y = 5, CU_OP_Y = 16;                    // "CTRL UNIT" + Operation
+
+// MAR: kleiner Kasten auf der ADDR-Leitung zwischen RAM und Chip
+constexpr int MAR_X = 72, MAR_Y = 33, MAR_W = 22, MAR_H = 22;
+constexpr int MAR_LABEL_DY = 3, MAR_VALUE_DY = 12;
+// Leitung IR -> MAR: links aus dem IR (y), an der inneren Chipkante (x) hoch
+constexpr int IR_MAR_Y   = ROW2_Y + 7;
+constexpr int MAR_LANE_X = 101;
 
 constexpr int ROW1_CY = ROW1_Y + ROW1_H / 2;  // 44 – ADDR-Leitung, PC/A-Anschluss
 constexpr int ROW2_CY = ROW2_Y + ROW2_H / 2;  // 81 – DATA-Leitung, IR/ALU-Anschluss
@@ -129,7 +140,8 @@ constexpr uint32_t RAM_COL   = 0xFFC21F;   // Gelb/Ocker
 constexpr uint32_t OUT_COL   = 0xFFE020;   // Gelb
 constexpr uint32_t CHIP      = 0xC8CCD4;   // Chip-Gehäuse hellgrau
 constexpr uint32_t PIN       = 0xE4E7EC;
-constexpr uint32_t CLOCK_COL = 0x7CFF3A;   // Taktwelle hellgrün
+constexpr uint32_t CLOCK_COL = 0x7CFF3A;
+constexpr uint32_t DATA_COL  = 0x9AD0FF;   // Datenzellen im RAM (hellblau, unterscheidbar von Befehlen)   // Taktwelle hellgrün
 constexpr uint32_t BUS_IDLE  = 0x6B5A1E;   // ruhende Leitungen: dunkles Ocker
 constexpr uint32_t BUS_LABEL = 0x8C7628;   // "ADDR"/"DATA" (etwas heller, lesbar)
 
@@ -140,6 +152,7 @@ constexpr uint32_t CYAN      = 0x00E5FF;
 constexpr uint32_t GREEN     = 0x39FF14;
 constexpr uint32_t MAGENTA   = 0xFF2BD6;
 constexpr uint32_t RED       = 0xFF3030;
+constexpr uint32_t IDLE_COL  = 0x7A8294;   // SAP-1: leerer T-Zustand
 
 constexpr float DIM = 0.45f;   // Helligkeit inaktiver Bauteile
 }  // namespace C

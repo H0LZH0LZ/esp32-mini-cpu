@@ -37,7 +37,8 @@ public:
 private:
   void drawClock(const CpuState& s, float progress, uint32_t simNow, const ClockTrace& clock,
                  const UiStatus& ui);
-  void drawRam(const Cpu& cpu, const CpuState& s);
+  void drawRam(const Cpu& cpu, const CpuState& s, float progress);
+  void drawMar(const CpuState& s, float progress);
   void drawChip(const CpuState& s, float progress);
   void drawWires(const CpuState& s, float progress);
   void drawRegisters(const CpuState& s, float progress);

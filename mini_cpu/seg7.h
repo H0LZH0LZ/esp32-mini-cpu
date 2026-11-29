@@ -15,5 +15,6 @@ int seg7Width(const char* digits, int h);
 
 // Zeichnet die Ziffern in text; y ist die Mitte (vertikal), x je nach align.
 // Andere Zeichen als 0-9 werden als Leerstelle behandelt.
+// bg = Hintergrundfarbe, in die unbeleuchtete Segmente gemischt werden.
 void seg7Draw(LGFX_Sprite& g, const char* digits, int x, int cy, int h,
-              Seg7Align align, uint32_t color);
+              Seg7Align align, uint32_t color, uint32_t bg = 0x000000);

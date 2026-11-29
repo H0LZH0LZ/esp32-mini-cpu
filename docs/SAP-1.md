@@ -35,7 +35,7 @@ die Steuerung es erlaubt (Tri-State-Treiber).
 | Baustein | Aufgabe | In unserer Animation |
 |---|---|---|
 | **Program Counter (PC)** | 4-Bit-Zähler, zeigt auf den nächsten Befehl | PC (cyan) |
-| **Memory Address Register (MAR)** | Merkt sich die Adresse für den RAM | ADDR-Leitung |
+| **Memory Address Register (MAR)** | Merkt sich die Adresse für den RAM | MAR (gelb, auf der ADDR-Leitung) |
 | **RAM** | 16 × 8 Bit für Programm *und* Daten | RAM-Liste (gelb) |
 | **Instruction Register (IR)** | Hält den aktuellen Befehl: obere 4 Bit Opcode, untere 4 Bit Operand | IR (blau) |
 | **Controller/Sequencer** | Erzeugt aus Opcode und Takt-Schritt die Steuersignale | CONTROL UNIT (orange) |
@@ -67,13 +67,17 @@ Die Opcodes unserer Mini-CPU sind frei gewählt und stimmen **nicht** mit Malvin
 | Befehl | SAP-1 (Malvino) | Mini-CPU (`cpu.h`) |
 |---|---|---|
 | NOP | – | `0000` |
-| LDA | `0000` (Adresse) | `0001` (Wert direkt) |
+| LDA | `0000` (Adresse) | `0001` (Wert direkt, wie im Reel) |
 | LDB | – | `0010` (Wert direkt) |
-| ADD | `0001` (Adresse) | `0011` (A + B, ohne Operand) |
+| ADD | `0001` (Adresse) | `0011` (A + B, ohne Operand) und `0111` (**mit Adresse**, wie Malvino) |
 | SUB | `0010` (Adresse) | – |
 | OUT | `1110` | `0100` |
 | JMP | – | `0101` |
+| STA | – (erst SAP-2 bzw. Ben Eater) | `0110` (A → RAM[Adresse]) |
 | HLT | `1111` | – |
+
+`ADD` mit Adresse heißt im Code `ADDM`, im Display aber wie bei Malvino einfach
+`ADD 15`. Ob ein `ADD` den RAM liest, erkennt man am Operanden.
 
 ## Der Befehlszyklus (T-Zustände)
 
@@ -97,39 +101,85 @@ RAM → IR und PC + 1 gleichzeitig) und hat bis zu fünf Mikroschritte pro Befeh
 | | SAP-1 (Malvino) | Unsere Mini-CPU |
 |---|---|---|
 | Datenbreite | 8 Bit | 8 Bit |
-| RAM | 16 Byte | bis 16 Befehle (`program.h`) |
-| Befehle | LDA, ADD, SUB, OUT, HLT | NOP, LDA, LDB, ADD, OUT, JMP |
+| RAM | 16 Byte, Programm und Daten | 16 Byte, Programm und Daten (`program.h`), beschreibbar per `STA` |
+| MAR | ja | ja, eigener Kasten auf der ADDR-Leitung |
+| Befehle | LDA, ADD, SUB, OUT, HLT | NOP, LDA, LDB, ADD, ADD addr, STA, OUT, JMP |
 | Operand bei LDA | RAM-Adresse | **Wert direkt** (wie Ben Eaters `LDI`) |
-| Register B | wird per `ADD addr` aus dem RAM geladen | eigener Befehl `LDB n` |
+| Register B | wird per `ADD addr` aus dem RAM geladen | per `ADD addr` aus dem RAM **oder** per `LDB n` |
 | Sprünge | keine | `JMP n` (wie Ben Eater) |
-| Schritte pro Befehl | 6 T-Zustände | 6 Phasen (siehe unten) |
+| Ablauf | 6 T-Zustände | Reel-Modus (Standard) oder SAP-1-Modus mit T1–T6 (siehe unten) |
+| Überlauf | – | Phase OVERFLOW, danach Neustart (kein Carry-Flag) |
 
-Die direkten Werte und `LDB` halten das Programm kurz: Es braucht keine
-Datenzellen im RAM, und jede Zeile im Display ist ein Befehl.
+## Zwei Ablauf-Modi
 
-### Phasen auf dem Display vs. T-Zustände
+Umschalten per Serial `M`, Standard in `config.h` (`DEFAULT_MODE`).
 
-Die sechs Phasen der Animation folgen dem Instagram-Vorbild und sind auf
-Anschaulichkeit ausgelegt. Sie entsprechen den T-Zuständen nicht eins zu eins:
+### Reel-Modus (Standard)
+
+Die Phasen folgen dem Instagram-Vorbild und sind auf Anschaulichkeit ausgelegt.
+Sie entsprechen den T-Zuständen nicht eins zu eins:
 
 | Phase im Display | Text im Display | Entspricht beim SAP-1 | Anmerkung |
 |---|---|---|---|
 | **TICK** | `clock edge rises` | – | Macht die Taktflanke sichtbar, die jeden T-Zustand weiterschaltet |
 | **PC** | `PC sends addr 03` | T1 Address State | PC → MAR über den ADDR-Bus |
-| **FETCH** | `RAM -> IR: ADD` | T3 Memory State | RAM → IR über den DATA-Bus |
-| **DECODE** | `CU reads opcode` | – (läuft im Controller kombinatorisch mit) | Die CU zeigt die Operation, z. B. `A = A + B` |
-| **EXECUTE** | `A = 5`, `A = A + B`, `OUT = A`, `PC = 2` | T4–T6 | Die eigentliche Ausführung; bei `JMP` entscheidet hier nur die CU |
+| **FETCH** | `RAM -> IR: ADD 15` | T3 Memory State | RAM[MAR] → IR über den DATA-Bus |
+| **DECODE** | `CU reads opcode` | – (läuft im Controller kombinatorisch mit) | Die CU zeigt die Operation, z. B. `A+=M[15]` |
+| **EXECUTE** | `A = 1`, `OUT = A`, `IR -> MAR: 15`, `RAM[15] -> B`, `A = A + B`, `A -> RAM[15]`, `PC = 1` | T4–T6 | 1–3 Teilschritte, jeder mit eigenem Datenpaket; bei `JMP` entscheidet hier nur die CU |
 | **PC + 1** | `next instruction` | T2 Increment State | Im Display erst am Ende, beim SAP-1 direkt nach T1 |
-| **JUMP** | `next addr 02` | Execute von `JMP` | Ersetzt PC + 1: IR-Operand → PC |
+| **JUMP** | `next addr 01` | Execute von `JMP` | Ersetzt PC + 1: IR-Operand → PC |
 
-Jede Phase dauert einen Takt. Ein Befehl hat immer sechs Phasen und dauert
-standardmäßig 3 s, also 500 ms pro Phase (`INSTRUCTION_MS` in `config.h`).
+Ein einfacher Befehl hat sechs Phasen (3 s), `STA` hat sieben und `ADD addr` acht.
 
 In echter Hardware ist das Dekodieren kein eigener Schritt: Der Controller
 übersetzt den Opcode laufend in Steuersignale. Die DECODE-Phase ist also eine
 didaktische Zeitlupe.
 
-## Das Beispielprogramm
+### SAP-1-Modus
+
+Die echte Reihenfolge nach Malvino, jeder Befehl hat genau sechs T-Zustände. In
+der CLOCK-Zeile leuchtet das Kästchen des aktuellen T-Zustands (T1…T6).
+
+| T | Phase im Display | Was passiert |
+|---|---|---|
+| T1 | **PC** | PC → MAR |
+| T2 | **PC + 1** | PC zählt hoch |
+| T3 | **FETCH** | RAM[MAR] → IR |
+| T4–T6 | **EXECUTE** / **JUMP** | Teilschritte des Befehls; ungenutzte T-Zustände erscheinen grau als **IDLE** (`no operation`) |
+
+Es gibt kein TICK und kein DECODE. Bei `JMP` lädt T4 den PC direkt, weil der PC
+schon in T2 hochgezählt wurde.
+
+Jede Phase bzw. jeder T-Zustand dauert einen Takt, standardmäßig 500 ms
+(`PHASE_MS` in `config.h`).
+
+## Die Beispielprogramme
+
+Umschalten per Doppelklick auf BOOT oder Serial `1` / `2`.
+
+### Programm 1 (Standard): Zweierpotenzen
+
+```
+0  LDA 1     ; A = 1
+1  OUT       ; Ausgabe
+2  STA 15    ; RAM[15] = A
+3  ADD 15    ; B = RAM[15], A = A + B  -> A verdoppelt sich
+4  JMP 1
+F  0         ; Datenzelle
+```
+
+OUT zeigt 1, 2, 4, 8, … 128. Im Binärwert unter OUT wandert dabei eine einzelne 1
+nach links. Das Programm nutzt alles, was den SAP-1 ausmacht: Der MAR adressiert
+abwechselnd Befehle und die Datenzelle, `STA` schreibt in den RAM, `ADD 15` liest
+von dort über den DATA-Bus nach B.
+
+128 + 128 = 256 passt nicht mehr in 8 Bit: Die Phase heißt **OVERFLOW** (rot), der
+Text lautet `256 > 255 -> A = 0`. Mit `RESTART_ON_OVERFLOW = true` (Standard in
+`config.h`) startet die CPU danach neu: RAM neu geladen, Register gelöscht,
+Adresse 0. Mit `false` wird OVERFLOW nur angezeigt; das Programm läuft mit
+A = 0 weiter und bleibt bei 0 stehen (0 + 0 = 0). Ein Carry-Flag gibt es nicht.
+
+### Programm 2: das Programm aus dem Reel
 
 ```
 0  LDA 5    ; A = 5
@@ -140,15 +190,9 @@ didaktische Zeitlupe.
 ```
 
 Nach dem Start steht 5 in A und 3 in B. Danach läuft die Schleife
-`ADD → OUT → JMP` endlos, und die Ausgabe zählt 8, 11, 14, … in
-3er-Schritten bis 254.
-
-Der nächste `ADD` ergibt 257 und passt nicht mehr in 8 Bit. Die Phase heißt
-dann **OVERFLOW** (rot), der Text lautet `257 > 255 -> A = 1`, und A bricht
-auf 1 um. Mit `RESTART_ON_OVERFLOW = true` (Standard in `config.h`) startet die
-CPU danach neu bei Adresse 0 mit gelöschten Registern. OUT zeigt die 1 also nie
-an. Mit `false` wird OVERFLOW nur angezeigt, danach geht das Programm normal weiter
-und OUT zählt 1, 4, 7, … Ein Carry-Flag wie bei Ben Eater gibt es nicht.
+`ADD → OUT → JMP` endlos, und die Ausgabe zählt 8, 11, 14, … in 3er-Schritten
+bis 254. Der nächste `ADD` ergibt 257 → OVERFLOW (`257 > 255 -> A = 1`), dann
+Neustart.
 
 ## Quellen und weiterführende Links
 

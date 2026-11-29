@@ -1,8 +1,9 @@
 // Onboard-RGB-LED (WS2812 an GPIO8): Herzschlag in der Phasenfarbe.
 //
 // Bei jeder Taktflanke ruft das Hauptprogramm beat() mit der Farbe der neuen
-// Phase auf. Die LED macht dann einen Doppelschlag ("lub-dub") in dieser Farbe
-// und glimmt dazwischen schwach in der zuletzt gezeigten Farbe weiter.
+// Phase auf. Die LED blitzt dann in dieser Farbe auf – im Automatikbetrieb
+// einmal und gedimmt, im Einzelschritt als Doppelschlag ("lub-dub") – und
+// glimmt dazwischen schwach in der zuletzt gezeigten Farbe weiter.
 #pragma once
 #include <stdint.h>
 
@@ -12,7 +13,7 @@ class HeartbeatLed {
 public:
   explicit HeartbeatLed(int pin) : pin_(pin) {}
   void begin();
-  void beat(uint32_t now, LedColor color);   // Taktflanke: Herzschlag starten
+  void beat(uint32_t now, LedColor color, bool doubleBeat);   // Taktflanke
   void update(uint32_t now);                 // in jedem loop() aufrufen
   void off();
 
@@ -23,5 +24,6 @@ private:
   LedColor color_     = {0, 255, 0};
   uint32_t beatStart_ = 0;
   bool     beating_   = false;
+  bool     double_    = false;   // Doppelschlag (Einzelschritt) oder einfacher Schlag
   uint32_t last_      = 0xFFFFFFFF;   // zuletzt geschriebener Wert (r,g,b gepackt)
 };

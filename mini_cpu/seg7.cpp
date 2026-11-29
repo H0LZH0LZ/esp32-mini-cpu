@@ -28,8 +28,13 @@ static int digitW(int h) { return int(h * SEG7_WIDTH + 0.5f); }
 static int spacing(int h) { return h / 8 < 2 ? 2 : h / 8; }
 static int halfThick(int h) { const int t = h / SEG7_THICK_DIV; return t < 3 ? 1 : t / 2; }  // Dicke = 2*hh+1
 
-static uint32_t dim(uint32_t c, float k) {
-  auto ch = [&](int s) { return uint32_t(((c >> s) & 0xFF) * k) & 0xFF; };
+// Mischt Farbe c mit Anteil k in den Hintergrund bg (für die schwach
+// durchschimmernden Segmente – auf hellem Grund würden sie sonst dunkel)
+static uint32_t ghost(uint32_t bg, uint32_t c, float k) {
+  auto ch = [&](int s) {
+    const int a = (bg >> s) & 0xFF, b = (c >> s) & 0xFF;
+    return uint32_t(a + (b - a) * k) & 0xFF;
+  };
   return (ch(16) << 16) | (ch(8) << 8) | ch(0);
 }
 
@@ -47,10 +52,10 @@ static void vSeg(LGFX_Sprite& g, int xc, int y0, int y1, int hh, uint32_t col) {
   g.fillTriangle(xc, y1, xc - hh, y1 - hh, xc + hh, y1 - hh, col);
 }
 
-static void drawDigit(LGFX_Sprite& g, int x, int y, int h, uint8_t segs, uint32_t on) {
+static void drawDigit(LGFX_Sprite& g, int x, int y, int h, uint8_t segs, uint32_t on, uint32_t bg) {
   const int w  = digitW(h);
   const int hh = halfThick(h);
-  const uint32_t off = dim(on, SEG7_GHOST);
+  const uint32_t off = ghost(bg, on, SEG7_GHOST);
 
   // Mittellinien der Segmente
   const int L = x + hh, R = x + w - 1 - hh;
@@ -73,14 +78,14 @@ int seg7Width(const char* digits, int h) {
 }
 
 void seg7Draw(LGFX_Sprite& g, const char* digits, int x, int cy, int h,
-              Seg7Align align, uint32_t color) {
+              Seg7Align align, uint32_t color, uint32_t bg) {
   const int total = seg7Width(digits, h);
   if (align == Seg7Align::Center) x -= total / 2;
   if (align == Seg7Align::Right)  x -= total;
   const int y = cy - h / 2;
 
   for (const char* p = digits; *p; p++) {
-    if (*p >= '0' && *p <= '9') drawDigit(g, x, y, h, DIGIT_SEGMENTS[*p - '0'], color);
+    if (*p >= '0' && *p <= '9') drawDigit(g, x, y, h, DIGIT_SEGMENTS[*p - '0'], color, bg);
     x += digitW(h) + spacing(h);
   }
 }

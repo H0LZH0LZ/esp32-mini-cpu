@@ -2,18 +2,20 @@
 //
 // Dateien:
 //   config.h      Takt, LED, Taste, Pins – hier wird "gedreht"
-//   program.h     Das Programm im RAM (leicht änderbar)
+//   program.h     Die Programme im RAM (leicht änderbar)
 //   cpu.h/.cpp    CPU-Logik als Zustandsautomat (ohne Grafik)
 //   layout.h      Koordinaten und Farben
 //   render.h/.cpp Zeichnet den Zustand der CPU
 //   led.h/.cpp    Herzschlag der RGB-LED im Takt, in der Phasenfarbe
 //   seg7.h/.cpp   7-Segment-Ziffern für PC, A, B, OUT
-//   button.h/.cpp BOOT-Taste: kurz = Pause/Weiter, lang = Einzelschritt-Modus
+//   button.h/.cpp BOOT-Taste: kurz = Pause/Weiter, doppelt = Programm wechseln,
+//                 lang = Einzelschritt-Modus
 //
 // Serial (115200 Baud) – Befehle als einzelnes Zeichen senden:
 //   P  Pause / Weiter          T  Einzelschritt-Modus an/aus
 //   N  nächster Schritt        R  CPU neu starten
-//   S  Screenshot (Rohdaten, siehe tools/screenshot.ps1)
+//   1  Zweierpotenzen          2  Reel-Programm
+//   M  Modus Reel <-> SAP-1    S  Screenshot (siehe tools/screenshot.ps1)
 //   H  Hilfe
 
 #include "lgfx_config.h"
@@ -27,7 +29,8 @@
 LGFX         lcd;
 LGFX_Sprite  canvas(&lcd);
 Renderer     renderer(canvas);
-Cpu          cpu(PROGRAM, PROGRAM_LENGTH, RESTART_ON_OVERFLOW);
+uint8_t      programIndex = DEFAULT_PROGRAM;
+Cpu          cpu(PROGRAMS[DEFAULT_PROGRAM], DEFAULT_MODE, RESTART_ON_OVERFLOW);
 HeartbeatLed led(CFG_LED_PIN);
 Button       bootButton(CFG_BTN_PIN);
 ClockTrace   clockTrace;
@@ -46,14 +49,19 @@ bool screenshotRequested = false;
 // Serial-Ausgabe
 // --------------------------------------------------------------------------
 void printHelp() {
-  Serial.println(F("Befehle: P=Pause  T=Einzelschritt  N=naechster Schritt  R=Reset  S=Screenshot  H=Hilfe"));
-  Serial.println(F("BOOT-Taste: kurz = Pause/Weiter (im Einzelschritt: naechster Schritt), lang = Einzelschritt an/aus"));
+  Serial.println(F("Befehle: P=Pause  T=Einzelschritt  N=naechster Schritt  R=Reset  1/2=Programm"));
+  Serial.println(F("         M=Modus Reel/SAP-1  S=Screenshot  H=Hilfe"));
+  Serial.println(F("BOOT-Taste: kurz = Pause/Weiter (im Einzelschritt: naechster Schritt),"));
+  Serial.println(F("            doppelt = Programm wechseln, lang = Einzelschritt an/aus"));
 }
 
 void logStep(const CpuState& s) {
   if (s.reset) Serial.println(F("--- Neustart nach OVERFLOW ---"));
-  Serial.printf("[%-8s] %-20s | PC=%02u A=%u B=%u OUT=%u IR=%02X\n",
-                phaseName(s.phase), s.text, s.regs.pc, s.regs.a, s.regs.b, s.regs.out, s.regs.ir);
+  char tag[4] = "  ";
+  if (s.tState) snprintf(tag, sizeof(tag), "T%u", s.tState);
+  Serial.printf("[%s %-8s] %-20s | PC=%02u MAR=%02u A=%u B=%u OUT=%u IR=%02X\n",
+                tag, phaseName(s.phase), s.text, s.regs.pc, s.regs.mar, s.regs.a, s.regs.b,
+                s.regs.out, s.regs.ir);
 }
 
 // Sendet den Sprite-Inhalt als Rohdaten (RGB565, High-Byte zuerst).
@@ -87,6 +95,7 @@ LedColor ledColorFor(Phase p) {
     case Phase::Execute:  return {255,   0, 200};   // Magenta
     case Phase::PcInc:    return {  0, 200, 255};   // Cyan
     case Phase::Jump:     return {  0, 200, 255};   // Cyan
+    case Phase::Idle:     return { 60,  60,  60};   // Grau (SAP-1: leerer T-Zustand)
     case Phase::Overflow: return {255,   0,   0};   // Rot
   }
   return {255, 255, 255};
@@ -96,7 +105,8 @@ void doStep(uint32_t newStepStart, uint32_t realNow) {
   const CpuState& s = cpu.step();
   stepStart = newStepStart;
   clockTrace.addTick(stepStart);
-  led.beat(realNow, ledColorFor(s.phase));
+  // Automatik: ein gedimmter Schlag, Einzelschritt: Doppelschlag
+  led.beat(realNow, ledColorFor(s.phase), ui.singleStep);
   logStep(s);
 }
 
@@ -119,11 +129,30 @@ void restartCpu(uint32_t realNow) {
   doStep(simNow, realNow);
 }
 
+void selectProgram(uint8_t index, uint32_t realNow) {
+  programIndex = index % PROGRAM_COUNT;
+  Serial.printf("--- Programm %u: %s ---\n", programIndex + 1, PROGRAMS[programIndex].name);
+  cpu.load(PROGRAMS[programIndex]);
+  clockTrace.clear();
+  doStep(simNow, realNow);
+}
+
+void toggleMode(uint32_t realNow) {
+  const CpuMode m = cpu.mode() == CpuMode::Reel ? CpuMode::Sap1 : CpuMode::Reel;
+  Serial.println(m == CpuMode::Sap1 ? F("--- Modus: SAP-1 (T1-T6) ---") : F("--- Modus: Reel ---"));
+  cpu.setMode(m);
+  clockTrace.clear();
+  doStep(simNow, realNow);
+}
+
 void handleInput(uint32_t now) {
   switch (bootButton.poll(now)) {
     case ButtonEvent::Short:
       if (ui.singleStep) stepRequested = true;
       else               togglePause();
+      break;
+    case ButtonEvent::Double:
+      selectProgram(programIndex + 1, now);
       break;
     case ButtonEvent::Long:
       toggleSingleStep();
@@ -138,6 +167,9 @@ void handleInput(uint32_t now) {
       case 'T': toggleSingleStep(); break;
       case 'N': stepRequested = true; break;
       case 'R': restartCpu(now); break;
+      case '1': selectProgram(0, now); break;
+      case '2': selectProgram(1, now); break;
+      case 'M': toggleMode(now); break;
       case 'S': screenshotRequested = true; break;
       case 'H': case '?': printHelp(); break;
       default: break;
@@ -171,8 +203,9 @@ void setup() {
 
   Serial.println();
   Serial.println(F("=== MINI CPU ==="));
-  Serial.printf("Programm: %u Befehle, Takt: %lu ms pro Phase\n",
-                PROGRAM_LENGTH, (unsigned long)STEP_MS);
+  Serial.printf("Board: %s  Programm: %s  Modus: %s  Takt: %lu ms pro Phase\n",
+                BOARD_NAME, PROGRAMS[programIndex].name,
+                cpu.mode() == CpuMode::Sap1 ? "SAP-1" : "Reel", (unsigned long)STEP_MS);
   printHelp();
 
   lastMillis = millis();
