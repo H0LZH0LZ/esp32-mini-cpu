@@ -39,7 +39,7 @@ unten steht die Phase (TICK / PC / FETCH / DECODE / EXECUTE / PC + 1 / JUMP) plu
 4. `.\tools\flash.ps1` (mini_cpu), Screenshots, BOOT-Taste (GPIO 0?) prüfen.
 
 ## Programme im RAM (`mini_cpu/program.h`)
-Umschalten: Doppelklick BOOT oder Serial `1` / `2`. Start: `DEFAULT_PROGRAM` in `config.h`.
+Umschalten: Doppelklick BOOT oder Serial `1` / `2`. Zeitlupe: BOOT sehr lang (ab 2 s) oder Serial `Z`. Start: `DEFAULT_PROGRAM` in `config.h`.
 
 **1 – Zweierpotenzen (Standard)**
 ```
@@ -111,7 +111,7 @@ bzw. `docs/SAP-1.en.md` (bei Änderungen an Befehlssatz oder Phasen mitpflegen).
 | `render.h/.cpp` | Zeichnet nur den `CpuState` in einen 320×172-Sprite (16 bit) |
 | `led.h/.cpp` | Blitz in der Phasenfarbe: Automatik ein gedimmter Schlag, Einzelschritt Doppelschlag |
 | `seg7.h/.cpp` | Eigene 7-Segment-Ziffern; unbeleuchtete Segmente werden in die echte Hintergrundfarbe gemischt |
-| `button.h/.cpp` | BOOT-Taste entprellt: kurz, doppelt, lang |
+| `button.h/.cpp` | BOOT-Taste entprellt: kurz, doppelt, lang (0,7–2 s, beim Loslassen → Einzelschritt), sehr lang (ab 2 s, beim Halten → Zeitlupe) |
 | `lgfx_config.h` | LovyanGFX-Setup, Pins aus `board.h` (identisch in `display_test/`) |
 
 Wichtige Konventionen:

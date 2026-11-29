@@ -19,6 +19,11 @@ ButtonEvent Button::poll(uint32_t now) {
     if (stable_) {                       // gerade gedrückt
       pressStart_ = now;
       longFired_  = false;
+    } else if (!longFired_ && now - pressStart_ >= BTN_LONG_MS) {
+      // losgelassen nach 0,7..2 s: langer Druck (erst beim Loslassen, damit er
+      // sich vom sehr langen Druck unterscheiden lässt)
+      pendingShort_ = false;
+      return ButtonEvent::Long;
     } else if (!longFired_) {            // losgelassen, war kurz
       if (pendingShort_ && now - firstRelease_ <= BTN_DOUBLE_MS) {
         pendingShort_ = false;
@@ -29,10 +34,11 @@ ButtonEvent Button::poll(uint32_t now) {
     }
   }
 
-  if (stable_ && !longFired_ && now - pressStart_ >= BTN_LONG_MS) {
+  // Sehr langer Druck: löst schon beim Halten aus
+  if (stable_ && !longFired_ && now - pressStart_ >= BTN_VERY_LONG_MS) {
     longFired_    = true;
     pendingShort_ = false;
-    return ButtonEvent::Long;
+    return ButtonEvent::VeryLong;
   }
 
   // Kein zweiter Klick gekommen: es war ein einfacher kurzer Druck

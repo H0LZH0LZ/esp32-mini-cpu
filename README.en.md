@@ -82,12 +82,12 @@ plug in the stick, release BOOT.
 |---|---|---|
 | Pause / resume | short press | `P` |
 | Switch program | double click | `1` / `2` |
-| Single-step mode on/off | long press (0.7 s) | `T` |
+| Single-step mode on/off | long press (0.7–2 s, takes effect on release) | `T` |
 | Next step (in single-step mode) | short press | `N` |
 | Sequence reel ↔ SAP-1 (T1–T6) | – | `M` |
 | Restart CPU | – | `R` |
 | Screenshot | – | `S` (see `tools/screenshot.ps1`) |
-| Slow motion (4× slower) on/off | – | `Z` |
+| Slow motion (4× slower) on/off | very long press (from 2 s) | `Z` |
 
 In **reel mode** (default) every instruction runs like in the original:
 TICK → PC → FETCH → DECODE → EXECUTE → PC + 1 (or JUMP). Instructions with a RAM address

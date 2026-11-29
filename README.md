@@ -82,12 +82,12 @@ BOOT gedrückt halten, Stick einstecken, BOOT loslassen.
 |---|---|---|
 | Pause / Weiter | kurz drücken | `P` |
 | Programm wechseln | doppelt klicken | `1` / `2` |
-| Einzelschritt-Modus an/aus | lang drücken (0,7 s) | `T` |
+| Einzelschritt-Modus an/aus | lang drücken (0,7–2 s, wirkt beim Loslassen) | `T` |
 | Nächster Schritt (im Einzelschritt-Modus) | kurz drücken | `N` |
 | Ablauf Reel ↔ SAP-1 (T1–T6) | – | `M` |
 | CPU neu starten | – | `R` |
 | Screenshot | – | `S` (siehe `tools/screenshot.ps1`) |
-| Zeitlupe (4× langsamer) an/aus | – | `Z` |
+| Zeitlupe (4× langsamer) an/aus | sehr lang drücken (ab 2 s) | `Z` |
 
 Im **Reel-Modus** (Standard) läuft jeder Befehl wie im Vorbild ab:
 TICK → PC → FETCH → DECODE → EXECUTE → PC + 1 (bzw. JUMP). Befehle mit RAM-Adresse

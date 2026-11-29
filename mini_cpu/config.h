@@ -55,7 +55,8 @@ static constexpr uint32_t LED_PULSE_MS  = 150;  // Dauer eines Schlags
 // BOOT-Taste
 // ---------------------------------------------------------------------------
 static constexpr uint32_t BTN_DEBOUNCE_MS = 30;
-static constexpr uint32_t BTN_LONG_MS     = 700;  // ab hier "langer Druck"
+static constexpr uint32_t BTN_LONG_MS     = 700;  // ab hier "langer Druck" (Einzelschritt, beim Loslassen)
+static constexpr uint32_t BTN_VERY_LONG_MS = 2000; // ab hier "sehr langer Druck" (Zeitlupe, schon beim Halten)
 static constexpr uint32_t BTN_DOUBLE_MS   = 350;  // zweiter Klick innerhalb dieser Zeit = Doppelklick
 
 // ---------------------------------------------------------------------------

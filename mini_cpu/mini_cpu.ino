@@ -11,7 +11,7 @@
 //   led.h/.cpp    Herzschlag der RGB-LED im Takt, in der Phasenfarbe
 //   seg7.h/.cpp   7-Segment-Ziffern für PC, A, B, OUT
 //   button.h/.cpp BOOT-Taste: kurz = Pause/Weiter, doppelt = Programm wechseln,
-//                 lang = Einzelschritt-Modus
+//                 lang = Einzelschritt-Modus, sehr lang (2 s) = Zeitlupe
 //
 // Serial (115200 Baud) – Befehle als einzelnes Zeichen senden:
 //   P  Pause / Weiter          T  Einzelschritt-Modus an/aus

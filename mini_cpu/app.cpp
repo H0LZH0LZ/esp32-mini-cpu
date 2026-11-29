@@ -33,7 +33,8 @@ void App::printHelp() {
   Serial.println(F("Befehle: P=Pause  T=Einzelschritt  N=naechster Schritt  R=Reset  1/2=Programm"));
   Serial.println(F("         M=Modus Reel/SAP-1  S=Screenshot  Z=Zeitlupe  H=Hilfe"));
   Serial.println(F("BOOT-Taste: kurz = Pause/Weiter (im Einzelschritt: naechster Schritt),"));
-  Serial.println(F("            doppelt = Programm wechseln, lang = Einzelschritt an/aus"));
+  Serial.println(F("            doppelt = Programm wechseln, lang = Einzelschritt an/aus,"));
+  Serial.println(F("            sehr lang (2 s) = Zeitlupe an/aus"));
 }
 
 void App::logStep(const CpuState& s) {
@@ -170,7 +171,8 @@ void App::onButton(ButtonEvent ev, uint32_t now) {
       else                togglePause();
       break;
     case ButtonEvent::Double: selectProgram(programIndex_ + 1, now); break;
-    case ButtonEvent::Long:   toggleSingleStep(); break;
+    case ButtonEvent::Long:     toggleSingleStep(); break;
+    case ButtonEvent::VeryLong: toggleSlowMotion(); break;
     default: break;
   }
 }
