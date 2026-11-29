@@ -104,6 +104,8 @@ bzw. `docs/SAP-1.en.md` (bei Änderungen an Befehlssatz oder Phasen mitpflegen).
 | `board.h` | Pins je Board, automatisch per `CONFIG_IDF_TARGET_ESP32S3/C6` gewählt (identisch in `display_test/`) |
 | `config.h` | `PHASE_MS`, Startprogramm/-modus, LED, Taste (inkl. Doppelklick), Overflow-Verhalten |
 | `program.h` | Programme als RAM-Abbild (`INS`/`DAT`), Liste `PROGRAMS` |
+| `app.h/.cpp` | Ablaufsteuerung (Klasse `App`): Startbildschirm ohne Warteschleife, Takt/`simNow`, Pause, Einzelschritt, Programm/Modus, Zeitlupe, LED-Farben, Serial-Protokoll; Eingaben über `onButton`/`onChar` (während des Startbildschirms ignoriert). Wird auch von der Browser-Emulation benutzt |
+| `mini_cpu.ino` | Nur Hardware: Display, Sprite, BOOT-Taste, Serial-Eingabe, Screenshot (`S`), FPS |
 | `cpu.h/.cpp` | Zustandsautomat mit Schritt-Warteschlange (Fetch fest, Execute nach dem Fetch geplant), liefert `CpuState` (Modus, Phase, T-Zustand, Text, CU-Operation, aktive Bauteile, Transfer, Wert, Register + RAM vorher/nachher) – **keine Grafik** |
 | `layout.h` | Alle Koordinaten (namespace `L`) und Neonfarben (namespace `C`) |
 | `render.h/.cpp` | Zeichnet nur den `CpuState` in einen 320×172-Sprite (16 bit) |
@@ -175,16 +177,17 @@ Serial lesen: Port mit DTR an / RTS aus öffnen, dann wird das Board nicht zurü
 
 ## Browser-Emulation (`emu/`)
 Die Webseite zeigt statt des GIFs die laufende Firmware (WebAssembly, ~80 KB); in README/Doku bleibt das GIF.
-- `emu/build.sh` kopiert `mini_cpu/*` unverändert (`.ino` → `mini_cpu_ino.cpp`) und ersetzt nur
-  `lgfx_config.h`, `board.h` und `<Arduino.h>` durch die Nachbauten aus `emu/`. Compiler: Zig
+- `emu/build.sh` übersetzt `app`, `cpu`, `render`, `seg7`, `led` aus `mini_cpu/` unverändert und
+  ersetzt nur `lgfx_config.h`, `board.h` und `<Arduino.h>` durch die Nachbauten aus `emu/`.
+  `mini_cpu.ino` (Display, BOOT, Screenshot, FPS) wird nicht gebraucht, `emu/emu.cpp` übernimmt
+  seine Rolle. Compiler: Zig
   (`pip install ziglang`, `ZIG="python3 -m ziglang"`), Ziel `wasm32-wasi` als Reactor.
 - `emu/lgfx_config.h`: `LGFX_Sprite` mit genau den benutzten Funktionen; Linie, Dreieck, runde
   Rechtecke und GLCD-Schrift sind aus LovyanGFX 1.3.1 übernommen (pixelgleich). Schriften
   `glcdfont.h`/`Font8x8C64.h` unverändert aus LovyanGFX. **Nutzt `render.cpp` eine neue
   LovyanGFX-Funktion, muss sie hier nachgebaut werden**, sonst bricht der Web-Build ab.
-- `emu/emu.cpp`: Exporte für JS (`emu_frame` → RGBA, `emu_button`, `emu_key`, `emu_led`), Zeit und
-  Serial als Importe. Startbildschirm wird Frame für Frame gezeigt, die Warteschleife in `setup()`
-  übersprungen (`millis()` springt dabei um `SPLASH_MS`).
+- `emu/emu.cpp`: Exporte für JS (`emu_frame` → `App::update` + RGBA, `emu_key` → `App::onChar`,
+  `emu_state` → Zustandsbits für die Knöpfe, `emu_led`), Zeit und Serial-Ausgabe als Importe.
 - `web/emu.js`: Canvas, Knöpfe für Pause / Einzelschritt / Nächster Schritt, Programm 1/2,
   Zeitlupe (bewusst schlank: kein BOOT, keine LED, kein Reel/SAP-1-Umschalter); Vollbild wie auf
   der Oszilloskop-Seite per Klick aufs Display oder Knopf unten rechts; im Vollbild keine Knöpfe,

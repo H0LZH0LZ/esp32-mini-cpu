@@ -17,24 +17,21 @@
     let i;
     while ((i = serialBuf.indexOf('\n')) >= 0) {
       const line = serialBuf.slice(0, i); serialBuf = serialBuf.slice(i + 1);
-      if (line.startsWith('FPS:')) continue;
-      trackState(line);
       logLines.push(line);
       totalLines++;
     }
     if (logLines.length > MAX_LOG) logLines = logLines.slice(-MAX_LOG);
   };
 
-  // Zustand der Knöpfe aus der Serial-Ausgabe der Firmware ablesen
-  const state = { pause: false, step: false, p1: true, p2: false, slow: false };
-  function trackState(l) {
-    if (l === 'PAUSE') state.pause = true;
-    else if (l === 'WEITER') state.pause = false;
-    else if (l.startsWith('EINZELSCHRITT')) { state.step = l.endsWith('an'); state.pause = false; }
-    else if (l.startsWith('ZEITLUPE')) state.slow = l.endsWith('an');
-    else if (l.startsWith('--- Programm')) { state.p1 = l.startsWith('--- Programm 1'); state.p2 = !state.p1; }
-  }
+  // Zustand der Knöpfe direkt aus der Firmware (App, siehe emu_state in emu/emu.cpp)
+  const state = {};
+  let lastBits = -1;
   function syncButtons() {
+    const bits = ex.emu_state();
+    if (bits === lastBits) return;
+    lastBits = bits;
+    state.pause = !!(bits & 2); state.step = !!(bits & 4); state.slow = !!(bits & 8);
+    state.p1 = (bits >> 8) === 0; state.p2 = (bits >> 8) === 1;
     document.querySelectorAll('#emuBar [data-s]').forEach(b => b.setAttribute('aria-pressed', String(!!state[b.dataset.s])));
     // Im Einzelschritt gibt es keine Pause, außerhalb keinen nächsten Schritt
     $('nextBtn').disabled = !state.step;
@@ -88,8 +85,8 @@
         out.textContent = logLines.join('\n');
         if (atEnd) out.scrollTop = out.scrollHeight;
         shownLines = totalLines;
-        syncButtons();
       }
+      syncButtons();
       requestAnimationFrame(frame);
     }
     syncButtons();
