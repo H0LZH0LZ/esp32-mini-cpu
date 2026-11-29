@@ -1,5 +1,7 @@
 # Hintergrund: Der SAP-1 und unsere Mini-CPU
 
+🇩🇪 **Deutsch** · 🇬🇧 [English](SAP-1.en.md)
+
 Die Animation auf dem Display ist an den **SAP-1** angelehnt, den
 „Simple-As-Possible“-Computer. Dieses Dokument erklärt, woher er kommt, wie er
 funktioniert und an welchen Stellen unsere Mini-CPU bewusst abweicht.

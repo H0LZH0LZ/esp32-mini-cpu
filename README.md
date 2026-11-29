@@ -1,5 +1,7 @@
 # esp32-mini-cpu
 
+🇩🇪 **Deutsch** · 🇬🇧 [English](README.en.md)
+
 Eine animierte Mini-CPU auf einem 1,47"-Display: Man sieht live, wie ein
 SAP-1-artiger Prozessor ein kleines Programm abarbeitet – Takt, Programmzähler,
 RAM, Register, ALU und Ausgabe, Schritt für Schritt (TICK → PC → FETCH → DECODE → EXECUTE → PC + 1).

@@ -1,26 +1,47 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" data-lang="de">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mini CPU – direkt im Browser flashen</title>
+  <title>Mini CPU – flash from the browser / im Browser flashen</title>
   <!-- ESP Web Tools (Espressif / Home Assistant): flasht per WebSerial aus dem Browser -->
   <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+  <script>
+    // Sprache: gespeicherte Wahl, sonst Browsersprache (Deutsch oder Englisch)
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("lang"); } catch (e) {}
+      var lang = saved || ((navigator.language || "en").toLowerCase().indexOf("de") === 0 ? "de" : "en");
+      document.documentElement.setAttribute("data-lang", lang);
+      document.documentElement.lang = lang;
+    })();
+  </script>
   <style>
     :root {
       --bg: #000; --panel: #0c0f14; --text: #c4c8d0; --dim: #6a7488;
-      --cyan: #00e5ff; --magenta: #ff2bd6; --green: #39ff14; --yellow: #ffe020; --ochre: #6b5a1e;
+      --cyan: #00e5ff; --magenta: #ff2bd6; --green: #39ff14; --yellow: #ffe020;
     }
+    /* Zweisprachig: nur die gewählte Sprache anzeigen */
+    html[data-lang="de"] [data-l="en"], html[data-lang="en"] [data-l="de"] { display: none !important; }
+
     * { box-sizing: border-box; }
     body {
       margin: 0; background: var(--bg); color: var(--text);
       font: 16px/1.55 ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
     }
     main { max-width: 760px; margin: 0 auto; padding: 32px 20px 56px; }
+    .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
     h1 {
       margin: 0 0 4px; font-size: 44px; letter-spacing: 3px; color: var(--cyan);
       text-shadow: 3px 3px 0 var(--magenta);
     }
+    .langs { display: flex; gap: 6px; padding-top: 10px; }
+    .langs button {
+      font: inherit; font-size: 14px; cursor: pointer; color: var(--dim);
+      background: transparent; border: 1px solid #3a4658; border-radius: 6px; padding: 2px 10px;
+    }
+    html[data-lang="de"] .langs button[data-set="de"],
+    html[data-lang="en"] .langs button[data-set="en"] { color: #000; background: var(--cyan); border-color: var(--cyan); }
     .sub { margin: 0 0 24px; color: var(--yellow); }
     .screen {
       display: block; width: 100%; height: auto; image-rendering: pixelated;
@@ -48,51 +69,98 @@
 </head>
 <body>
 <main>
-  <h1>MINI CPU</h1>
-  <p class="sub">SAP-1-artige CPU zum Zuschauen – auf dem Waveshare ESP32-S3/C6-LCD-1.47</p>
+  <div class="top">
+    <h1>MINI CPU</h1>
+    <div class="langs" role="group" aria-label="Sprache / Language">
+      <button type="button" data-set="de">DE</button>
+      <button type="button" data-set="en">EN</button>
+    </div>
+  </div>
+  <p class="sub">
+    <span data-l="de">SAP-1-artige CPU zum Zuschauen – auf dem Waveshare ESP32-S3/C6-LCD-1.47</span>
+    <span data-l="en">A SAP-1-style CPU you can watch – on the Waveshare ESP32-S3/C6-LCD-1.47</span>
+  </p>
 
   <img class="screen" src="mini_cpu.gif" width="640" height="344"
-       alt="Animation: Die Mini-CPU arbeitet das Programm Zweierpotenzen ab">
+       alt="Mini CPU running the powers-of-two program / Die Mini-CPU rechnet Zweierpotenzen">
 
   <div class="install">
     <esp-web-install-button manifest="manifest.json">
-      <button slot="activate">▶ Auf das Board flashen</button>
+      <button slot="activate">
+        <span data-l="de">▶ Auf das Board flashen</span>
+        <span data-l="en">▶ Flash to the board</span>
+      </button>
       <span slot="unsupported" class="warn">
-        Dieser Browser kann nicht flashen. Bitte Chrome oder Edge am Computer verwenden
-        (nicht am Handy, nicht Firefox/Safari).
+        <span data-l="de">Dieser Browser kann nicht flashen. Bitte Chrome oder Edge am Computer
+          verwenden (nicht am Handy, nicht Firefox/Safari).</span>
+        <span data-l="en">This browser cannot flash. Please use Chrome or Edge on a computer
+          (not on a phone, not Firefox/Safari).</span>
       </span>
       <span slot="not-allowed" class="warn">
-        Flashen geht nur über eine sichere Verbindung (https).
+        <span data-l="de">Flashen geht nur über eine sichere Verbindung (https).</span>
+        <span data-l="en">Flashing only works over a secure connection (https).</span>
       </span>
     </esp-web-install-button>
-    <p>Der Browser erkennt selbst, ob ein ESP32-S3 oder ESP32-C6 angeschlossen ist,
+    <p data-l="de">Der Browser erkennt selbst, ob ein ESP32-S3 oder ESP32-C6 angeschlossen ist,
        und spielt die passende Firmware auf.</p>
+    <p data-l="en">The browser detects whether an ESP32-S3 or ESP32-C6 is connected and
+       installs the matching firmware.</p>
   </div>
 
-  <h2>So geht’s</h2>
-  <ol>
-    <li>Board per USB an den Computer stecken.</li>
-    <li>Auf <b>Auf das Board flashen</b> klicken und im Fenster den Port des Boards wählen
-        (meist „USB JTAG/serial debug unit“).</li>
-    <li>„Install“ bestätigen und etwa eine Minute warten.</li>
-  </ol>
-  <p>Wird kein Port angezeigt oder bricht das Flashen ab: <kbd>BOOT</kbd> gedrückt halten,
-     Board neu einstecken, <kbd>BOOT</kbd> loslassen und es noch einmal versuchen.
-     Nach dem Flashen das Board einmal aus- und wieder einstecken.</p>
+  <div data-l="de">
+    <h2>So geht’s</h2>
+    <ol>
+      <li>Board per USB an den Computer stecken.</li>
+      <li>Auf <b>Auf das Board flashen</b> klicken und im Fenster den Port des Boards wählen
+          (meist „USB JTAG/serial debug unit“).</li>
+      <li>„Install“ bestätigen und etwa eine Minute warten.</li>
+    </ol>
+    <p>Wird kein Port angezeigt oder bricht das Flashen ab: <kbd>BOOT</kbd> gedrückt halten,
+       Board neu einstecken, <kbd>BOOT</kbd> loslassen und es noch einmal versuchen.
+       Nach dem Flashen das Board einmal aus- und wieder einstecken.</p>
 
-  <h2>Bedienung</h2>
-  <table>
-    <tr><th>BOOT-Taste</th><th>Wirkung</th></tr>
-    <tr><td>kurz drücken</td><td>Pause / Weiter (im Einzelschritt: nächster Schritt)</td></tr>
-    <tr><td>doppelt klicken</td><td>Programm wechseln: Zweierpotenzen ↔ Programm aus dem Reel</td></tr>
-    <tr><td>lang drücken</td><td>Einzelschritt-Modus an / aus</td></tr>
-  </table>
-  <p>Über die serielle Konsole (115200 Baud, z. B. „Logs &amp; Console“ nach dem Verbinden)
-     gibt es weitere Befehle: <code>M</code> echter SAP-1-Ablauf mit T1–T6,
-     <code>1</code>/<code>2</code> Programm, <code>T</code> Einzelschritt, <code>N</code> nächster Schritt,
-     <code>R</code> Neustart, <code>H</code> Hilfe.</p>
+    <h2>Bedienung</h2>
+    <table>
+      <tr><th>BOOT-Taste</th><th>Wirkung</th></tr>
+      <tr><td>kurz drücken</td><td>Pause / Weiter (im Einzelschritt: nächster Schritt)</td></tr>
+      <tr><td>doppelt klicken</td><td>Programm wechseln: Zweierpotenzen ↔ Programm aus dem Reel</td></tr>
+      <tr><td>lang drücken</td><td>Einzelschritt-Modus an / aus</td></tr>
+    </table>
+    <p>Über die serielle Konsole (115200 Baud, z. B. „Logs &amp; Console“ nach dem Verbinden)
+       gibt es weitere Befehle: <code>M</code> echter SAP-1-Ablauf mit T1–T6,
+       <code>1</code>/<code>2</code> Programm, <code>T</code> Einzelschritt, <code>N</code> nächster Schritt,
+       <code>R</code> Neustart, <code>Z</code> Zeitlupe, <code>H</code> Hilfe.</p>
 
-  <h2>Unterstützte Boards</h2>
+    <h2>Unterstützte Boards</h2>
+  </div>
+
+  <div data-l="en">
+    <h2>How it works</h2>
+    <ol>
+      <li>Plug the board into your computer via USB.</li>
+      <li>Click <b>Flash to the board</b> and pick the board’s port in the dialog
+          (usually “USB JTAG/serial debug unit”).</li>
+      <li>Confirm “Install” and wait about a minute.</li>
+    </ol>
+    <p>If no port shows up or flashing fails: hold <kbd>BOOT</kbd>, plug the board in again,
+       release <kbd>BOOT</kbd> and try once more. After flashing, unplug the board and plug it
+       back in once.</p>
+
+    <h2>Controls</h2>
+    <table>
+      <tr><th>BOOT button</th><th>Effect</th></tr>
+      <tr><td>short press</td><td>Pause / resume (in single-step mode: next step)</td></tr>
+      <tr><td>double click</td><td>Switch program: powers of two ↔ program from the reel</td></tr>
+      <tr><td>long press</td><td>Single-step mode on / off</td></tr>
+    </table>
+    <p>The serial console (115200 baud, e.g. “Logs &amp; Console” after connecting) offers
+       more commands: <code>M</code> real SAP-1 sequence with T1–T6,
+       <code>1</code>/<code>2</code> program, <code>T</code> single step, <code>N</code> next step,
+       <code>R</code> restart, <code>Z</code> slow motion, <code>H</code> help (in German).</p>
+
+    <h2>Supported boards</h2>
+  </div>
+
   <table>
     <tr><th>Board</th><th>Chip</th></tr>
     <tr><td><a href="https://www.waveshare.com/wiki/ESP32-S3-LCD-1.47">Waveshare ESP32-S3-LCD-1.47</a></td><td>ESP32-S3</td></tr>
@@ -100,16 +168,29 @@
   </table>
 
   <footer>
-    Quellcode und Hintergrund zum SAP-1:
+    <span data-l="de">Quellcode und Hintergrund zum SAP-1:</span>
+    <span data-l="en">Source code and background on the SAP-1:</span>
     <a href="https://github.com/H0LZH0LZ/esp32-mini-cpu">github.com/H0LZH0LZ/esp32-mini-cpu</a> ·
-    Flashen mit <a href="https://esphome.github.io/esp-web-tools/">ESP Web Tools</a> ·
-    Firmware-Stand <span id="ver">–</span>
+    <span data-l="de">Flashen mit</span><span data-l="en">Flashing with</span>
+    <a href="https://esphome.github.io/esp-web-tools/">ESP Web Tools</a> ·
+    <span data-l="de">Firmware-Stand</span><span data-l="en">Firmware version</span>
+    <span id="ver">–</span>
   </footer>
 </main>
 <script>
-  fetch("manifest.json").then(r => r.json()).then(m => {
+  // Sprachumschalter
+  document.querySelectorAll(".langs button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var lang = b.getAttribute("data-set");
+      document.documentElement.setAttribute("data-lang", lang);
+      document.documentElement.lang = lang;
+      try { localStorage.setItem("lang", lang); } catch (e) {}
+    });
+  });
+  // Firmware-Stand aus dem Manifest
+  fetch("manifest.json").then(function (r) { return r.json(); }).then(function (m) {
     document.getElementById("ver").textContent = m.version;
-  }).catch(() => {});
+  }).catch(function () {});
 </script>
 </body>
 </html>

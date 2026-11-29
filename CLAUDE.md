@@ -95,7 +95,7 @@ damit die Leitungen darunter verschwinden. IR → MAR läuft links aus dem IR an
 inneren Chipkante hoch.
 
 Hintergrund zum SAP-1, T-Zuständen und Abweichungen vom Original: `docs/SAP-1.md`
-(bei Änderungen an Befehlssatz oder Phasen mitpflegen).
+bzw. `docs/SAP-1.en.md` (bei Änderungen an Befehlssatz oder Phasen mitpflegen).
 
 ## Architektur (`mini_cpu/`)
 | Datei | Inhalt |
@@ -198,5 +198,9 @@ Danach die Zeitlupe mit `Z` wieder ausschalten.
 
 ## Arbeitsweise
 - Kleine Schritte, nach jedem lauffähigen Stand committen und pushen (Commit-Messages auf Deutsch).
+- **Doku zweisprachig:** `README.md` (Deutsch) + `README.en.md`, `docs/SAP-1.md` + `docs/SAP-1.en.md`,
+  Web-Flasher-Seite mit DE/EN-Umschalter (`data-l="de"` / `data-l="en"`). Bei jeder inhaltlichen
+  Änderung beide Sprachen anpassen. Code-Kommentare und Serial-Texte bleiben Deutsch.
+- GitHub-Repo: `H0LZH0LZ/esp32-mini-cpu` (früher `esp32c6-mini-cpu`, alte Links leiten weiter).
 - Der Nutzer sieht das Display, Claude nicht: nach sichtbaren Änderungen konkret nachfragen
   (bzw. vorerst Screenshots schicken).

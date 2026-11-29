@@ -1,0 +1,135 @@
+# esp32-mini-cpu
+
+🇩🇪 [Deutsch](README.md) · 🇬🇧 **English**
+
+An animated mini CPU on a 1.47" display: watch a SAP-1-style processor run a small
+program live – clock, program counter, RAM, registers, ALU and output, step by step
+(TICK → PC → FETCH → DECODE → EXECUTE → PC + 1).
+
+> Recreation of this [Instagram reel by robochacha.pk](https://www.instagram.com/reel/DfaD4hCOQoc/),
+> adapted to a 1.47" display in landscape orientation.
+
+![Animation: the mini CPU computing powers of two (captured from the board, real time)](docs/mini_cpu.gif)
+
+### [▶ Flash it onto your board right from the browser](https://h0lzh0lz.github.io/esp32-mini-cpu/)
+Plug in the board via USB, open the page in Chrome or Edge, press the button – done.
+The page detects ESP32-S3 and ESP32-C6 automatically (ESP Web Tools, WebSerial).
+
+<!-- TODO: add a photo of the real board once the replacement display has arrived -->
+*Photo of the board coming soon.* More screenshots: [EXECUTE](docs/screenshot_execute.png),
+[SAP-1 mode with T1–T6](docs/screenshot_sap1.png).
+
+## Hardware
+One of these boards – no wiring needed. When compiling, the firmware detects the target
+chip and picks the right pins on its own (`board.h`).
+
+| Board | Chip | Connector |
+|---|---|---|
+| [Waveshare ESP32-S3-LCD-1.47](https://www.waveshare.com/wiki/ESP32-S3-LCD-1.47) | ESP32-S3R8, 16 MB flash, 8 MB PSRAM | USB-A stick |
+| [Waveshare ESP32-C6-LCD-1.47](https://www.waveshare.com/wiki/ESP32-C6-LCD-1.47) | ESP32-C6, 4 MB flash | USB-C |
+
+Both: ST7789 display 172×320, RGB LED, microSD, BOOT button.
+
+## Software
+- Arduino IDE or arduino-cli
+- Board package “esp32 by Espressif Systems” ≥ 3.0 (tested with 3.3.1)
+- Library [LovyanGFX](https://github.com/lovyan03/LovyanGFX) ≥ 1.3 (older versions do not
+  compile for the ESP32-S3 with core 3.3)
+
+## Contents
+| Folder | Purpose |
+|---|---|
+| `display_test/` | Hardware check: colors, orientation, edge offset, LED |
+| `mini_cpu/` | The CPU animation |
+| `tools/flash.ps1` | Compile + flash, detects port and chip automatically |
+| `tools/screenshot.ps1` | Grabs the current frame from the board via USB as PNG |
+| `tools/make_gif.ps1` | Turns screenshots into an animated GIF |
+| `web/`, `tools/build_web.sh` | Web flasher page; GitHub Actions builds and publishes it on every push |
+| `tools/compare.ps1` | Puts a frame of the original reel next to a screenshot |
+
+## Quick start
+**With PowerShell (recommended):** plug in the board, then in the repo folder run
+```
+.\tools\flash.ps1
+```
+The script finds the port, detects ESP32-S3 or ESP32-C6 via esptool and builds with the
+matching settings. If Windows reports that running scripts is disabled:
+```
+powershell -ExecutionPolicy Bypass -File .\tools\flash.ps1
+```
+
+**With the Arduino IDE:**
+| Setting | ESP32-S3-LCD-1.47 | ESP32-C6-LCD-1.47 |
+|---|---|---|
+| Board | ESP32S3 Dev Module | ESP32C6 Dev Module |
+| USB CDC On Boot | Enabled | Enabled |
+| Flash Size | 16MB | (default) |
+| PSRAM | OPI PSRAM | – |
+| Partition Scheme | 16M Flash (3MB APP/9.9MB FATFS) | (default) |
+
+Then open `mini_cpu/mini_cpu.ino` and upload. If the S3 refuses to flash: hold BOOT,
+plug in the stick, release BOOT.
+
+## Controls
+| Action | BOOT button | Serial (115200 baud) |
+|---|---|---|
+| Pause / resume | short press | `P` |
+| Switch program | double click | `1` / `2` |
+| Single-step mode on/off | long press (0.7 s) | `T` |
+| Next step (in single-step mode) | short press | `N` |
+| Sequence reel ↔ SAP-1 (T1–T6) | – | `M` |
+| Restart CPU | – | `R` |
+| Screenshot | – | `S` (see `tools/screenshot.ps1`) |
+| Slow motion (4× slower) on/off | – | `Z` |
+
+In **reel mode** (default) every instruction runs like in the original:
+TICK → PC → FETCH → DECODE → EXECUTE → PC + 1 (or JUMP). Instructions with a RAM address
+have several EXECUTE sub-steps. **SAP-1 mode** shows the real order with six T-states
+(T1 PC → MAR, T2 PC + 1, T3 RAM → IR, T4–T6 execute).
+
+In both modes the CLOCK row shows the boxes **T1…T6**. In reel mode the box of the T-state
+that the phase corresponds to on a real SAP-1 lights up (PC = T1, FETCH = T3,
+EXECUTE = T4–T6, PC + 1 = T2), so you can see how the reel reorders the steps.
+TICK and DECODE light no box, because the SAP-1 has no such steps.
+
+The RGB LED flashes in the color of the phase on every clock tick: once and dimmed in
+automatic mode, as a double beat (“lub-dub”) in single-step mode. The serial console
+prints every phase, e.g.
+`[   PC      ] PC sends addr 03     | PC=03 MAR=03 A=4 B=2 OUT=4 IR=7F`.
+
+## Customizing
+- **Programs:** `mini_cpu/program.h` – instructions `LDA n`, `LDB n` (immediate value), `ADD`
+  (A + B), `ADD addr` (B = RAM[addr], A = A + B), `STA addr`, `OUT`, `JMP n`, `NOP`;
+  data cells with `DAT(address, value)`
+- **Speed:** `PHASE_MS` in `mini_cpu/config.h` (default 0.5 s per phase)
+- **Start:** `DEFAULT_PROGRAM` and `DEFAULT_MODE` in `mini_cpu/config.h`
+- **Overflow:** `RESTART_ON_OVERFLOW` in `mini_cpu/config.h`
+
+Code comments and serial help texts are in German.
+
+## Programs
+**1 – Powers of two (default):** OUT shows 1, 2, 4, … 128, and a single 1 moves to the
+left in the binary value. 128 + 128 no longer fits into 8 bits → OVERFLOW, restart.
+```
+0  LDA 1
+1  OUT
+2  STA 15
+3  ADD 15
+4  JMP 1
+F  0        ; data cell
+```
+
+**2 – The program from the reel:** the output counts in steps of 3: 8, 11, 14, …
+```
+0  LDA 5
+1  LDB 3
+2  ADD
+3  OUT
+4  JMP 2
+```
+
+## Background
+The mini CPU is based on the **SAP-1** (“Simple-As-Possible”) from Malvino & Brown’s
+textbook *Digital Computer Electronics*, made popular by Ben Eater’s 8-bit breadboard
+computer. Architecture, instruction cycle, differences from the original and sources:
+[docs/SAP-1.en.md](docs/SAP-1.en.md).
