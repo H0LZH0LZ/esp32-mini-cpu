@@ -28,16 +28,17 @@ constexpr int SCREEN_H = 172;
 
 // ---------------------------------------------------------------- CLOCK (oben)
 constexpr int CLK_H        = 18;
-constexpr int CLK_LABEL_X  = 3;
+// Reihenfolge von links: T1..T6, dann "CLOCK" direkt vor der Taktwelle
+constexpr int TBOX_X0 = 3, TBOX_Y = 2, TBOX_W = 14, TBOX_H = 13, TBOX_GAP = 2;
+constexpr int CLK_LABEL_X  = TBOX_X0 + 6 * (TBOX_W + TBOX_GAP) + 4;   // 103
 constexpr int CLK_LABEL_Y  = 5;
-constexpr int CLK_WAVE_X0  = 40;
+constexpr int CLK_LABEL_W  = 25;                                      // "CLOCK" in Spleen 5x8
+constexpr int CLK_WAVE_X0  = 40;   // nur für den Zeitmaßstab der Welle (ms pro Pixel)
 constexpr int CLK_WAVE_X1  = 316;
 constexpr int CLK_WAVE_HI  = 4;    // y der High-Linie
 constexpr int CLK_WAVE_LO  = 13;   // y der Low-Linie
 constexpr int CLK_VISIBLE_STEPS = 8;
-// SAP-1-Modus: T-Zustände T1..T6 als Kästchen zwischen "CLOCK" und der Welle
-constexpr int TBOX_X0 = 38, TBOX_Y = 2, TBOX_W = 14, TBOX_H = 13, TBOX_GAP = 2;
-constexpr int CLK_WAVE_X0_SAP = TBOX_X0 + 6 * (TBOX_W + TBOX_GAP) + 4;   // Welle beginnt danach  // so viele Takte passen auf die Welle
+constexpr int CLK_WAVE_X0_SAP = CLK_LABEL_X + CLK_LABEL_W + 6;          // Welle beginnt rechts von "CLOCK"
 
 // ---------------------------------------------------------------- RAM (links)
 constexpr int RAM_X = 2,  RAM_Y = 22, RAM_W = 68, RAM_H = 116;

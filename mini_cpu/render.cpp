@@ -301,7 +301,7 @@ void Renderer::drawClock(const CpuState& s, float progress, uint32_t simNow,
 
   // Die Welle zeigt die letzten CLK_VISIBLE_STEPS Takte; rechts ist "jetzt".
   // Wie im Original immer hellgrün.
-  const int waveX0 = CLK_WAVE_X0_SAP;   // Welle beginnt rechts neben den T-Kästchen
+  const int waveX0 = CLK_WAVE_X0_SAP;   // Welle beginnt rechts neben "CLOCK"
   const float msPerPx = float(STEP_MS * CLK_VISIBLE_STEPS) / (CLK_WAVE_X1 - CLK_WAVE_X0);
   const int32_t highMs = STEP_MS / 2;
 

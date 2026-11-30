@@ -81,7 +81,7 @@ Jede Phase dauert `PHASE_MS` = 500 ms.
 **SAP-1-Modus:** T1 PC → MAR, T2 PC + 1, T3 RAM → IR, T4–T6 Ausführung (leere T
 grau als IDLE). Kein TICK/DECODE.
 
-T-Anzeige T1…T6 in der CLOCK-Zeile in **beiden** Modi. Reel-Modus: `Cpu::reelTState()`
+T-Anzeige T1…T6 in der CLOCK-Zeile in **beiden** Modi (links T1–T6, dann „CLOCK“ direkt vor der Taktwelle). Reel-Modus: `Cpu::reelTState()`
 ordnet die Phase dem SAP-1-T-Zustand zu (PC = T1, PC + 1 = T2, FETCH = T3, Execute-
 Teilschritte = T4–T6 (JMP: EXECUTE = T4); TICK/DECODE/JUMP/CU-only = 0 → kein Kästchen).
 
