@@ -202,7 +202,7 @@ computer. Architecture, instruction cycle, differences from the original and sou
 ## Origin and licences
 
 ### Licence
-**MIT licence**, © 2026 Christian Holz (file [`LICENSE`](LICENSE)).
+**MIT licence**, © 2026 Christian Holz (file [`LICENSE`](LICENSE), English text with a German translation).
 
 > Use, modification and distribution are permitted, including commercially – the copyright notice must be kept.
 

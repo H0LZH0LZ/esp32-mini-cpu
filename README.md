@@ -199,7 +199,7 @@ Aufbau, Befehlszyklus, Unterschiede zum Original und Quellen: [docs/SAP-1.md](do
 ## Herkunft und Lizenzen
 
 ### Lizenz
-**MIT-Lizenz**, © 2026 Christian Holz (Datei [`LICENSE`](LICENSE)).
+**MIT-Lizenz**, © 2026 Christian Holz (Datei [`LICENSE`](LICENSE), englischer Text mit deutscher Übersetzung).
 
 > Nutzen, ändern und weitergeben ist erlaubt, auch kommerziell – der Copyright-Hinweis muss erhalten bleiben.
 

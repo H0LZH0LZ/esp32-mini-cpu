@@ -260,7 +260,7 @@ Danach die Zeitlupe mit `Z` wieder ausschalten.
   Hell/Dunkel, Kopfleiste mit Versions-Badge, Seitenmenü mit Sprache/Darstellung, aufklappbare
   Abschnitte, Kacheln), aber **Akzent grau** (hell `#5f6368`, dunkel `#a1a1aa`) und **Standard dunkel**
   (ohne gespeicherte Wahl). Schrift „ScopeClock Sans“ (Raleway) wird von dort geladen (gleiche Domain).
-- **Lizenz:** MIT, © 2026 Christian Holz (`LICENSE`). Abschnitt „Herkunft und Lizenzen“ in
+- **Lizenz:** MIT, © 2026 Christian Holz (`LICENSE`: englischer Text, darunter nicht amtliche deutsche Übersetzung). Abschnitt „Herkunft und Lizenzen“ in
   README/README.en und auf der Webseite (Idee: robochacha.pk, SAP-1: Malvino & Brown,
   LovyanGFX FreeBSD, Raleway OFL 1.1, ESP Web Tools Apache 2.0), Fußzeile „© Christian Holz“.
 - Der Nutzer sieht das Display, Claude nicht: nach sichtbaren Änderungen konkret nachfragen
