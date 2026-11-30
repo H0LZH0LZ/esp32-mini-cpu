@@ -9,6 +9,7 @@
 using namespace L;
 
 // Schriften: Spleen 5x8 für fast alles, 8x16 für Phasenwort und Titel
+// (GFXfont: Vorschub je Zeichen, M/W sind breiter – Breiten mit textWidth())
 // (mini_cpu/spleen_fonts.h, erzeugt von tools/make_spleen_font.py)
 static const auto* const FONT_S = &SPLEEN_5X8;
 static const auto* const FONT_L = &SPLEEN_8X16;
@@ -529,10 +530,10 @@ void Renderer::drawRegisters(const CpuState& s, float progress) {
 
   // JUMP: kleines Schild über dem PC (wie im Original)
   if (s.phase == Phase::Jump) {
-    constexpr int W = 4 * FONT_W + 4, H = 9;
+    g_.setFont(FONT_S);
+    const int W = g_.textWidth("JUMP") + 4, H = 9;
     const int cx = COL_L_X + COL_L_W / 2;
     g_.fillRoundRect(cx - W / 2, ROW1_Y - H / 2 - 1, W, H, 2, C::BG);
-    g_.setFont(FONT_S);
     g_.setTextDatum(textdatum_t::middle_center);
     g_.setTextColor(C::PC_COL);
     g_.drawString("JUMP", cx, ROW1_Y - 1);
@@ -616,12 +617,12 @@ void Renderer::drawRegisters(const CpuState& s, float progress) {
     char part[sizeof(s.op)];
     memcpy(part, s.op, shown);
     part[shown] = 0;
-    const int x0 = cuCx - len * CU_OP_CHAR_W / 2;
+    const int x0 = cuCx - g_.textWidth(s.op) / 2;   // Breite je Zeichen verschieden (M, W)
     g_.setTextDatum(textdatum_t::top_left);
     g_.drawString(part, x0, ROW3_Y + CU_OP_Y);
     // Schreibmarke während des Tippens
     if (typing && shown < len) {
-      g_.fillRect(x0 + shown * CU_OP_CHAR_W, ROW3_Y + CU_OP_Y + 7, CU_OP_CHAR_W - 1, 1, C::YELLOW);
+      g_.fillRect(x0 + g_.textWidth(part), ROW3_Y + CU_OP_Y + 7, FONT_W - 1, 1, C::YELLOW);
     }
     g_.setTextDatum(textdatum_t::top_center);
   } else {
@@ -720,13 +721,13 @@ void Renderer::drawOut(const CpuState& s, float progress) {
 static void drawPacketAt(LGFX_Sprite& g_, const Path& path, float t, const char* label, uint32_t col) {
   const float alpha = packetAlpha(t);
   if (alpha <= 0) return;
-  constexpr int CHAR_W = FONT_W, PAD = 2, BOX_H = 11;
-  const int w = strlen(label) * CHAR_W + 2 * PAD;
+  constexpr int PAD = 2, BOX_H = 11;
+  g_.setFont(FONT_S);
+  g_.setTextSize(1);
+  const int w = g_.textWidth(label) + 2 * PAD;
   int x, y;
   pointOnPath(path, smooth(t), x, y);
   g_.fillRoundRect(x - w / 2, y - BOX_H / 2, w, BOX_H, 2, blend(C::BG, col, alpha));
-  g_.setFont(FONT_S);
-  g_.setTextSize(1);
   g_.setTextDatum(textdatum_t::middle_center);
   g_.setTextColor(C::BG);
   g_.drawString(label, x, y + 1);

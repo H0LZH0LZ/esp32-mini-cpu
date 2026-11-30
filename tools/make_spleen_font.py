@@ -6,8 +6,10 @@
 Ohne Ordner werden spleen-5x8.bdf und spleen-8x16.bdf von GitHub geladen
 (https://github.com/fcambus/spleen, BSD-2-Clause).
 
-Format: LovyanGFX FixedBMPfont – je Zeichen `hoehe` Zeilen, jede Zeile
-(breite+7)/8 Bytes, höchstes Bit = linkes Pixel; Zeichen 32..126.
+Format: Adafruit-GFX-Schrift (LovyanGFX `GFXfont`) mit voller Zeichenzelle je
+Zeichen (Bitmap breite x hoehe, Bits fortlaufend, höchstes Bit zuerst) und eigenem
+Vorschub je Zeichen – so können "M" und "W" breiter sein und trotzdem einen
+Abstand zum nächsten Zeichen haben. Zeichen 32..126.
 Die Browser-Emulation (emu/lgfx_config.h) liest dasselbe Format.
 """
 import os
@@ -19,8 +21,8 @@ URL = "https://raw.githubusercontent.com/fcambus/spleen/master/{}"
 FIRST, LAST = 32, 126
 
 # Eigene Anpassungen an Spleen 5x8: In 4 px Breite fehlt "M" und "W" die
-# Mittelspitze, sie sehen aus wie ein "H" mit Balken. Hier 5 px breit (nutzen
-# die Abstandsspalte, stoßen also an das folgende Zeichen).
+# Mittelspitze, sie sehen aus wie ein "H" mit Balken. Hier 5 px breit, dazu
+# 1 px Abstand zum nächsten Zeichen (Vorschub 6 statt 5).
 OVERRIDES_5X8 = {
     "M": [".....", "#...#", "##.##", "#.#.#", "#...#", "#...#", "#...#", "....."],
     "W": [".....", "#...#", "#...#", "#...#", "#.#.#", "##.##", "#...#", "....."],
@@ -55,19 +57,7 @@ def convert(bdf, overrides=None):
         glyphs[enc] = rows
     for ch, rows in (overrides or {}).items():
         glyphs[ord(ch)] = [[1 if c == "#" else 0 for c in r] for r in rows]
-    bpr = (W + 7) // 8
-    data = []
-    for c in range(FIRST, LAST + 1):
-        rows = glyphs.get(c, [[0] * W for _ in range(H)])
-        for row in rows:
-            for b in range(bpr):
-                byte = 0
-                for bit in range(8):
-                    x = b * 8 + bit
-                    if x < W and row[x]:
-                        byte |= 0x80 >> bit
-                data.append(byte)
-    return W, H, ascent, data
+    return W, H, ascent, {c: glyphs.get(c, [[0] * W for _ in range(H)]) for c in range(FIRST, LAST + 1)}
 
 
 def c_array(name, data, per_line=16):
@@ -96,15 +86,28 @@ def main():
 #pragma once
 #include "lgfx_config.h"
 
-// Zeichenbereich (erstes, letztes Zeichen, unbenutzt) wie glcd_fontinfo_t
-static const uint8_t SPLEEN_INFO[] = {%d, %d, 0};
-""" % (FIRST, LAST)]
+"""]
     objs = []
-    for fname, cname, oname in (("spleen-5x8.bdf", "spleen5x8_bits", "SPLEEN_5X8"),
-                                ("spleen-8x16.bdf", "spleen8x16_bits", "SPLEEN_8X16")):
-        W, H, asc, data = convert(load(fname, folder), OVERRIDES_5X8 if fname == "spleen-5x8.bdf" else None)
-        out.append(f"\n// {fname}: {W} x {H}, Grundlinie {asc}\n" + c_array(cname, data))
-        objs.append(f"static const lgfx::FixedBMPfont {oname}({cname}, SPLEEN_INFO, {W}, {H}, {asc});")
+    for fname, base, oname, wide in (("spleen-5x8.bdf", "spleen5x8", "SPLEEN_5X8", {"M": 6, "W": 6}),
+                                     ("spleen-8x16.bdf", "spleen8x16", "SPLEEN_8X16", {})):
+        W, H, asc, glyphs = convert(load(fname, folder), OVERRIDES_5X8 if fname == "spleen-5x8.bdf" else None)
+        bits, glyph_rows = [], []
+        for c in range(FIRST, LAST + 1):
+            offset = len(bits) // 8
+            for row in glyphs[c]:
+                bits.extend(row)
+            while len(bits) % 8:
+                bits.append(0)
+            adv = wide.get(chr(c), W)
+            glyph_rows.append(f"  {{{offset:5d}, {W}, {H}, {adv}, 0, {-asc}}},   // '{chr(c)}'" if chr(c) not in "\\'" else
+                              f"  {{{offset:5d}, {W}, {H}, {adv}, 0, {-asc}}},")
+        data = [int("".join(map(str, bits[i:i + 8])), 2) for i in range(0, len(bits), 8)]
+        out.append(f"\n// {fname}: {W} x {H}, Grundlinie {asc}" +
+                   (f", breiter Vorschub: {', '.join(f'{k}={v}' for k, v in wide.items())}" if wide else "") +
+                   "\n" + c_array(base + "_bitmap", data) +
+                   f"static const lgfx::GFXglyph {base}_glyphs[] PROGMEM = {{\n" + "\n".join(glyph_rows) + "\n};\n")
+        objs.append(f"static const lgfx::GFXfont {oname}((uint8_t*){base}_bitmap, (lgfx::GFXglyph*){base}_glyphs, "
+                    f"{FIRST}, {LAST}, {H});")
     out.append("\n" + "\n".join(objs) + "\n")
     path = os.path.join(os.path.dirname(__file__), "..", "mini_cpu", "spleen_fonts.h")
     open(path, "w").write("".join(out))

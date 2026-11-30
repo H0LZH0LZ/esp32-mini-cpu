@@ -13,17 +13,35 @@
 #ifndef PROGMEM
 #define PROGMEM
 #endif
-// Schriften im Format von LovyanGFX FixedBMPfont (zeilenweise, höchstes Bit
-// links) – so nutzt die Emulation dieselben Daten wie die Firmware
-// (mini_cpu/spleen_fonts.h). Zeichenbereich in info[0..1].
+// Schriften im Format von LovyanGFX/Adafruit GFXfont (Bits je Zeichen fortlaufend,
+// höchstes Bit zuerst, eigener Vorschub je Zeichen) – so nutzt die Emulation
+// dieselben Daten wie die Firmware (mini_cpu/spleen_fonts.h).
 namespace lgfx {
 struct IFont {};
-struct FixedBMPfont : IFont {
-  const uint8_t* table;
-  const uint8_t* info;
-  uint8_t width, height, baseline;
-  constexpr FixedBMPfont(const void* tbl, const uint8_t* inf, uint8_t w, uint8_t h, uint8_t bl)
-      : table(static_cast<const uint8_t*>(tbl)), info(inf), width(w), height(h), baseline(bl) {}
+struct GFXglyph {
+  uint32_t bitmapOffset;
+  uint8_t  width, height;
+  uint8_t  xAdvance;
+  int8_t   xOffset, yOffset;
+};
+struct GFXfont : IFont {
+  uint8_t*  bitmap;
+  GFXglyph* glyph;
+  uint16_t  first, last;
+  uint8_t   yAdvance;
+  int8_t    above = 0;   // größte Höhe über der Grundlinie (wie getDefaultMetric)
+  uint8_t   height = 0;  // Gesamthöhe aller Zeichen
+  GFXfont(uint8_t* bm, GFXglyph* gl, uint16_t f, uint16_t l, uint8_t ya)
+      : bitmap(bm), glyph(gl), first(f), last(l), yAdvance(ya) {
+    int below = 0;
+    for (int c = 0; c <= last - first; c++) {
+      const int ab = -glyph[c].yOffset, bb = glyph[c].height - ab;
+      if (ab > above) above = int8_t(ab);
+      if (bb > below) below = bb;
+    }
+    height = uint8_t(above + below);
+  }
+  const GFXglyph* get(uint16_t c) const { return (c < first || c > last) ? nullptr : &glyph[c - first]; }
 };
 }  // namespace lgfx
 
@@ -69,24 +87,37 @@ public:
   }
 
   // ---- Text ---------------------------------------------------------------
-  void setFont(const lgfx::FixedBMPfont* f) { font_ = f; }
+  void setFont(const lgfx::GFXfont* f) { font_ = f; }
   void setTextSize(float s) { size_ = s; }
   void setTextDatum(textdatum_t d) { datum_ = d; }
   void setTextColor(uint32_t fg) { fore_ = back_ = fg; }
   void setTextColor(uint32_t fg, uint32_t bg) { fore_ = fg; back_ = bg; }
 
+  // Textbreite wie LovyanGFX text_width (Summe der Vorschübe)
+  int32_t textWidth(const char* str) const {
+    const int32_t sx = int32_t(65536 * size_);
+    int32_t left = 0, right = 0;
+    for (const char* p = str; *p; p++) {
+      if (uint8_t(*p) < 0x20) continue;
+      const lgfx::GFXglyph* g = font_->get(uint8_t(*p));
+      if (!g) g = font_->get(0x20);
+      const int32_t adv = (g->xAdvance * sx) >> 16, xo = (g->xOffset * sx) >> 16;
+      const int32_t wd = ((g->width * sx) >> 16) + xo;
+      right = left + (adv > wd ? adv : wd);
+      left += adv;
+    }
+    return right;
+  }
+
   int32_t drawString(const char* str, int32_t x, int32_t y) {
     const int32_t sx = int32_t(65536 * size_);
     const int32_t sy = sx;
-    const int32_t cw = (font_->width * sx) >> 16;
-    int32_t n = 0;
-    for (const char* p = str; *p; p++) if (uint8_t(*p) >= 0x20) n++;
-    const int32_t cwidth  = n * cw;
+    const int32_t cwidth  = textWidth(str);
     const int32_t cheight = (font_->height * sy) >> 16;
 
     if (datum_ & middle_left)        y -= cheight >> 1;
     else if (datum_ & bottom_left)   y -= cheight;
-    else if (datum_ & baseline_left) y -= (font_->baseline * sy) >> 16;
+    else if (datum_ & baseline_left) y -= (font_->above * sy) >> 16;
     if (datum_ & top_center)         x -= cwidth >> 1;
     else if (datum_ & top_right)     x -= cwidth;
 
@@ -287,18 +318,21 @@ private:
     if (dlen) { if (steep) writeFillRect(y0, xs, 1, dlen); else writeFillRect(xs, y0, dlen, 1); }
   }
 
-  // Zeichen wie LovyanGFX FixedBMPfont::drawChar (draw_char_bmp, ohne Hintergrund)
+  // Zeichen wie LovyanGFX GFXfont::drawChar (ohne Hintergrund). y ist die Oberkante
+  // der Textzeile; die Zeichen liegen relativ zur Grundlinie (above).
   int32_t drawChar(int32_t x, int32_t y, uint16_t c, int32_t sx, int32_t sy) {
-    const lgfx::FixedBMPfont& f = *font_;
-    const int32_t adv = (f.width * sx) >> 16;
-    if (c < f.info[0] || c > f.info[1]) return adv;
-    const int bpr = (f.width + 7) >> 3;
-    const uint8_t* addr = f.table + (c - f.info[0]) * bpr * f.height;
+    const lgfx::GFXglyph* g = font_->get(c);
+    if (!g) { g = font_->get(0x20); return g ? (g->xAdvance * sx) >> 16 : 0; }
+    const int32_t adv = (g->xAdvance * sx) >> 16;
+    x += (g->xOffset * sx) >> 16;
+    const int32_t yoffset = font_->above + g->yOffset;
+    const uint8_t* bm = font_->bitmap + g->bitmapOffset;
     col_ = to565(fore_);
-    for (int row = 0; row < f.height; row++) {
-      const int32_t y0 = (row * sy) >> 16, y1 = ((row + 1) * sy) >> 16;
-      for (int col = 0; col < f.width; col++) {
-        if (addr[row * bpr + (col >> 3)] & (0x80 >> (col & 7))) {
+    int bit = 0;
+    for (int row = 0; row < g->height; row++) {
+      const int32_t y0 = ((row + yoffset) * sy) >> 16, y1 = ((row + 1 + yoffset) * sy) >> 16;
+      for (int col = 0; col < g->width; col++, bit++) {
+        if (bm[bit >> 3] & (0x80 >> (bit & 7))) {
           const int32_t x0 = (col * sx) >> 16, x1 = ((col + 1) * sx) >> 16;
           writeFillRect(x + x0, y + y0, x1 - x0, y1 - y0);
         }
@@ -310,7 +344,7 @@ private:
   uint16_t* buf_ = nullptr;
   int32_t w_ = 0, h_ = 0, clipR_ = 0, clipB_ = 0;
   uint16_t col_ = 0;
-  const lgfx::FixedBMPfont* font_ = nullptr;
+  const lgfx::GFXfont* font_ = nullptr;
   float size_ = 1;
   textdatum_t datum_ = top_left;
   uint32_t fore_ = 0xFFFFFF, back_ = 0xFFFFFF;

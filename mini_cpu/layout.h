@@ -73,8 +73,7 @@ constexpr int ROW3_Y = 104, ROW3_H = 28;  // CU, B
 constexpr int CU_IDLE1_Y = 6,  CU_IDLE2_Y = 16;                   // nur "CONTROL UNIT"
 constexpr int LABEL_DX = 4, LABEL_DY = 4;   // kleine Beschriftung oben links in PC, A, B, IR, CU
 constexpr int CU_OP_Y = 16;                                        // Operation (darüber "CU" oben links)
-constexpr int FONT_W = 5;                                          // Zeichenbreite Spleen 5x8
-constexpr int CU_OP_CHAR_W = FONT_W;
+constexpr int FONT_W = 5;                                          // Vorschub Spleen 5x8 (M/W: 6)
 
 // MAR: kleiner Kasten auf der ADDR-Leitung zwischen RAM und Chip
 constexpr int MAR_X = 71, MAR_Y = 33, MAR_W = 23, MAR_H = 22;
