@@ -11,14 +11,18 @@ RAM, Register, ALU und Ausgabe, Schritt für Schritt (TICK → PC → FETCH → 
 
 ![Animation: Die Mini-CPU rechnet Zweierpotenzen (vom Board aufgenommen, Echtzeit)](docs/mini_cpu.gif)
 
-### [▶ Direkt im Browser auf das Board flashen](https://h0lzh0lz.github.io/esp32-mini-cpu/)
-Board per USB anstecken, Seite in Chrome oder Edge öffnen, Knopf drücken – fertig.
-Die Seite erkennt ESP32-S3 und ESP32-C6 selbst (ESP Web Tools, WebSerial).
-
-**Ohne Board ausprobieren:** Auf derselben Seite läuft die Firmware als Emulation im
-Browser (WebAssembly, derselbe Code wie auf dem Board). Unter dem Display gibt es Pause,
-Einzelschritt, Nächster Schritt, Zeitlupe und die Programmwahl; ein Klick aufs Display
-öffnet das Vollbild, dort läuft die CPU ohne Knöpfe im gewählten Tempo weiter.
+### Links & Dokumente
+- **[Projektseite](https://h0lzh0lz.github.io/esp32-mini-cpu/)** – Überblick und komplette
+  Dokumentation im Browser, mit der laufenden CPU zum Ausprobieren
+- **[Ohne Board ausprobieren](https://h0lzh0lz.github.io/esp32-mini-cpu/)** – die Firmware läuft
+  als Emulation auf der Projektseite (WebAssembly, derselbe Code wie auf dem Board): Pause,
+  Einzelschritt, Nächster Schritt, Zeitlupe, Programmwahl und Vollbild per Klick aufs Display
+- **[Firmware installieren](https://h0lzh0lz.github.io/esp32-mini-cpu/#kap2)** – direkt im Browser
+  auf das Board schreiben (Chrome/Edge am PC), ohne Arduino-Software · erkennt ESP32-S3 und
+  ESP32-C6 selbst
+- **[Bausteine](#die-bausteine-der-cpu)** und **[Befehle](#die-befehle)** – was PC, MAR, IR, CU,
+  ALU … machen und welche Befehle im RAM stehen können
+- **[Hintergrund SAP-1](docs/SAP-1.md)** – T-Zustände und Abweichungen vom Original
 
 <!-- TODO: Foto vom echten Board einfügen, sobald das Ersatz-Display da ist -->
 *Foto vom Board folgt.* Weitere Screenshots: [EXECUTE](docs/screenshot_execute.png),
