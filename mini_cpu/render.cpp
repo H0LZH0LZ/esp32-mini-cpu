@@ -319,6 +319,13 @@ void Renderer::drawClock(const CpuState& s, float progress, uint32_t simNow,
     prevY = y;
   }
 
+  // Kleiner weißer Pfeil unter dem rechten Ende: Hier ("jetzt") entsteht jede
+  // steigende Flanke und wird verarbeitet (wie das Flanken-Symbol in Datenblättern)
+  {
+    const int ax = CLK_WAVE_X1, tip = CLK_WAVE_LO + CLK_EDGE_ARROW_GAP;
+    g_.fillTriangle(ax, tip, ax - 2, tip + 3, ax + 2, tip + 3, C::VALUE);
+  }
+
   // Betriebsart rechts oben einblenden
   const char* mode = ui.singleStep ? "STEP" : (ui.paused ? "PAUSE" : nullptr);
   if (mode) {

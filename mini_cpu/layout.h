@@ -38,6 +38,7 @@ constexpr int CLK_WAVE_X1  = 316;
 constexpr int CLK_WAVE_HI  = 4;    // y der High-Linie
 constexpr int CLK_WAVE_LO  = 13;   // y der Low-Linie
 constexpr int CLK_VISIBLE_STEPS = 8;
+constexpr int CLK_EDGE_ARROW_GAP = 2;   // weißer Pfeil 2 px unter der Low-Linie am rechten Wellenende
 constexpr int CLK_WAVE_X0_SAP = CLK_LABEL_X + CLK_LABEL_W + 6;          // Welle beginnt rechts von "CLOCK"
 
 // ---------------------------------------------------------------- RAM (links)
