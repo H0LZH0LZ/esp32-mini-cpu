@@ -12,12 +12,12 @@ RAM, Register, ALU und Ausgabe, Schritt für Schritt (TICK → PC → FETCH → 
 ![Animation: Die Mini-CPU rechnet Zweierpotenzen (vom Board aufgenommen, Echtzeit)](docs/mini_cpu.gif)
 
 ### Links & Dokumente
-- **[Projektseite](https://h0lzh0lz.github.io/esp32-mini-cpu/)** – Überblick und komplette
+- **[Projektseite](https://h0lzh0lz.github.io/esp32-mini-cpu/?lang=de)** – Überblick und komplette
   Dokumentation im Browser, mit der laufenden CPU zum Ausprobieren
-- **[Ohne Board ausprobieren](https://h0lzh0lz.github.io/esp32-mini-cpu/)** – die Firmware läuft
+- **[Ohne Board ausprobieren](https://h0lzh0lz.github.io/esp32-mini-cpu/?lang=de)** – die Firmware läuft
   als Emulation auf der Projektseite (WebAssembly, derselbe Code wie auf dem Board): Pause,
   Einzelschritt, Nächster Schritt, Zeitlupe, Programmwahl und Vollbild per Klick aufs Display
-- **[Firmware installieren](https://h0lzh0lz.github.io/esp32-mini-cpu/#kap2)** – direkt im Browser
+- **[Firmware installieren](https://h0lzh0lz.github.io/esp32-mini-cpu/?lang=de#kap2)** – direkt im Browser
   auf das Board schreiben (Chrome/Edge am PC), ohne Arduino-Software · erkennt ESP32-S3 und
   ESP32-C6 selbst
 - **[Bausteine](#die-bausteine-der-cpu)** und **[Befehle](#die-befehle)** – was PC, MAR, IR, CU,

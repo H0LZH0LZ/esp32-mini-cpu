@@ -253,7 +253,8 @@ Danach die Zeitlupe mit `Z` wieder ausschalten.
 ## Arbeitsweise
 - Kleine Schritte, nach jedem lauffähigen Stand committen und pushen (Commit-Messages auf Deutsch).
 - **Doku zweisprachig:** `README.md` (Deutsch) + `README.en.md`, `docs/SAP-1.md` + `docs/SAP-1.en.md`,
-  Web-Flasher-Seite mit DE/EN-Umschalter (`data-l="de"` / `data-l="en"`). Bei jeder inhaltlichen
+  Web-Flasher-Seite mit DE/EN-Umschalter (`data-l="de"` / `data-l="en"`, `?lang=de` / `?lang=en` in der URL
+  erzwingt die Sprache; README.md verlinkt mit `?lang=de`, README.en.md mit `?lang=en`). Bei jeder inhaltlichen
   Änderung beide Sprachen anpassen. Code-Kommentare und Serial-Texte bleiben Deutsch.
 - GitHub-Repo: `H0LZH0LZ/esp32-mini-cpu` (früher `esp32c6-mini-cpu`, alte Links leiten weiter).
 - **Web-Design** wie https://h0lzh0lz.github.io/ESP32_OscilloscopeClock/ (gleiche CSS-Variablen,

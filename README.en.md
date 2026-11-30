@@ -12,12 +12,12 @@ program live – clock, program counter, RAM, registers, ALU and output, step by
 ![Animation: the mini CPU computing powers of two (captured from the board, real time)](docs/mini_cpu.gif)
 
 ### Links & documents
-- **[Project page](https://h0lzh0lz.github.io/esp32-mini-cpu/)** – overview and complete
+- **[Project page](https://h0lzh0lz.github.io/esp32-mini-cpu/?lang=en)** – overview and complete
   documentation in the browser, with the running CPU to try out
-- **[Try it without a board](https://h0lzh0lz.github.io/esp32-mini-cpu/)** – the firmware runs as
+- **[Try it without a board](https://h0lzh0lz.github.io/esp32-mini-cpu/?lang=en)** – the firmware runs as
   an emulation on the project page (WebAssembly, the same code as on the board): pause,
   single step, next step, slow motion, program choice and fullscreen by clicking the display
-- **[Install the firmware](https://h0lzh0lz.github.io/esp32-mini-cpu/#kap2)** – write it to the
+- **[Install the firmware](https://h0lzh0lz.github.io/esp32-mini-cpu/?lang=en#kap2)** – write it to the
   board right from the browser (Chrome/Edge on a PC), no Arduino software needed · detects
   ESP32-S3 and ESP32-C6 automatically
 - **[Building blocks](#the-building-blocks-of-the-cpu)** and **[Instructions](#the-instructions)** –

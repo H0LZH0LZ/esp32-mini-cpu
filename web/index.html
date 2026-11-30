@@ -9,7 +9,8 @@
 <script>try{let m=localStorage.getItem('theme');if(m!=='light'&&m!=='dark'&&m!=='auto')m='dark';   // Standard: dunkel
  if(m!=='auto'){document.documentElement.dataset.theme=m;document.documentElement.style.colorScheme=m}
  if(localStorage.getItem('navoff')==='1')document.documentElement.classList.add('navoff');
- const l=localStorage.getItem('lang');document.documentElement.lang=l==='de'||l==='en'?l:((navigator.language||'de').slice(0,2)==='de'?'de':'en')}catch(e){}</script>
+ const l=localStorage.getItem('lang');document.documentElement.lang=l==='de'||l==='en'?l:((navigator.language||'de').slice(0,2)==='de'?'de':'en')}catch(e){}
+{const q=/[?&]lang=(de|en)\b/.exec(location.search);if(q)document.documentElement.lang=q[1]}   // ?lang=en aus README.en (nicht gespeichert)</script>
 <style>
 /* Design wie https://h0lzh0lz.github.io/ESP32_OscilloscopeClock/ (Kopfleiste, Karten, Menü), aber
    Akzent grau statt grün und Standard-Darstellung dunkel.
@@ -253,7 +254,8 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
 
 <div class="grp"><h2 id="downloads-h" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">Links &amp; Dokumente</span><span data-l="en">Links &amp; documents</span></h2>
 <section class="tiles">
- <a class="row" target="_blank" rel="noopener" href="https://github.com/H0LZH0LZ/esp32-mini-cpu"><span>GitHub<small class="note" data-l="de">Quellcode, Werkzeuge und Dokumentation</small><small class="note" data-l="en">Source code, tools and documentation</small></span><span>›</span></a>
+ <a class="row" target="_blank" rel="noopener" data-l="de" href="https://github.com/H0LZH0LZ/esp32-mini-cpu"><span>GitHub<small class="note">Quellcode, Werkzeuge und Dokumentation</small></span><span>›</span></a>
+ <a class="row" target="_blank" rel="noopener" data-l="en" href="https://github.com/H0LZH0LZ/esp32-mini-cpu/blob/main/README.en.md"><span>GitHub<small class="note">Source code, tools and documentation</small></span><span>›</span></a>
  <a class="row" href="#kap2"><span><span data-l="de">Firmware installieren</span><span data-l="en">Install firmware</span><small class="note" data-l="de">Direkt im Browser auf das Board schreiben – ESP32-S3 und ESP32-C6</small><small class="note" data-l="en">Write it to the board right from the browser – ESP32-S3 and ESP32-C6</small></span><span>›</span></a>
  <a class="row" target="_blank" rel="noopener" data-l="de" href="https://github.com/H0LZH0LZ/esp32-mini-cpu/blob/main/docs/SAP-1.md"><span>Hintergrund: SAP-1<small class="note">Aufbau, T-Zustände, Vergleich mit der Mini-CPU, Quellen</small></span><span>›</span></a>
  <a class="row" target="_blank" rel="noopener" data-l="en" href="https://github.com/H0LZH0LZ/esp32-mini-cpu/blob/main/docs/SAP-1.en.md"><span>Background: SAP-1<small class="note">Architecture, T-states, comparison with the mini CPU, sources</small></span><span>›</span></a>
