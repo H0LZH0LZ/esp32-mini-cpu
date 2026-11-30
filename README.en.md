@@ -131,8 +131,8 @@ with a fixed job and a fixed color. When it lights up, it is at work.
 | RAM | Random Access Memory | 16 cells of 8 bits for program and data; only the used cells are shown |
 | IR | Instruction Register | Holds the instruction being executed: as text at the top, as a bit pattern below |
 | CU | Control Unit | Reads the opcode in the IR and switches on the right building blocks step by step |
-| A | Accumulator | The main register: loaded values and every result end up here |
-| B | Register B | Helper register for the second value of a calculation |
+| A | Register A | Stores a value (8 bits) for the calculation in the ALU; loaded with `LDA` |
+| B | Register B | Stores a value (8 bits) for the calculation in the ALU; loaded with `LDB` |
 | ALU | Arithmetic Logic Unit | Calculates with A and B; the mini CPU can add, the result goes back into A |
 | OUT | Output register | Shows a value to the outside world, as a number and as a bit pattern |
 | ADDR / DATA | Address bus / data bus | Lines between CPU and RAM: the address on ADDR, the content on DATA |

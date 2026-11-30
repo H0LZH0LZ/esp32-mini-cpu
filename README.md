@@ -129,8 +129,8 @@ Baustein mit einer festen Aufgabe und einer festen Farbe. Leuchtet er, ist er ge
 | RAM | Random Access Memory, Arbeitsspeicher | 16 Zellen mit je 8 Bit für Programm und Daten; angezeigt werden nur die belegten Zellen |
 | IR | Instruction Register, Befehlsregister | Hält den Befehl, der gerade ausgeführt wird: oben als Text, unten als Bitmuster |
 | CU | Control Unit, Steuerwerk | Liest den Opcode im IR und schaltet Schritt für Schritt die richtigen Bausteine ein |
-| A | Akkumulator | Das Hauptregister: Hier landen geladene Werte und jedes Rechenergebnis |
-| B | Register B | Hilfsregister für den zweiten Wert einer Rechnung |
+| A | Register A | Speichert einen Wert (8 Bit) für die Rechnung in der ALU; wird mit `LDA` geladen |
+| B | Register B | Speichert einen Wert (8 Bit) für die Rechnung in der ALU; wird mit `LDB` geladen |
 | ALU | Arithmetic Logic Unit, Rechenwerk | Rechnet mit A und B; die Mini-CPU kann addieren, das Ergebnis geht zurück nach A |
 | OUT | Output Register, Ausgaberegister | Zeigt einen Wert nach außen, als Zahl und als Bitmuster |
 | ADDR / DATA | Adressbus / Datenbus | Leitungen zwischen CPU und RAM: auf ADDR die Adresse, auf DATA der Inhalt |

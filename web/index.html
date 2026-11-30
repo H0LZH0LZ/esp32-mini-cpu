@@ -351,8 +351,8 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
    <tr><td><span class="sw" style="background:#FFC21F"></span>RAM</td><td>Random Access Memory, Arbeitsspeicher</td><td>16 Zellen mit je 8 Bit. Darin stehen das Programm und die Daten. Angezeigt werden nur die belegten Zellen.</td></tr>
    <tr><td><span class="sw" style="background:#3A7BFF"></span>IR</td><td>Instruction Register, Befehlsregister</td><td>Hält den Befehl, der gerade ausgeführt wird: oben als Text, unten als Bitmuster (Opcode gelb, Operand heller).</td></tr>
    <tr><td><span class="sw" style="background:#FF9A1F"></span>CU</td><td>Control Unit, Steuerwerk</td><td>Liest den Opcode im IR und schaltet Schritt für Schritt die richtigen Bausteine ein. Zeigt an, welche Operation sie gerade steuert.</td></tr>
-   <tr><td><span class="sw" style="background:#A050FF"></span>A</td><td>Akkumulator</td><td>Das Hauptregister. Hier landen geladene Werte und jedes Rechenergebnis.</td></tr>
-   <tr><td><span class="sw" style="background:#A050FF"></span>B</td><td>Register B</td><td>Hilfsregister für den zweiten Wert einer Rechnung.</td></tr>
+   <tr><td><span class="sw" style="background:#A050FF"></span>A</td><td>Register A</td><td>Speichert einen Wert (8 Bit) für die Rechnung in der ALU. Wird mit <code>LDA</code> geladen.</td></tr>
+   <tr><td><span class="sw" style="background:#A050FF"></span>B</td><td>Register B</td><td>Speichert einen Wert (8 Bit) für die Rechnung in der ALU. Wird mit <code>LDB</code> geladen.</td></tr>
    <tr><td><span class="sw" style="background:#4CFF3A"></span>ALU</td><td>Arithmetic Logic Unit, Rechenwerk</td><td>Rechnet mit A und B. Die Mini-CPU kann addieren (A + B), das Ergebnis geht zurück nach A.</td></tr>
    <tr><td><span class="sw" style="background:#FFE020"></span>OUT</td><td>Output Register, Ausgaberegister</td><td>Zeigt einen Wert nach außen, als Zahl und als Bitmuster.</td></tr>
    <tr><td>ADDR / DATA</td><td>Adressbus / Datenbus</td><td>Die Leitungen zwischen CPU und RAM: auf ADDR läuft die Adresse, auf DATA der Inhalt. Innen verbindet ein interner Bus die Register.</td></tr>
@@ -371,8 +371,8 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
    <tr><td><span class="sw" style="background:#FFC21F"></span>RAM</td><td>Random Access Memory</td><td>16 cells of 8 bits each. It holds the program and the data. Only the used cells are shown.</td></tr>
    <tr><td><span class="sw" style="background:#3A7BFF"></span>IR</td><td>Instruction Register</td><td>Holds the instruction being executed: as text at the top, as a bit pattern below (opcode yellow, operand lighter).</td></tr>
    <tr><td><span class="sw" style="background:#FF9A1F"></span>CU</td><td>Control Unit</td><td>Reads the opcode in the IR and switches on the right building blocks step by step. Shows which operation it is controlling.</td></tr>
-   <tr><td><span class="sw" style="background:#A050FF"></span>A</td><td>Accumulator</td><td>The main register. Loaded values and every result end up here.</td></tr>
-   <tr><td><span class="sw" style="background:#A050FF"></span>B</td><td>Register B</td><td>Helper register for the second value of a calculation.</td></tr>
+   <tr><td><span class="sw" style="background:#A050FF"></span>A</td><td>Register A</td><td>Stores a value (8 bits) for the calculation in the ALU. Loaded with <code>LDA</code>.</td></tr>
+   <tr><td><span class="sw" style="background:#A050FF"></span>B</td><td>Register B</td><td>Stores a value (8 bits) for the calculation in the ALU. Loaded with <code>LDB</code>.</td></tr>
    <tr><td><span class="sw" style="background:#4CFF3A"></span>ALU</td><td>Arithmetic Logic Unit</td><td>Calculates with A and B. The mini CPU can add (A + B); the result goes back into A.</td></tr>
    <tr><td><span class="sw" style="background:#FFE020"></span>OUT</td><td>Output register</td><td>Shows a value to the outside world, as a number and as a bit pattern.</td></tr>
    <tr><td>ADDR / DATA</td><td>Address bus / data bus</td><td>The lines between CPU and RAM: the address travels on ADDR, the content on DATA. Inside, an internal bus connects the registers.</td></tr>
