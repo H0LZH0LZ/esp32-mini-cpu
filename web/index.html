@@ -79,7 +79,6 @@ section{background:var(--card);border:1px solid var(--line);border-radius:var(--
 .emubar .eg{display:flex;flex-direction:column;gap:4px;min-width:0}
 .emubar .run{flex:2 1 360px}
 .emubar .prog{flex:1 1 220px}
-.emubar .con{flex:0 1 150px}
 .emubar .cap{font:600 11px/1.2 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 .emubar .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
 .emubar button{display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 10px;
@@ -94,7 +93,7 @@ section{background:var(--card);border:1px solid var(--line);border-radius:var(--
 .emubar button:disabled{opacity:.4;cursor:default;background:var(--card2)}
 .emuhint{margin:8px 0 0!important;font-size:12.5px!important}
 .emulog{margin-top:8px;font-size:12.5px;color:var(--mute)}
-.emulog:not(.open){display:none}   /* auf/zu über den Knopf "Serielle Konsole" und "Alle auf-/einklappen" */
+.emulog summary{cursor:pointer}   /* "Alle auf-/einklappen" schaltet sie mit (window.emuConsole) */
 .emulog pre{margin:6px 0 0;max-height:220px;overflow:auto;padding:8px;background:var(--card2);border:1px solid var(--line);border-radius:var(--rad);
  font:11.5px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--fg);white-space:pre}
 .screen.fs .fsbtn{position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:calc(env(safe-area-inset-right) + 12px);bottom:auto}
@@ -227,16 +226,12 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
     <button type="button" data-k="1" data-s="p1"><span data-l="de">Zweierpotenzen</span><span data-l="en">Powers of two</span></button>
     <button type="button" data-k="2" data-s="p2"><span data-l="de">Reel-Demo</span><span data-l="en">Reel demo</span></button>
    </div></div>
-  <div class="eg con"><span class="cap"><span data-l="de">Ausgabe</span><span data-l="en">Output</span></span>
-   <div class="seg">
-    <button type="button" id="logBtn" aria-pressed="false" aria-controls="emuLog"><span data-l="de">Serielle Konsole</span><span data-l="en">Serial console</span></button>
-   </div></div>
  </div>
  </div>
  <p class="emuhint" id="emuHint" hidden><span data-l="de">Läuft im Browser mit dem Code der Firmware (WebAssembly).
   Im Einzelschritt geht es mit „Nächster Schritt“ weiter.</span><span data-l="en">Runs in the browser on the firmware's own
   code (WebAssembly). In single-step mode, “Next step” advances.</span></p>
- <div class="emulog" id="emuLog" hidden><pre id="emuOut"></pre></div>
+ <details class="emulog" id="emuLog" hidden><summary><span data-l="de">Serielle Ausgabe</span><span data-l="en">Serial output</span></summary><pre id="emuOut"></pre></details>
  <b>ESP32 Mini CPU</b>
  <p data-l="de">Eine animierte Mini-CPU auf dem 1,47"-Display: Man sieht live, wie ein SAP-1-artiger Prozessor
   ein kleines Programm abarbeitet – Takt, Programmzähler, MAR, RAM, Register, ALU und Ausgabe, Schritt für Schritt.
