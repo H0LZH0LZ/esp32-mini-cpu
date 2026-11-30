@@ -76,7 +76,8 @@
       else if (state.pause) ex.emu_key(80);  // P: weiter
     };
 
-    let shownLines = 0;
+    let shownLines = 0, lastLed = -1;
+    const ledMax = ex.emu_led_max();
     function frame(t) {
       const dt = lastReal ? Math.min(t - lastReal, 100) : 0;
       lastReal = t;
@@ -84,6 +85,19 @@
       const p = ex.emu_frame();
       img.data.set(new Uint8ClampedArray(ex.memory.buffer, p, W * H * 4));
       ctx.putImageData(img, 0, 0);
+
+      // Rahmen um das Display in Farbe und Helligkeit der RGB-LED (wie die LED am Board):
+      // blitzt bei jedem Takt in der Phasenfarbe, dazwischen glimmt er schwach
+      const c = ex.emu_led(), r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
+      const m = Math.max(r, g, b);
+      if (c !== lastLed) {        // nur bei Änderung neu setzen
+        lastLed = c;
+        const k = Math.min(1, m / ledMax);                    // Helligkeit 0..1
+        const f = m ? 255 / m : 0;                            // Farbe auf volle Helligkeit
+        const rgb = `${Math.round(r * f)},${Math.round(g * f)},${Math.round(b * f)}`;
+        cv.style.boxShadow = `0 0 0 2px rgba(${rgb},${(0.35 + 0.65 * k).toFixed(2)}),` +
+                             `0 0 ${(3 + 14 * k).toFixed(1)}px ${(1 + 3 * k).toFixed(1)}px rgba(${rgb},${(0.15 + 0.6 * k).toFixed(2)})`;
+      }
 
       if (totalLines !== shownLines) {
         const atEnd = out.scrollTop + out.clientHeight >= out.scrollHeight - 4;
