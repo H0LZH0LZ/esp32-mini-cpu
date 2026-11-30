@@ -118,6 +118,56 @@ prints every phase, e.g.
 
 Code comments and serial help texts are in German.
 
+## The building blocks of the CPU
+The mini CPU is a complete little 8-bit computer. Every box on the display is a building block
+with a fixed job and a fixed color. When it lights up, it is at work.
+
+| Short | Name | Job |
+|---|---|---|
+| CPU | Central Processing Unit, processor | Everything inside the white frame with the pins: control unit, registers and arithmetic unit together |
+| CLOCK | Clock | The heartbeat: with every clock edge the CPU moves one step on. The wave at the top shows the last ticks, T1–T6 the current step of the instruction |
+| PC | Program Counter | Remembers the address of the next instruction in RAM and then counts up by one (0–15). A jump (`JMP`) sets it to a new value |
+| MAR | Memory Address Register | Holds the address at which RAM is being read or written |
+| RAM | Random Access Memory | 16 cells of 8 bits for program and data; only the used cells are shown |
+| IR | Instruction Register | Holds the instruction being executed: as text at the top, as a bit pattern below |
+| CU | Control Unit | Reads the opcode in the IR and switches on the right building blocks step by step |
+| A | Accumulator | The main register: loaded values and every result end up here |
+| B | Register B | Helper register for the second value of a calculation |
+| ALU | Arithmetic Logic Unit | Calculates with A and B; the mini CPU can add, the result goes back into A |
+| OUT | Output register | Shows a value to the outside world, as a number and as a bit pattern |
+| ADDR / DATA | Address bus / data bus | Lines between CPU and RAM: the address on ADDR, the content on DATA |
+
+The colored boxes travelling along the lines are data packets: they show which value is being
+copied from where to where.
+
+## The instructions
+A program is a sequence of instructions in RAM, starting at address 0. Every instruction is one byte:
+```
+0001 0101     = LDA 5
+│    └─ operand: with what? (number or address 0–15) → 5
+└────── opcode:  what?                               → LDA
+```
+
+| Instruction | Opcode | Effect |
+|---|---|---|
+| `NOP` | 0000 | Do nothing |
+| `LDA n` | 0001 | A = n (load the number 0–15 directly) |
+| `LDB n` | 0010 | B = n |
+| `ADD` | 0011 | A = A + B |
+| `OUT` | 0100 | OUT = A (show the value) |
+| `JMP n` | 0101 | PC = n – continue at address n next |
+| `STA addr` | 0110 | RAM[addr] = A (store A in memory) |
+| `ADD addr` | 0111 | B = RAM[addr], then A = A + B |
+
+Besides instructions, RAM can also hold plain **data**, shown in light blue as `F =  16`
+(address F, value 16). `STA` and `ADD addr` read and write such cells.
+
+**How every instruction runs:** the PC sends its address to the MAR (PC), RAM delivers the
+instruction to the IR (FETCH), the CU reads the opcode (DECODE) and executes it in one to three
+steps (EXECUTE). Then the PC points to the next instruction (PC + 1) or to the jump target (JUMP).
+All values have 8 bits (0–255); if a sum gets larger, the display shows OVERFLOW and restarts.
+How this differs from the real SAP-1: [docs/SAP-1.en.md](docs/SAP-1.en.md).
+
 ## Programs
 **1 – Powers of two (default):** OUT shows 1, 2, 4, … 128, and a single 1 moves to the
 left in the binary value. 128 + 128 no longer fits into 8 bits → OVERFLOW, restart.

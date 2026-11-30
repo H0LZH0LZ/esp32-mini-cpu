@@ -116,6 +116,56 @@ Konsole erscheint jede Phase, z. B.
 - **Start:** `DEFAULT_PROGRAM` und `DEFAULT_MODE` in `mini_cpu/config.h`
 - **Überlauf:** `RESTART_ON_OVERFLOW` in `mini_cpu/config.h`
 
+## Die Bausteine der CPU
+Die Mini-CPU ist ein kompletter kleiner Rechner mit 8 Bit. Jeder Kasten auf dem Display ist ein
+Baustein mit einer festen Aufgabe und einer festen Farbe. Leuchtet er, ist er gerade an der Arbeit.
+
+| Kürzel | Name | Aufgabe |
+|---|---|---|
+| CPU | Central Processing Unit, Prozessor | Alles im weißen Rahmen mit den Pins: Steuerwerk, Register und Rechenwerk zusammen |
+| CLOCK | Takt | Der Herzschlag: Mit jeder Taktflanke geht die CPU einen Schritt weiter. Die Welle oben zeigt die letzten Takte, T1–T6 den aktuellen Schritt im Befehl |
+| PC | Program Counter, Befehlszähler | Merkt sich die Adresse des nächsten Befehls im RAM und zählt danach eins weiter (0–15). Ein Sprung (`JMP`) setzt ihn neu |
+| MAR | Memory Address Register, Adressregister | Hält die Adresse, an der der RAM gerade gelesen oder beschrieben wird |
+| RAM | Random Access Memory, Arbeitsspeicher | 16 Zellen mit je 8 Bit für Programm und Daten; angezeigt werden nur die belegten Zellen |
+| IR | Instruction Register, Befehlsregister | Hält den Befehl, der gerade ausgeführt wird: oben als Text, unten als Bitmuster |
+| CU | Control Unit, Steuerwerk | Liest den Opcode im IR und schaltet Schritt für Schritt die richtigen Bausteine ein |
+| A | Akkumulator | Das Hauptregister: Hier landen geladene Werte und jedes Rechenergebnis |
+| B | Register B | Hilfsregister für den zweiten Wert einer Rechnung |
+| ALU | Arithmetic Logic Unit, Rechenwerk | Rechnet mit A und B; die Mini-CPU kann addieren, das Ergebnis geht zurück nach A |
+| OUT | Output Register, Ausgaberegister | Zeigt einen Wert nach außen, als Zahl und als Bitmuster |
+| ADDR / DATA | Adressbus / Datenbus | Leitungen zwischen CPU und RAM: auf ADDR die Adresse, auf DATA der Inhalt |
+
+Die bunten Kästchen, die über die Leitungen wandern, sind Datenpakete: Sie zeigen, welcher
+Wert gerade von wo nach wo kopiert wird.
+
+## Die Befehle
+Ein Programm ist eine Folge von Befehlen im RAM, ab Adresse 0. Jeder Befehl ist ein Byte:
+```
+0001 0101     = LDA 5
+│    └─ Operand: womit? (Zahl oder Adresse 0–15) → 5
+└────── Opcode:  was?                           → LDA
+```
+
+| Befehl | Opcode | Wirkung |
+|---|---|---|
+| `NOP` | 0000 | Nichts tun |
+| `LDA n` | 0001 | A = n (Zahl 0–15 direkt laden) |
+| `LDB n` | 0010 | B = n |
+| `ADD` | 0011 | A = A + B |
+| `OUT` | 0100 | OUT = A (Wert anzeigen) |
+| `JMP n` | 0101 | PC = n – als Nächstes geht es bei Adresse n weiter |
+| `STA addr` | 0110 | RAM[addr] = A (A im Speicher ablegen) |
+| `ADD addr` | 0111 | B = RAM[addr], dann A = A + B |
+
+Neben Befehlen kann der RAM auch reine **Daten** enthalten, im Display hellblau als
+`F =  16` (Adresse F, Wert 16). `STA` und `ADD addr` lesen und schreiben solche Zellen.
+
+**So läuft jeder Befehl ab:** Der PC schickt seine Adresse in den MAR (PC), der RAM liefert den
+Befehl ins IR (FETCH), die CU liest den Opcode (DECODE) und führt ihn in einem bis drei Schritten
+aus (EXECUTE). Dann zeigt der PC auf den nächsten Befehl (PC + 1) oder auf das Sprungziel (JUMP).
+Alle Werte haben 8 Bit (0–255); wird eine Summe größer, zeigt das Display OVERFLOW und startet
+neu. Wie sich das vom echten SAP-1 unterscheidet: [docs/SAP-1.md](docs/SAP-1.md).
+
 ## Programme der Mini-CPU
 **1 – Zweierpotenzen (Standard):** OUT zeigt 1, 2, 4, … 128, im Binärwert wandert eine 1
 nach links. 128 + 128 passt nicht mehr in 8 Bit → OVERFLOW, Neustart.

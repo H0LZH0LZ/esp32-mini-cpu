@@ -243,6 +243,10 @@ Danach die Zeitlupe mit `Z` wieder ausschalten.
 - Lokal bauen und testen: `ARDUINO_CLI=… BUILD_PREFIX="$TEMP/" bash tools/build_web.sh`,
   dann `site/` z. B. mit `python -m http.server` auf localhost ausliefern.
 - Die Teile + Offsets wurden am C6 per esptool (erase + write) geprüft: Board startet.
+- Abschnitte der Seite: 1 Boards, 2 Firmware installieren, 3 Bedienung, 4 Die Bausteine der CPU
+  (Hardware-Begriffe mit Farbkästchen), 5 Die Befehle (Befehlsformat, Opcodes, Ablauf), 6 Programme,
+  7 Herkunft und Lizenzen. Die Abschnitte 4/5 stehen gleich auch in README/README.en vor „Programme“;
+  bei Änderungen am Befehlssatz mitpflegen.
 
 ## Arbeitsweise
 - Kleine Schritte, nach jedem lauffähigen Stand committen und pushen (Commit-Messages auf Deutsch).

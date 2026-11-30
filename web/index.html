@@ -127,6 +127,7 @@ html.fslock,html.fslock body{overflow:hidden}
 .doc .step{display:flex;gap:10px;margin:10px 0}
 .doc .step b.n{flex:none;width:24px;height:24px;border-radius:var(--rad);background:var(--acc);color:var(--accfg);display:flex;align-items:center;justify-content:center;font-size:12px}
 .doc .small{font-size:12.5px;color:var(--mute)}
+.doc .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 kbd{font:600 12px var(--sans);border:1px solid var(--line);border-bottom-width:2px;border-radius:var(--rad);padding:0 5px;background:var(--card2)}
 
 /* Firmware im Browser installieren (ESP Web Tools) */
@@ -185,8 +186,10 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
  <a href="#kap1"><span data-l="de">1 Unterstützte Boards</span><span data-l="en">1 Supported boards</span></a>
  <a href="#kap2"><span data-l="de">2 Firmware installieren</span><span data-l="en">2 Installing the firmware</span></a>
  <a href="#kap3"><span data-l="de">3 Bedienung</span><span data-l="en">3 Operation</span></a>
- <a href="#kap4"><span data-l="de">4 Programme</span><span data-l="en">4 Programs</span></a>
- <a href="#kap5"><span data-l="de">5 Herkunft und Lizenzen</span><span data-l="en">5 Origin and licences</span></a>
+ <a href="#kap4"><span data-l="de">4 Die Bausteine der CPU</span><span data-l="en">4 The building blocks of the CPU</span></a>
+ <a href="#kap5"><span data-l="de">5 Die Befehle</span><span data-l="en">5 The instructions</span></a>
+ <a href="#kap6"><span data-l="de">6 Programme</span><span data-l="en">6 Programs</span></a>
+ <a href="#kap7"><span data-l="de">7 Herkunft und Lizenzen</span><span data-l="en">7 Origin and licences</span></a>
 </nav>
 <div id="shade"></div>
 
@@ -324,10 +327,110 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
  </div>
 </section></div>
 
-<div class="grp"><h2 id="kap4" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">4 Programme</span><span data-l="en">4 Programs</span></h2>
+<div class="grp"><h2 id="kap4" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">4 Die Bausteine der CPU</span><span data-l="en">4 The building blocks of the CPU</span></h2>
 <section class="doc">
  <div data-l="de">
-  <h3>4.1 Zweierpotenzen (Standard)</h3>
+  <p>Die Mini-CPU ist ein kompletter kleiner Rechner mit 8 Bit. Jeder Kasten auf dem Display ist ein Baustein mit
+   einer festen Aufgabe und einer festen Farbe. Leuchtet er, ist er gerade an der Arbeit.</p>
+  <div class="tw"><table>
+   <tr><th>Kürzel</th><th>Name</th><th>Aufgabe</th></tr>
+   <tr><td>CPU</td><td>Central Processing Unit, Prozessor</td><td>Alles im weißen Rahmen mit den Pins: Steuerwerk, Register und Rechenwerk zusammen.</td></tr>
+   <tr><td>CLOCK</td><td>Takt</td><td>Der Herzschlag. Mit jeder Taktflanke geht die CPU einen Schritt weiter. Die Welle oben zeigt die letzten Takte, T1–T6 den aktuellen Schritt im Befehl.</td></tr>
+   <tr><td><span class="sw" style="background:#00E5FF"></span>PC</td><td>Program Counter, Befehlszähler</td><td>Merkt sich die Adresse des nächsten Befehls im RAM und zählt danach eins weiter (0–15). Ein Sprung (JMP) setzt ihn neu.</td></tr>
+   <tr><td><span class="sw" style="background:#FFC21F"></span>MAR</td><td>Memory Address Register, Adressregister</td><td>Hält die Adresse, an der der RAM gerade gelesen oder beschrieben wird.</td></tr>
+   <tr><td><span class="sw" style="background:#FFC21F"></span>RAM</td><td>Random Access Memory, Arbeitsspeicher</td><td>16 Zellen mit je 8 Bit. Darin stehen das Programm und die Daten. Angezeigt werden nur die belegten Zellen.</td></tr>
+   <tr><td><span class="sw" style="background:#3A7BFF"></span>IR</td><td>Instruction Register, Befehlsregister</td><td>Hält den Befehl, der gerade ausgeführt wird: oben als Text, unten als Bitmuster (Opcode gelb, Operand heller).</td></tr>
+   <tr><td><span class="sw" style="background:#FF9A1F"></span>CU</td><td>Control Unit, Steuerwerk</td><td>Liest den Opcode im IR und schaltet Schritt für Schritt die richtigen Bausteine ein. Zeigt an, welche Operation sie gerade steuert.</td></tr>
+   <tr><td><span class="sw" style="background:#A050FF"></span>A</td><td>Akkumulator</td><td>Das Hauptregister. Hier landen geladene Werte und jedes Rechenergebnis.</td></tr>
+   <tr><td><span class="sw" style="background:#A050FF"></span>B</td><td>Register B</td><td>Hilfsregister für den zweiten Wert einer Rechnung.</td></tr>
+   <tr><td><span class="sw" style="background:#4CFF3A"></span>ALU</td><td>Arithmetic Logic Unit, Rechenwerk</td><td>Rechnet mit A und B. Die Mini-CPU kann addieren (A + B), das Ergebnis geht zurück nach A.</td></tr>
+   <tr><td><span class="sw" style="background:#FFE020"></span>OUT</td><td>Output Register, Ausgaberegister</td><td>Zeigt einen Wert nach außen, als Zahl und als Bitmuster.</td></tr>
+   <tr><td>ADDR / DATA</td><td>Adressbus / Datenbus</td><td>Die Leitungen zwischen CPU und RAM: auf ADDR läuft die Adresse, auf DATA der Inhalt. Innen verbindet ein interner Bus die Register.</td></tr>
+  </table></div>
+  <p class="small">Die bunten Kästchen, die über die Leitungen wandern, sind Datenpakete: Sie zeigen, welcher Wert gerade von wo nach wo kopiert wird.</p>
+ </div>
+ <div data-l="en">
+  <p>The mini CPU is a complete little 8-bit computer. Every box on the display is a building block with a fixed
+   job and a fixed color. When it lights up, it is at work.</p>
+  <div class="tw"><table>
+   <tr><th>Short</th><th>Name</th><th>Job</th></tr>
+   <tr><td>CPU</td><td>Central Processing Unit, processor</td><td>Everything inside the white frame with the pins: control unit, registers and arithmetic unit together.</td></tr>
+   <tr><td>CLOCK</td><td>Clock</td><td>The heartbeat. With every clock edge the CPU moves one step on. The wave at the top shows the last ticks, T1–T6 the current step of the instruction.</td></tr>
+   <tr><td><span class="sw" style="background:#00E5FF"></span>PC</td><td>Program Counter</td><td>Remembers the address of the next instruction in RAM and then counts up by one (0–15). A jump (JMP) sets it to a new value.</td></tr>
+   <tr><td><span class="sw" style="background:#FFC21F"></span>MAR</td><td>Memory Address Register</td><td>Holds the address at which RAM is being read or written.</td></tr>
+   <tr><td><span class="sw" style="background:#FFC21F"></span>RAM</td><td>Random Access Memory</td><td>16 cells of 8 bits each. It holds the program and the data. Only the used cells are shown.</td></tr>
+   <tr><td><span class="sw" style="background:#3A7BFF"></span>IR</td><td>Instruction Register</td><td>Holds the instruction being executed: as text at the top, as a bit pattern below (opcode yellow, operand lighter).</td></tr>
+   <tr><td><span class="sw" style="background:#FF9A1F"></span>CU</td><td>Control Unit</td><td>Reads the opcode in the IR and switches on the right building blocks step by step. Shows which operation it is controlling.</td></tr>
+   <tr><td><span class="sw" style="background:#A050FF"></span>A</td><td>Accumulator</td><td>The main register. Loaded values and every result end up here.</td></tr>
+   <tr><td><span class="sw" style="background:#A050FF"></span>B</td><td>Register B</td><td>Helper register for the second value of a calculation.</td></tr>
+   <tr><td><span class="sw" style="background:#4CFF3A"></span>ALU</td><td>Arithmetic Logic Unit</td><td>Calculates with A and B. The mini CPU can add (A + B); the result goes back into A.</td></tr>
+   <tr><td><span class="sw" style="background:#FFE020"></span>OUT</td><td>Output register</td><td>Shows a value to the outside world, as a number and as a bit pattern.</td></tr>
+   <tr><td>ADDR / DATA</td><td>Address bus / data bus</td><td>The lines between CPU and RAM: the address travels on ADDR, the content on DATA. Inside, an internal bus connects the registers.</td></tr>
+  </table></div>
+  <p class="small">The colored boxes travelling along the lines are data packets: they show which value is being copied from where to where.</p>
+ </div>
+</section></div>
+
+<div class="grp"><h2 id="kap5" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">5 Die Befehle</span><span data-l="en">5 The instructions</span></h2>
+<section class="doc">
+ <div data-l="de">
+  <p>Ein Programm ist einfach eine Folge von Befehlen im RAM, ab Adresse 0. Jeder Befehl ist ein Byte (8 Bit):</p>
+  <pre>  0001 0101     = LDA 5
+  ──── ────
+  │    └─ Operand: womit? (Zahl oder Adresse 0–15) → 5
+  └────── Opcode:  was?                           → LDA</pre>
+  <div class="tw"><table>
+   <tr><th>Befehl</th><th>Opcode</th><th>Wirkung</th></tr>
+   <tr><td><code>NOP</code></td><td>0000</td><td>Nichts tun</td></tr>
+   <tr><td><code>LDA n</code></td><td>0001</td><td>A = n (Zahl 0–15 direkt laden)</td></tr>
+   <tr><td><code>LDB n</code></td><td>0010</td><td>B = n</td></tr>
+   <tr><td><code>ADD</code></td><td>0011</td><td>A = A + B</td></tr>
+   <tr><td><code>OUT</code></td><td>0100</td><td>OUT = A (Wert anzeigen)</td></tr>
+   <tr><td><code>JMP n</code></td><td>0101</td><td>PC = n – als Nächstes geht es bei Adresse n weiter</td></tr>
+   <tr><td><code>STA addr</code></td><td>0110</td><td>RAM[addr] = A (A im Speicher ablegen)</td></tr>
+   <tr><td><code>ADD addr</code></td><td>0111</td><td>B = RAM[addr], dann A = A + B</td></tr>
+  </table></div>
+  <p>Neben Befehlen kann der RAM auch reine <b>Daten</b> enthalten. Im Display stehen sie hellblau als <code>F =  16</code>
+   (Adresse F, Wert 16). <code>STA</code> und <code>ADD addr</code> lesen und schreiben solche Zellen.</p>
+  <p><b>So läuft jeder Befehl ab:</b> Der PC schickt seine Adresse in den MAR (PC), der RAM liefert den Befehl ins IR
+   (FETCH), die CU liest den Opcode (DECODE) und führt ihn in einem bis drei Schritten aus (EXECUTE). Dann zeigt der PC
+   auf den nächsten Befehl (PC + 1) oder auf das Sprungziel (JUMP).</p>
+  <p class="small">Alle Werte haben 8 Bit, also 0–255. Wird eine Summe größer, gibt es einen Überlauf: Das Display zeigt
+   OVERFLOW und startet das Programm neu. Der Befehlssatz ist an den SAP-1 angelehnt, aber vereinfacht – Details in
+   <a href="https://github.com/H0LZH0LZ/esp32-mini-cpu/blob/main/docs/SAP-1.md" target="_blank" rel="noopener">docs/SAP-1.md</a>.</p>
+ </div>
+ <div data-l="en">
+  <p>A program is simply a sequence of instructions in RAM, starting at address 0. Every instruction is one byte (8 bits):</p>
+  <pre>  0001 0101     = LDA 5
+  ──── ────
+  │    └─ operand: with what? (number or address 0–15) → 5
+  └────── opcode:  what?                               → LDA</pre>
+  <div class="tw"><table>
+   <tr><th>Instruction</th><th>Opcode</th><th>Effect</th></tr>
+   <tr><td><code>NOP</code></td><td>0000</td><td>Do nothing</td></tr>
+   <tr><td><code>LDA n</code></td><td>0001</td><td>A = n (load the number 0–15 directly)</td></tr>
+   <tr><td><code>LDB n</code></td><td>0010</td><td>B = n</td></tr>
+   <tr><td><code>ADD</code></td><td>0011</td><td>A = A + B</td></tr>
+   <tr><td><code>OUT</code></td><td>0100</td><td>OUT = A (show the value)</td></tr>
+   <tr><td><code>JMP n</code></td><td>0101</td><td>PC = n – continue at address n next</td></tr>
+   <tr><td><code>STA addr</code></td><td>0110</td><td>RAM[addr] = A (store A in memory)</td></tr>
+   <tr><td><code>ADD addr</code></td><td>0111</td><td>B = RAM[addr], then A = A + B</td></tr>
+  </table></div>
+  <p>Besides instructions, RAM can also hold plain <b>data</b>. The display shows it in light blue as <code>F =  16</code>
+   (address F, value 16). <code>STA</code> and <code>ADD addr</code> read and write such cells.</p>
+  <p><b>How every instruction runs:</b> the PC sends its address to the MAR (PC), RAM delivers the instruction to the IR
+   (FETCH), the CU reads the opcode (DECODE) and executes it in one to three steps (EXECUTE). Then the PC points to the
+   next instruction (PC + 1) or to the jump target (JUMP).</p>
+  <p class="small">All values have 8 bits, i.e. 0–255. If a sum gets larger, it overflows: the display shows OVERFLOW
+   and restarts the program. The instruction set is based on the SAP-1 but simplified – details in
+   <a href="https://github.com/H0LZH0LZ/esp32-mini-cpu/blob/main/docs/SAP-1.en.md" target="_blank" rel="noopener">docs/SAP-1.en.md</a>.</p>
+ </div>
+</section></div>
+
+<div class="grp"><h2 id="kap6" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">6 Programme</span><span data-l="en">6 Programs</span></h2>
+<section class="doc">
+ <div data-l="de">
+  <h3>6.1 Zweierpotenzen (Standard)</h3>
   <pre>0  LDA 1     ; A = 1
 1  OUT       ; Ausgabe
 2  STA 15    ; RAM[15] = A
@@ -335,7 +438,7 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
 4  JMP 1
 F  0         ; Datenzelle</pre>
   <p>OUT zeigt 1, 2, 4 … 128, im Binärwert wandert eine 1 nach links. 128 + 128 passt nicht mehr in 8 Bit → OVERFLOW, Neustart.</p>
-  <h3>4.2 Das Programm aus dem Reel</h3>
+  <h3>6.2 Das Programm aus dem Reel</h3>
   <pre>0  LDA 5     ; A = 5
 1  LDB 3     ; B = 3
 2  ADD       ; A = A + B
@@ -344,7 +447,7 @@ F  0         ; Datenzelle</pre>
   <p>Die Ausgabe zählt in 3er-Schritten: 8, 11, 14 …</p>
  </div>
  <div data-l="en">
-  <h3>4.1 Powers of two (default)</h3>
+  <h3>6.1 Powers of two (default)</h3>
   <pre>0  LDA 1     ; A = 1
 1  OUT       ; output
 2  STA 15    ; RAM[15] = A
@@ -352,7 +455,7 @@ F  0         ; Datenzelle</pre>
 4  JMP 1
 F  0         ; data cell</pre>
   <p>OUT shows 1, 2, 4 … 128, and a single 1 moves to the left in the binary value. 128 + 128 no longer fits into 8 bits → OVERFLOW, restart.</p>
-  <h3>4.2 The program from the reel</h3>
+  <h3>6.2 The program from the reel</h3>
   <pre>0  LDA 5     ; A = 5
 1  LDB 3     ; B = 3
 2  ADD       ; A = A + B
@@ -363,18 +466,18 @@ F  0         ; data cell</pre>
 </section></div>
 
 
-<div class="grp"><h2 id="kap5" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">5 Herkunft und Lizenzen</span><span data-l="en">5 Origin and licences</span></h2>
+<div class="grp"><h2 id="kap7" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">7 Herkunft und Lizenzen</span><span data-l="en">7 Origin and licences</span></h2>
 <section class="doc">
  <div data-l="de">
-  <h3>5.1 Lizenz</h3>
+  <h3>7.1 Lizenz</h3>
   <p><b>MIT-Lizenz</b>, © 2026 Christian Holz (Datei <code>LICENSE</code>).</p>
   <p class="note">Nutzen, ändern und weitergeben ist erlaubt, auch kommerziell – der Copyright-Hinweis muss erhalten bleiben.</p>
-  <h3>5.2 Idee und Vorbild</h3>
+  <h3>7.2 Idee und Vorbild</h3>
   <ul>
    <li><b>Idee:</b> <a href="https://www.instagram.com/reel/DfaD4hCOQoc/" target="_blank" rel="noopener">Instagram-Reel von robochacha.pk</a> – vielen Dank! Diese Version ist komplett neu geschrieben.</li>
    <li><b>CPU:</b> der <b>SAP-1</b> aus <i>Digital Computer Electronics</i> von Malvino &amp; Brown.</li>
   </ul>
-  <h3>5.3 Verwendete Komponenten</h3>
+  <h3>7.3 Verwendete Komponenten</h3>
   <div class="tw"><table>
    <tr><th>Komponente</th><th>Verwendung</th><th>Lizenz</th></tr>
    <tr><td>LovyanGFX</td><td>Grafikbibliothek in der Firmware; Zeichenfunktionen auch in der Emulation oben</td><td>FreeBSD</td></tr>
@@ -384,15 +487,15 @@ F  0         ; data cell</pre>
   </table></div>
  </div>
  <div data-l="en">
-  <h3>5.1 Licence</h3>
+  <h3>7.1 Licence</h3>
   <p><b>MIT licence</b>, © 2026 Christian Holz (file <code>LICENSE</code>).</p>
   <p class="note">Use, modification and distribution are permitted, including commercially – the copyright notice must be kept.</p>
-  <h3>5.2 Idea and model</h3>
+  <h3>7.2 Idea and model</h3>
   <ul>
    <li><b>Idea:</b> <a href="https://www.instagram.com/reel/DfaD4hCOQoc/" target="_blank" rel="noopener">Instagram reel by robochacha.pk</a> – many thanks! This version is written entirely from scratch.</li>
    <li><b>CPU:</b> modeled on the <b>SAP-1</b> from <i>Digital Computer Electronics</i> by Malvino &amp; Brown.</li>
   </ul>
-  <h3>5.3 Components used</h3>
+  <h3>7.3 Components used</h3>
   <div class="tw"><table>
    <tr><th>Component</th><th>Used for</th><th>Licence</th></tr>
    <tr><td>LovyanGFX</td><td>Graphics library in the firmware; drawing routines also in the emulation above</td><td>FreeBSD</td></tr>
