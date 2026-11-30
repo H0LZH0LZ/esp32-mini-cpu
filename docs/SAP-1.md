@@ -219,6 +219,9 @@ Neustart.
 
 **Nachbauten**
 - [dangrie158/SAP-1](https://dangrie158.github.io/SAP-1/isa.html) – Befehlssatz mit Mikroschritten
+- [Austin Morlan: Building an FPGA Computer: SAP-1](https://austinmorlan.com/posts/fpga_computer_sap1/) (2023) –
+  SAP-1 in Verilog, gut erklärt Baustein für Baustein; Steuersignale je Stage 0–5 (entspricht
+  T1–T6: PC → MAR, PC + 1, RAM → IR, dann bis zu drei Ausführungsschritte), Befehle LDA, ADD, SUB, HLT
 - [waldeir/SAP-1](https://github.com/waldeir/SAP-1) – SAP-1 in VHDL
 - [TomNisbet/nqsap](https://github.com/TomNisbet/nqsap) – erweiterter „Not Quite“ SAP mit 6502-ähnlichem Befehlssatz
 

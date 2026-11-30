@@ -217,6 +217,9 @@ gives 257 → OVERFLOW (`257 > 255 -> A = 1`), then restart.
 
 **Recreations**
 - [dangrie158/SAP-1](https://dangrie158.github.io/SAP-1/isa.html) – instruction set with micro-steps
+- [Austin Morlan: Building an FPGA Computer: SAP-1](https://austinmorlan.com/posts/fpga_computer_sap1/) (2023) –
+  SAP-1 in Verilog, explained component by component; control signals per stage 0–5 (matching
+  T1–T6: PC → MAR, PC + 1, RAM → IR, then up to three execute steps), instructions LDA, ADD, SUB, HLT
 - [waldeir/SAP-1](https://github.com/waldeir/SAP-1) – SAP-1 in VHDL
 - [TomNisbet/nqsap](https://github.com/TomNisbet/nqsap) – extended “Not Quite” SAP with a 6502-like instruction set
 
