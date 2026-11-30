@@ -60,12 +60,15 @@ void App::begin(uint32_t now) {
 // Nach dem Startbildschirm: Begrüßung ausgeben und den ersten Takt ausführen
 void App::start(uint32_t now) {
   started_ = true;
-  Serial.println();
-  Serial.println(F("=== MINI CPU ==="));
-  Serial.printf("Board: %s  Programm: %s  Modus: %s  Takt: %lu ms pro Phase\n",
-                BOARD_NAME, PROGRAMS[programIndex_].name,
-                cpu_.mode() == CpuMode::Sap1 ? "SAP-1" : "Reel", (unsigned long)STEP_MS);
-  printHelp();
+  if (!greeted_) {   // Begrüßung nur beim Einschalten, nicht nach einem Programmwechsel
+    greeted_ = true;
+    Serial.println();
+    Serial.println(F("=== MINI CPU ==="));
+    Serial.printf("Board: %s  Programm: %s  Modus: %s  Takt: %lu ms pro Phase\n",
+                  BOARD_NAME, PROGRAMS[programIndex_].name,
+                  cpu_.mode() == CpuMode::Sap1 ? "SAP-1" : "Reel", (unsigned long)STEP_MS);
+    printHelp();
+  }
   lastMillis_ = now;
   doStep(simNow_, now);
 }
@@ -144,7 +147,14 @@ void App::selectProgram(uint8_t index, uint32_t now) {
   Serial.printf("--- Programm %u: %s ---\n", programIndex_ + 1, PROGRAMS[programIndex_].name);
   cpu_.load(PROGRAMS[programIndex_]);
   clockTrace_.clear();
-  doStep(simNow_, now);
+  // Wie beim Einschalten zuerst der Startbildschirm, danach beginnt das Programm
+  // (start() führt dann den ersten Takt aus)
+  if (SPLASH_MS > 0) {
+    started_     = false;
+    splashStart_ = now;
+  } else {
+    doStep(simNow_, now);
+  }
 }
 
 void App::toggleMode(uint32_t now) {

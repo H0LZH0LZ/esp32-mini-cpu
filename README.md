@@ -99,8 +99,8 @@ jeweils der T-Zustand, dem die Phase beim echten SAP-1 entspricht (PC = T1, FETC
 EXECUTE = T4–T6, PC + 1 = T2). Man sieht so, dass das Reel die Reihenfolge umstellt.
 Bei TICK und DECODE leuchtet keins, weil es diese Schritte beim SAP-1 nicht gibt.
 
-Beim Einschalten zeigt das Display zwei Sekunden lang den Startbildschirm
-„ESP32 MINI CPU“ mit Ladebalken. Beim Phasenwechsel blendet das Phasenwort unten links
+Beim Einschalten und bei jedem Programmwechsel zeigt das Display zwei Sekunden lang den
+Startbildschirm „ESP32 MINI CPU“ mit Ladebalken. Beim Phasenwechsel blendet das Phasenwort unten links
 an fester Stelle über (das alte verblasst, das neue wird heller).
 
 Die RGB-LED blitzt bei jedem Takt in der Farbe der Phase auf: im Automatikbetrieb

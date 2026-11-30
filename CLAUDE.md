@@ -104,7 +104,7 @@ bzw. `docs/SAP-1.en.md` (bei Änderungen an Befehlssatz oder Phasen mitpflegen).
 | `board.h` | Pins je Board, automatisch per `CONFIG_IDF_TARGET_ESP32S3/C6` gewählt (identisch in `display_test/`) |
 | `config.h` | `PHASE_MS`, Startprogramm/-modus, LED, Taste (inkl. Doppelklick), Overflow-Verhalten |
 | `program.h` | Programme als RAM-Abbild (`INS`/`DAT`), Liste `PROGRAMS` |
-| `app.h/.cpp` | Ablaufsteuerung (Klasse `App`): Startbildschirm ohne Warteschleife, Takt/`simNow`, Pause, Einzelschritt, Programm/Modus, Zeitlupe, LED-Farben, Serial-Protokoll; Eingaben über `onButton`/`onChar` (während des Startbildschirms ignoriert). Wird auch von der Browser-Emulation benutzt |
+| `app.h/.cpp` | Ablaufsteuerung (Klasse `App`): Startbildschirm ohne Warteschleife (auch bei jedem Programmwechsel, Begrüßung auf Serial nur einmal), Takt/`simNow`, Pause, Einzelschritt, Programm/Modus, Zeitlupe, LED-Farben, Serial-Protokoll; Eingaben über `onButton`/`onChar` (während des Startbildschirms ignoriert). Wird auch von der Browser-Emulation benutzt |
 | `mini_cpu.ino` | Nur Hardware: Display, Sprite, BOOT-Taste, Serial-Eingabe, Screenshot (`S`), FPS |
 | `cpu.h/.cpp` | Zustandsautomat mit Schritt-Warteschlange (Fetch fest, Execute nach dem Fetch geplant), liefert `CpuState` (Modus, Phase, T-Zustand, Text, CU-Operation, aktive Bauteile, Transfer, Wert, Register + RAM vorher/nachher) – **keine Grafik** |
 | `layout.h` | Alle Koordinaten (namespace `L`) und Neonfarben (namespace `C`) |

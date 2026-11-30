@@ -99,8 +99,8 @@ that the phase corresponds to on a real SAP-1 lights up (PC = T1, FETCH = T3,
 EXECUTE = T4–T6, PC + 1 = T2), so you can see how the reel reorders the steps.
 TICK and DECODE light no box, because the SAP-1 has no such steps.
 
-At power-up the display shows the start screen “ESP32 MINI CPU” with a progress bar
-for two seconds. On a phase change the phase word at the bottom left cross-fades in place
+At power-up and on every program change the display shows the start screen
+“ESP32 MINI CPU” with a progress bar for two seconds. On a phase change the phase word at the bottom left cross-fades in place
 (the old one fades out, the new one brightens).
 
 The RGB LED flashes in the color of the phase on every clock tick: once and dimmed in

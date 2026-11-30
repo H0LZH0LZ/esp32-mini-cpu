@@ -15,7 +15,7 @@ class App {
 public:
   App(LGFX_Sprite& canvas, int ledPin);
 
-  void begin(uint32_t now);       // Startbildschirm beginnt
+  void begin(uint32_t now);       // Startbildschirm beginnt (auch nach jedem Programmwechsel)
   void update(uint32_t now);      // ein Frame: Zeit weiterzählen, ggf. Takt, zeichnen, LED
 
   // Eingaben (werden während des Startbildschirms ignoriert)
@@ -54,6 +54,7 @@ private:
   UiStatus     ui_;
 
   bool     started_    = false;
+  bool     greeted_    = false;   // Begrüßung auf Serial schon ausgegeben
   uint32_t splashStart_ = 0;
 
   // Animationszeit: läuft nur, wenn nicht pausiert. So bleibt bei Pause alles
