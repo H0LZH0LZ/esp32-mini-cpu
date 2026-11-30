@@ -109,7 +109,7 @@ bzw. `docs/SAP-1.en.md` (bei Änderungen an Befehlssatz oder Phasen mitpflegen).
 | `cpu.h/.cpp` | Zustandsautomat mit Schritt-Warteschlange (Fetch fest, Execute nach dem Fetch geplant), liefert `CpuState` (Modus, Phase, T-Zustand, Text, CU-Operation, aktive Bauteile, Transfer, Wert, Register + RAM vorher/nachher) – **keine Grafik** |
 | `layout.h` | Alle Koordinaten (namespace `L`) und Neonfarben (namespace `C`) |
 | `render.h/.cpp` | Zeichnet nur den `CpuState` in einen 320×172-Sprite (16 bit) |
-| `led.h/.cpp` | Blitz in der Phasenfarbe: Automatik ein gedimmter Schlag, Einzelschritt Doppelschlag |
+| `led.h/.cpp` | Blitz in der Phasenfarbe: Automatik ein gedimmter Schlag, Einzelschritt und Zeitlupe Doppelschlag |
 | `seg7.h/.cpp` | Eigene 7-Segment-Ziffern; unbeleuchtete Segmente werden in die echte Hintergrundfarbe gemischt |
 | `button.h/.cpp` | BOOT-Taste entprellt: kurz, doppelt, lang (0,7–2 s, beim Loslassen → Einzelschritt), sehr lang (ab 2 s, beim Halten → Zeitlupe) |
 | `lgfx_config.h` | LovyanGFX-Setup, Pins aus `board.h` (identisch in `display_test/`) |

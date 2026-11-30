@@ -2,7 +2,8 @@
 //
 // Bei jeder Taktflanke ruft das Hauptprogramm beat() mit der Farbe der neuen
 // Phase auf. Die LED blitzt dann in dieser Farbe auf – im Automatikbetrieb
-// einmal und gedimmt, im Einzelschritt als Doppelschlag ("lub-dub") – und
+// einmal und gedimmt, im Einzelschritt und in der Zeitlupe als Doppelschlag
+// ("lub-dub") – und
 // glimmt dazwischen schwach in der zuletzt gezeigten Farbe weiter.
 #pragma once
 #include <stdint.h>
@@ -24,6 +25,6 @@ private:
   LedColor color_     = {0, 255, 0};
   uint32_t beatStart_ = 0;
   bool     beating_   = false;
-  bool     double_    = false;   // Doppelschlag (Einzelschritt) oder einfacher Schlag
+  bool     double_    = false;   // Doppelschlag (Einzelschritt, Zeitlupe) oder einfacher Schlag
   uint32_t last_      = 0xFFFFFFFF;   // zuletzt geschriebener Wert (r,g,b gepackt)
 };

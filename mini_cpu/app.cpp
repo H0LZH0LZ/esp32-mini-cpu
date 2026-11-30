@@ -112,8 +112,8 @@ void App::doStep(uint32_t newStepStart, uint32_t realNow) {
   const CpuState& s = cpu_.step();
   stepStart_ = newStepStart;
   clockTrace_.addTick(stepStart_);
-  // Automatik: ein gedimmter Schlag, Einzelschritt: Doppelschlag
-  led_.beat(realNow, ledColorFor(s.phase), ui_.singleStep);
+  // Automatik: ein gedimmter Schlag, Einzelschritt und Zeitlupe: Doppelschlag
+  led_.beat(realNow, ledColorFor(s.phase), ui_.singleStep || slowMotion_);
   logStep(s);
 }
 

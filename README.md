@@ -104,7 +104,7 @@ Beim Einschalten zeigt das Display zwei Sekunden lang den Startbildschirm
 an fester Stelle über (das alte verblasst, das neue wird heller).
 
 Die RGB-LED blitzt bei jedem Takt in der Farbe der Phase auf: im Automatikbetrieb
-einmal und gedimmt, im Einzelschritt als Doppelschlag („lub-dub“). Auf der seriellen
+einmal und gedimmt, im Einzelschritt und in der Zeitlupe als Doppelschlag („lub-dub“). Auf der seriellen
 Konsole erscheint jede Phase, z. B.
 `[   PC      ] PC sends addr 03     | PC=03 MAR=03 A=4 B=2 OUT=4 IR=7F`.
 

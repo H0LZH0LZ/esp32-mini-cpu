@@ -39,9 +39,9 @@ static constexpr uint8_t LCD_BRIGHTNESS = 200;
 // ---------------------------------------------------------------------------
 // RGB-LED: blitzt bei jeder Taktflanke in der Phasenfarbe auf
 // ---------------------------------------------------------------------------
-// Automatikbetrieb: ein gedimmter Schlag. Einzelschritt: Doppelschlag ("lub-dub").
+// Automatikbetrieb: ein gedimmter Schlag. Einzelschritt und Zeitlupe: Doppelschlag ("lub-dub").
 // Helligkeiten als Anteil (0..1) der Phasenfarbe; die Farben selbst stehen in
-// mini_cpu.ino (ledColorFor), abgestimmt auf die WS2812 (Grün ist dort sehr hell).
+// app.cpp (ledColorFor), abgestimmt auf die WS2812 (Grün ist dort sehr hell).
 static constexpr float    LED_BASE      = 0.05f; // Grundglimmen zwischen den Schlägen
 static constexpr float    LED_PEAK      = 1.00f; // Einzelschritt: Helligkeit 1. Schlag
 static constexpr float    LED_PEAK2     = 0.55f; // Einzelschritt: Helligkeit 2. Schlag

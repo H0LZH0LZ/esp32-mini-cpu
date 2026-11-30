@@ -104,7 +104,7 @@ for two seconds. On a phase change the phase word at the bottom left cross-fades
 (the old one fades out, the new one brightens).
 
 The RGB LED flashes in the color of the phase on every clock tick: once and dimmed in
-automatic mode, as a double beat (“lub-dub”) in single-step mode. The serial console
+automatic mode, as a double beat (“lub-dub”) in single-step mode and slow motion. The serial console
 prints every phase, e.g.
 `[   PC      ] PC sends addr 03     | PC=03 MAR=03 A=4 B=2 OUT=4 IR=7F`.
 
