@@ -211,7 +211,7 @@ Die Webseite zeigt statt des GIFs die laufende Firmware (WebAssembly, ~80 KB); i
   Zeitlupe (bewusst schlank: kein BOOT, keine LED, kein Reel/SAP-1-Umschalter); Vollbild wie auf
   der Oszilloskop-Seite per Klick aufs Display oder Knopf unten rechts; im Vollbild keine Knöpfe,
   Pause/Einzelschritt werden beim Öffnen beendet (`window.emuAutoRun`), Zeitlupe bleibt;
-  aufklappbare „Serielle Ausgabe“ (`<details>` unter dem Hinweis), „Alle auf-/einklappen“ schaltet
+  aufklappbare „Serielle Ausgabe“ (`<details>` unter dem Hinweis, als Knopf mit Pfeil > / v gestaltet), „Alle auf-/einklappen“ schaltet
   sie mit (`window.emuConsole`). Ohne WebAssembly oder bei Ladefehler wird das GIF gezeigt.
 - Lokal: `bash emu/build.sh` (→ `web/emu/`, ignoriert), `web/` mit `python -m http.server` ausliefern.
 
