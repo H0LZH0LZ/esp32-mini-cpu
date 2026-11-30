@@ -79,6 +79,7 @@ section{background:var(--card);border:1px solid var(--line);border-radius:var(--
 .emubar .eg{display:flex;flex-direction:column;gap:4px;min-width:0}
 .emubar .run{flex:2 1 360px}
 .emubar .prog{flex:1 1 220px}
+.emubar .con{flex:0 1 150px}
 .emubar .cap{font:600 11px/1.2 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 .emubar .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
 .emubar button{display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 10px;
@@ -93,7 +94,7 @@ section{background:var(--card);border:1px solid var(--line);border-radius:var(--
 .emubar button:disabled{opacity:.4;cursor:default;background:var(--card2)}
 .emuhint{margin:8px 0 0!important;font-size:12.5px!important}
 .emulog{margin-top:8px;font-size:12.5px;color:var(--mute)}
-.emulog summary{cursor:pointer}
+.emulog:not(.open){display:none}   /* auf/zu über den Knopf "Serielle Konsole" und "Alle auf-/einklappen" */
 .emulog pre{margin:6px 0 0;max-height:220px;overflow:auto;padding:8px;background:var(--card2);border:1px solid var(--line);border-radius:var(--rad);
  font:11.5px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--fg);white-space:pre}
 .screen.fs .fsbtn{position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:calc(env(safe-area-inset-right) + 12px);bottom:auto}
@@ -226,12 +227,16 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
     <button type="button" data-k="1" data-s="p1"><span data-l="de">Zweierpotenzen</span><span data-l="en">Powers of two</span></button>
     <button type="button" data-k="2" data-s="p2"><span data-l="de">Reel-Demo</span><span data-l="en">Reel demo</span></button>
    </div></div>
+  <div class="eg con"><span class="cap"><span data-l="de">Ausgabe</span><span data-l="en">Output</span></span>
+   <div class="seg">
+    <button type="button" id="logBtn" aria-pressed="false" aria-controls="emuLog"><span data-l="de">Serielle Konsole</span><span data-l="en">Serial console</span></button>
+   </div></div>
  </div>
  </div>
  <p class="emuhint" id="emuHint" hidden><span data-l="de">Läuft im Browser mit dem Code der Firmware (WebAssembly).
   Im Einzelschritt geht es mit „Nächster Schritt“ weiter.</span><span data-l="en">Runs in the browser on the firmware's own
   code (WebAssembly). In single-step mode, “Next step” advances.</span></p>
- <details class="emulog" id="emuLog" hidden><summary><span data-l="de">Serielle Ausgabe</span><span data-l="en">Serial output</span></summary><pre id="emuOut"></pre></details>
+ <div class="emulog" id="emuLog" hidden><pre id="emuOut"></pre></div>
  <b>ESP32 Mini CPU</b>
  <p data-l="de">Eine animierte Mini-CPU auf dem 1,47"-Display: Man sieht live, wie ein SAP-1-artiger Prozessor
   ein kleines Programm abarbeitet – Takt, Programmzähler, MAR, RAM, Register, ALU und Ausgabe, Schritt für Schritt.
@@ -528,7 +533,7 @@ function allLabel(){const b=$('allBtn'),open=grps().every(g=>!g.classList.contai
  b.innerHTML=(open?'<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 12.5 8 8l4.5 4.5M3.5 7.5 8 3l4.5 4.5"/></svg><span class="tx"><span data-l="de">Alle einklappen</span><span data-l="en">Collapse all</span></span>'
   :'<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5 8 8l4.5-4.5M3.5 8.5 8 13l4.5-4.5"/></svg><span class="tx"><span data-l="de">Alle aufklappen</span><span data-l="en">Expand all</span></span>');
  b.title=root.lang==='en'?(open?'Collapse all':'Expand all'):(open?'Alle einklappen':'Alle aufklappen')}
-$('allBtn').onclick=e=>{e.stopPropagation();const o=!$('allBtn').dataset.open;grps().forEach(g=>openSec(g,o));spy()};
+$('allBtn').onclick=e=>{e.stopPropagation();const o=!$('allBtn').dataset.open;grps().forEach(g=>openSec(g,o));if(window.emuConsole)window.emuConsole(o);spy()};
 document.querySelectorAll('h2.coll').forEach(h=>{h.onclick=()=>{openSec(h.parentNode,h.parentNode.classList.contains('closed'));spy()};
  h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();h.onclick()}}});
 document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{const t=document.querySelector(a.getAttribute('href'));

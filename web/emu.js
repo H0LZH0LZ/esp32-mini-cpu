@@ -59,6 +59,15 @@
     ['emuBar', 'emuHint', 'emuLog'].forEach(id => { $(id).hidden = false; });
     $('screen').classList.add('emu');
 
+    // Serielle Konsole: Knopf in der Leiste, "Alle auf-/einklappen" schaltet sie mit
+    const logBox = $('emuLog'), logBtn = $('logBtn');
+    window.emuConsole = open => {
+      logBox.classList.toggle('open', open);
+      logBtn.setAttribute('aria-pressed', String(open));
+      if (open) out.scrollTop = out.scrollHeight;
+    };
+    logBtn.addEventListener('click', () => window.emuConsole(!logBox.classList.contains('open')));
+
     // Tastatur auf dem Display: Buchstaben wie über Serial
     cv.addEventListener('keydown', e => {
       if (/^[ptn12z]$/i.test(e.key)) ex.emu_key(e.key.toUpperCase().charCodeAt(0));
