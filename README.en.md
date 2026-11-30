@@ -110,7 +110,7 @@ At power-up and on every program change the display shows the start screen
 The RGB LED flashes in the color of the phase on every clock tick: once and dimmed in
 automatic mode, as a double beat (“lub-dub”) in single-step mode and slow motion. The serial console
 prints every phase, e.g.
-`[   PC      ] PC sends addr 03     | PC=03 MAR=03 A=4 B=2 OUT=4 IR=7F`.
+`[T1 PC      ] PC sends addr 03     | PC=03 MAR=03 A=4 B=2 OUT=4 IR=6F`.
 
 ## Customizing
 - **Programs:** `mini_cpu/program.h` – instructions `LDA n`, `LDB n` (immediate value), `ADD`
