@@ -6,10 +6,14 @@
 <title>ESP32 Mini CPU v1.0</title>
 <meta name="description" content="Animierte SAP-1-artige Mini-CPU auf dem Waveshare ESP32-S3/C6-LCD-1.47 – Firmware direkt im Browser installieren, Bedienung und Hintergrund.">
 <!-- Sprache und Darstellung vor dem ersten Zeichnen setzen (wie auf der Oscilloscope-Clock-Seite) -->
-<script>try{let m=localStorage.getItem('theme');if(m!=='light'&&m!=='dark'&&m!=='auto')m='dark';   // Standard: dunkel
+<script>
+// Eigene Speicher-Namen: alle Seiten auf h0lzh0lz.github.io teilen sich einen localStorage.
+// Ohne Präfix würde z. B. "Dunkel" hier auch die Oscilloscope-Clock-Seite dunkel schalten (und umgekehrt).
+var KEY='esp32-mini-cpu.';
+try{let m=localStorage.getItem(KEY+'theme');if(m!=='light'&&m!=='dark'&&m!=='auto')m='dark';   // Standard: dunkel
  if(m!=='auto'){document.documentElement.dataset.theme=m;document.documentElement.style.colorScheme=m}
- if(localStorage.getItem('navoff')==='1')document.documentElement.classList.add('navoff');
- const l=localStorage.getItem('lang');document.documentElement.lang=l==='de'||l==='en'?l:((navigator.language||'de').slice(0,2)==='de'?'de':'en')}catch(e){}
+ if(localStorage.getItem(KEY+'navoff')==='1')document.documentElement.classList.add('navoff');
+ const l=localStorage.getItem(KEY+'lang');document.documentElement.lang=l==='de'||l==='en'?l:((navigator.language||'de').slice(0,2)==='de'?'de':'en')}catch(e){}
 {const q=/[?&]lang=(de|en)\b/.exec(location.search);if(q)document.documentElement.lang=q[1]}   // ?lang=en aus README.en (nicht gespeichert)</script>
 <style>
 /* Design wie https://h0lzh0lz.github.io/ESP32_OscilloscopeClock/ (Kopfleiste, Karten, Menü), aber
@@ -529,7 +533,7 @@ function syncNav(){const w=wideNav.matches,on=w?!root.classList.contains('navoff
  $('menuBtn').setAttribute('aria-expanded',on);$('nav').setAttribute('aria-hidden',!on);$('menuBtn').textContent=!w&&on?'✕':'☰'}
 function menu(o){$('nav').classList.toggle('open',o);$('shade').classList.toggle('open',o);syncNav()}
 wideNav.addEventListener('change',syncNav);syncNav();
-$('menuBtn').onclick=()=>{if(wideNav.matches){const off=root.classList.toggle('navoff');try{localStorage.setItem('navoff',off?'1':'0')}catch(x){}syncNav()}
+$('menuBtn').onclick=()=>{if(wideNav.matches){const off=root.classList.toggle('navoff');try{localStorage.setItem(KEY+'navoff',off?'1':'0')}catch(x){}syncNav()}
  else menu(!$('nav').classList.contains('open'))};
 $('shade').onclick=()=>menu(false);$('navClose').onclick=()=>{menu(false);$('menuBtn').focus()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
@@ -562,10 +566,10 @@ document.addEventListener('click',()=>setTimeout(spy,350));
 const THEME={de:['Automatisch','Hell','Dunkel'],en:['Automatic','Light','Dark']};
 function themeLabels(){[...$('sTheme').options].forEach((o,i)=>o.textContent=THEME[root.lang==='en'?'en':'de'][i])}
 $('sLang').value=root.lang;themeLabels();
-$('sLang').onchange=e=>{root.lang=e.target.value;themeLabels();allLabel();try{localStorage.setItem('lang',root.lang)}catch(x){}};
+$('sLang').onchange=e=>{root.lang=e.target.value;themeLabels();allLabel();try{localStorage.setItem(KEY+'lang',root.lang)}catch(x){}};
 $('sTheme').value=root.dataset.theme||'auto';   // ohne gespeicherte Wahl: dunkel (siehe Kopf)
 $('sTheme').onchange=e=>{const m=e.target.value;if(m==='auto'){delete root.dataset.theme;root.style.colorScheme=''}else{root.dataset.theme=m;root.style.colorScheme=m}
- try{localStorage.setItem('theme',m)}catch(x){}};
+ try{localStorage.setItem(KEY+'theme',m)}catch(x){}};
 // Display im Vollbild (Klick aufs Display oder Knopf), ohne Knöpfe – die Emulation läuft dort automatisch: echtes Vollbild (Fullscreen API), wo nicht verfügbar (iPhone) das ganze Browserfenster
 {const sc=$('screen'),fsApi=!!(sc.requestFullscreen||sc.webkitRequestFullscreen);
  const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
