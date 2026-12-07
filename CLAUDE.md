@@ -31,9 +31,9 @@ unten steht die Phase (TICK / PC / FETCH / DECODE / EXECUTE / PC + 1 / JUMP) plu
   deshalb halten oberste und unterste Zeile `CORNER_INSET` Abstand (`layout.h`).
   Taktzeile oben und Textzeile unten sind gleich hoch, der Mittelteil hängt an `MID_Y`.
 
-### Am S3 noch offen
-- RGB-LED (GPIO 38): Blitzt sie, und stimmen die Farben (FETCH grün, EXECUTE magenta)?
-- BOOT-Taste (GPIO 0): kurz / doppelt / lang / sehr lang
+LED (GPIO 38, WS2812) und BOOT-Taste (GPIO 0) vom Nutzer am S3 bestätigt.
+
+### Am S3 noch offen (optional)
 - Offset 34 pixelgenau: `.\tools\flash.ps1 -Sketch display_test` (weißer Rahmen an allen Kanten)
 
 ## Programme im RAM (`mini_cpu/program.h`)
@@ -154,8 +154,8 @@ Wichtige Konventionen:
 | LCD DC | 41 | 15 |
 | LCD RST | 39 | 21 |
 | LCD Backlight | 48 | 22 |
-| RGB-LED | 38 (WS2812 angenommen, Typ nicht im Wiki) | 8 (WS2812, bestätigt) |
-| BOOT-Taste | 0 (S3-Standard, nicht im Wiki) | 9 (bestätigt) |
+| RGB-LED | 38 (WS2812, bestätigt) | 8 (WS2812, bestätigt) |
+| BOOT-Taste | 0 (bestätigt) | 9 (bestätigt) |
 | SD-Karte | SDMMC 14/15/16/17/18/21 → `bus_shared = false` | CS 4 / MISO 5, SPI mit LCD geteilt |
 | Chip / Speicher | ESP32-S3R8: 16 MB Flash, 8 MB Octal-PSRAM | ESP32-C6, 4 MB Flash |
 | Quelle | waveshare.com/wiki/ESP32-S3-LCD-1.47 | waveshare.com/wiki/ESP32-C6-LCD-1.47 |

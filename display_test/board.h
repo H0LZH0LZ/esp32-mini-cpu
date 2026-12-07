@@ -22,8 +22,8 @@ constexpr int LCD_RST  = 39;
 constexpr int LCD_BL   = 48;
 constexpr bool LCD_BUS_SHARED = false;  // SD-Karte hängt an eigenen SDMMC-Pins (14-18, 21)
 constexpr bool LCD_USE_DMA    = true;   // SPI-DMA (am Gerät geprüft, ~38 fps)
-constexpr int LED_PIN  = 38;            // RGB-LED (Typ laut Wiki offen, WS2812 angenommen)
-constexpr int BTN_PIN  = 0;             // BOOT-Taste (Standard beim ESP32-S3, nicht im Wiki)
+constexpr int LED_PIN  = 38;            // WS2812 (bestätigt)
+constexpr int BTN_PIN  = 0;             // BOOT-Taste (bestätigt)
 }  // namespace board
 
 #elif defined(CONFIG_IDF_TARGET_ESP32C6)
