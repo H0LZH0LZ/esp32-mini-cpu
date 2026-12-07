@@ -226,19 +226,13 @@ void Renderer::drawSplash(float t, uint8_t programNo, const char* programName) {
   g_.setTextSize(2);
   g_.drawString("ESP32 MINI CPU", cx, SPLASH_TITLE_Y);
   g_.setTextSize(1);
-  g_.setFont(FONT_S);
   g_.drawString("SAP-1 STYLE  //  " BOARD_CHIP, cx, SPLASH_SUB_Y);
 
-  // Programm, das gleich beginnt: "P3" grün (wie später unten rechts), Name weiß
-  char no[6];
-  snprintf(no, sizeof(no), "P%u ", programNo);
-  g_.setFont(FONT_L);
-  g_.setTextDatum(textdatum_t::middle_left);
-  const int noW = g_.textWidth(no);
-  const int x0  = cx - (noW + g_.textWidth(programName)) / 2;
-  g_.drawString(no, x0, SPLASH_PROG_Y);
-  g_.setTextColor(C::VALUE);
-  g_.drawString(programName, x0 + noW, SPLASH_PROG_Y);
+  // Programm, das gleich beginnt: gleiche Schrift, Farbe und Schreibweise wie darüber
+  char line[40];
+  snprintf(line, sizeof(line), "PROGRAM %u  //  %s", programNo, programName);
+  for (char* p = line; *p; p++) if (*p >= 'a' && *p <= 'z') *p -= 'a' - 'A';
+  g_.drawString(line, cx, SPLASH_PROG_Y);
 
   // Ladebalken aus "Chip-Pins"
   constexpr int BAR_X = 60, BAR_W = 200, BAR_Y = SPLASH_BAR_Y, PIN_STEP = 6;
@@ -807,10 +801,11 @@ void Renderer::drawPhase(const CpuState& s, float progress, const UiStatus& ui) 
   g_.setTextColor(blend(C::BG, C::TEXT, smooth(progress / INFO_FADE_END)));
   g_.drawString(s.text, INFO_X, INFO_Y);
 
-  // Programmnummer unten rechts
+  // Programmnummer unten rechts: blendet weich von der alten zur neuen Phasenfarbe
+  // (gleiche Farbe wie Phasenwort und LED)
   char no[5];
   snprintf(no, sizeof(no), "P%u", ui.program);
   g_.setTextDatum(textdatum_t::top_right);
-  g_.setTextColor(C::GREEN);
+  g_.setTextColor(blend(phaseColor(s.prevPhase), col, smooth(progress / PROG_NO_FADE_END)));
   g_.drawString(no, PROG_NO_X, PHASE_Y);
 }

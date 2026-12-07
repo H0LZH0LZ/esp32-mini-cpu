@@ -127,7 +127,7 @@ Sie entsprechen den T-Zuständen nicht eins zu eins:
 | **PC** | `PC sends addr 03` | T1 Address State | PC → MAR über den ADDR-Bus |
 | **FETCH** | `RAM -> IR: ADD 15` | T3 Memory State | RAM[MAR] → IR über den DATA-Bus |
 | **DECODE** | `CU reads opcode` | – (läuft im Controller kombinatorisch mit) | Die CU zeigt die Operation, z. B. `A+=M[15]` |
-| **EXECUTE** | `A = 1`, `OUT = A`, `IR -> MAR: 15`, `RAM[15] -> B`, `A = A + B`, `A -> RAM[15]`, `PC = 1` | T4–T6 | 1–3 Teilschritte, jeder mit eigenem Datenpaket; bei `ADD` laufen erst A und B in die ALU, dann das Ergebnis nach A; bei `JMP` läuft der IR-Operand in den PC |
+| **EXECUTE** | `A = 1`, `OUT = A`, `IR -> MAR: 15`, `RAM[15] -> B`, `A = A + B`, `A = A - B`, `A -> RAM[15]`, `PC = 1` | T4–T6 | 1–3 Teilschritte, jeder mit eigenem Datenpaket; bei `ADD` und `SUB` laufen erst A und B in die ALU, dann das Ergebnis nach A; bei `JMP` läuft der IR-Operand in den PC |
 | **PC + 1** | `next instruction` | T2 Increment State | Im Display erst am Ende, beim SAP-1 direkt nach T1 |
 | **JUMP** | `next addr 01` | – | Ersetzt PC + 1: der PC steht schon auf dem Sprungziel (Schild „JUMP“) |
 
@@ -163,7 +163,7 @@ Jede Phase bzw. jeder T-Zustand dauert einen Takt, standardmäßig 500 ms
 
 ## Die Beispielprogramme
 
-Umschalten per Doppelklick auf BOOT oder Serial `1` / `2` / `3`.
+Umschalten per Doppelklick auf BOOT oder Serial `1` – `4`.
 
 ### Programm 1 (Standard): Zweierpotenzen
 
@@ -187,20 +187,21 @@ Text lautet `256 > 255 -> A = 0`. Mit `RESTART_ON_OVERFLOW = true` (Standard in
 Adresse 0. Mit `false` wird OVERFLOW nur angezeigt; das Programm läuft mit
 A = 0 weiter und bleibt bei 0 stehen (0 + 0 = 0). Ein Carry-Flag gibt es nicht.
 
-### Programm 2: das Programm aus dem Reel
+### Programm 2: Countdown
 
 ```
-0  LDA 5    ; A = 5
-1  LDB 3    ; B = 3
-2  ADD      ; A = A + B
-3  OUT      ; Ausgabe = A
-4  JMP 2    ; zurück zu Adresse 2
+0  ADD 14    ; A = 0 + 100
+1  OUT       ; Ausgabe
+2  SUB 15    ; A = A - 10
+3  JMP 1
+E  100       ; Datenzelle
+F  10        ; Datenzelle
 ```
 
-Nach dem Start steht 5 in A und 3 in B. Danach läuft die Schleife
-`ADD → OUT → JMP` endlos, und die Ausgabe zählt 8, 11, 14, … in 3er-Schritten
-bis 254. Der nächste `ADD` ergibt 257 → OVERFLOW (`257 > 255 -> A = 1`), dann
-Neustart.
+OUT zeigt 100, 90, 80, … 10, 0. Die 100 passt nicht in den 4-Bit-Operanden von `LDA`
+(höchstens 15), deshalb kommt sie per `ADD` aus dem RAM. Nach der 0 ergibt `SUB` −10.
+Ohne Vorzeichen gibt es in 8 Bit keine negativen Zahlen, also OVERFLOW
+(`-10 < 0 -> A = 246`) und Neustart. Eine Runde dauert knapp 2 Minuten.
 
 ### Programm 3: Zickzack +4/−2
 
@@ -218,7 +219,22 @@ OUT zeigt 4, 2, 6, 4, 8, 6, … Nach dem Laden ist A = 0, deshalb braucht es kei
 `SUB` läuft wie `ADD` mit Adresse ab (IR → MAR, RAM → B, ALU → A), nur rechnet die ALU
 A − B und zeigt „−“ statt „+“. Pro Runde steigt der Wert um 2, der Überlauf
 (`256 > 255 -> A = 0`) kommt erst nach gut einer halben Stunde. Ein Ergebnis unter 0
-meldet die CPU ebenfalls als OVERFLOW (z. B. `-2 < 0 -> A = 254`).
+meldet die CPU ebenfalls als OVERFLOW (siehe Programm 2).
+
+### Programm 4: das Programm aus dem Reel
+
+```
+0  LDA 5    ; A = 5
+1  LDB 3    ; B = 3
+2  ADD      ; A = A + B
+3  OUT      ; Ausgabe = A
+4  JMP 2    ; zurück zu Adresse 2
+```
+
+Nach dem Start steht 5 in A und 3 in B. Danach läuft die Schleife
+`ADD → OUT → JMP` endlos, und die Ausgabe zählt 8, 11, 14, … in 3er-Schritten
+bis 254. Der nächste `ADD` ergibt 257 → OVERFLOW (`257 > 255 -> A = 1`), dann
+Neustart.
 
 ## Quellen und weiterführende Links
 

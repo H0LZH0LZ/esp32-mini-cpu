@@ -86,7 +86,7 @@ BOOT gedrückt halten, Stick einstecken, BOOT loslassen.
 | Aktion | BOOT-Taste | Serial (115200 Baud) |
 |---|---|---|
 | Pause / Weiter | kurz drücken | `P` |
-| Programm wechseln | doppelt klicken | `1` / `2` / `3` |
+| Programm wechseln | doppelt klicken | `1` – `4` |
 | Einzelschritt-Modus an/aus | lang drücken (0,7–2 s, wirkt beim Loslassen) | `T` |
 | Nächster Schritt (im Einzelschritt-Modus) | kurz drücken | `N` |
 | Ablauf Reel ↔ SAP-1 (T1–T6) | – | `M` |
@@ -98,6 +98,9 @@ Im **Reel-Modus** (Standard) läuft jeder Befehl wie im Vorbild ab:
 TICK → PC → FETCH → DECODE → EXECUTE → PC + 1 (bzw. JUMP). Befehle mit RAM-Adresse
 haben mehrere EXECUTE-Teilschritte. Der **SAP-1-Modus** zeigt die echte Reihenfolge
 mit sechs T-Zuständen (T1 PC → MAR, T2 PC + 1, T3 RAM → IR, T4–T6 Ausführung).
+
+Beim Programmwechsel nennt der Startbildschirm Nummer und Name des Programms. Danach steht die
+Nummer (P1–P4) unten rechts, in der Farbe der aktuellen Phase.
 
 In beiden Modi zeigt die CLOCK-Zeile die Kästchen **T1…T6**. Im Reel-Modus leuchtet
 jeweils der T-Zustand, dem die Phase beim echten SAP-1 entspricht (PC = T1, FETCH = T3,
@@ -135,8 +138,8 @@ Baustein mit einer festen Aufgabe und einer festen Farbe. Leuchtet er, ist er ge
 | IR | Instruction Register, Befehlsregister | Hält den Befehl, der gerade ausgeführt wird: oben als Text, unten als Bitmuster |
 | CU | Control Unit, Steuerwerk | Liest den Opcode im IR und schaltet Schritt für Schritt die richtigen Bausteine ein |
 | A | Register A | Speichert einen Wert (8 Bit) für die Rechnung in der ALU; wird mit `LDA` geladen |
-| B | Register B | Speichert einen Wert (8 Bit) für die Rechnung in der ALU; wird mit `LDB` geladen |
-| ALU | Arithmetic Logic Unit, Rechenwerk | Rechnet mit A und B; die Mini-CPU kann addieren, das Ergebnis geht zurück nach A |
+| B | Register B | Speichert einen Wert (8 Bit) für die Rechnung in der ALU; wird mit `LDB` oder bei `ADD addr` / `SUB addr` aus dem RAM geladen |
+| ALU | Arithmetic Logic Unit, Rechenwerk | Rechnet mit A und B; die Mini-CPU kann addieren und subtrahieren (Anzeige + oder −), das Ergebnis geht zurück nach A |
 | OUT | Output Register, Ausgaberegister | Zeigt einen Wert nach außen, als Zahl und als Bitmuster |
 | ADDR / DATA | Adressbus / Datenbus | Leitungen zwischen CPU und RAM: auf ADDR die Adresse, auf DATA der Inhalt |
 
@@ -185,13 +188,14 @@ nach links. 128 + 128 passt nicht mehr in 8 Bit → OVERFLOW, Neustart.
 F  0        ; Datenzelle
 ```
 
-**2 – Das Programm aus dem Reel:** Die Ausgabe zählt in 3er-Schritten: 8, 11, 14, …
+**2 – Countdown:** OUT zeigt 100, 90, 80, … 10, 0. Danach wäre das Ergebnis −10 → OVERFLOW, Neustart.
 ```
-0  LDA 5
-1  LDB 3
-2  ADD
-3  OUT
-4  JMP 2
+0  ADD 14    ; A = 0 + 100
+1  OUT       ; Ausgabe
+2  SUB 15    ; A = A - 10
+3  JMP 1
+E  100       ; Datenzelle
+F  10        ; Datenzelle
 ```
 
 **3 – Zickzack +4/−2:** OUT zeigt 4, 2, 6, 4, 8, 6, … In der ALU wechseln sich + und − ab.
@@ -203,6 +207,15 @@ F  0        ; Datenzelle
 4  JMP 0
 E  4         ; Datenzelle
 F  2         ; Datenzelle
+```
+
+**4 – Das Programm aus dem Reel:** Die Ausgabe zählt in 3er-Schritten: 8, 11, 14, …
+```
+0  LDA 5
+1  LDB 3
+2  ADD
+3  OUT
+4  JMP 2
 ```
 
 ## Hintergrund

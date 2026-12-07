@@ -16,7 +16,7 @@ unten steht die Phase (TICK / PC / FETCH / DECODE / EXECUTE / PC + 1 / JUMP) plu
 - `mini_cpu/` ist vollständig: CPU-Logik, Layout, Hervorhebungen, Animation
   (Datenpakete, Taktwelle, Überblendung beim Phasenwechsel an fester Stelle, TICK-Puls, OUT-Puls),
   Startbildschirm (auch bei Programmwechsel), LED in der Phasenfarbe (Einzelschritt/Zeitlupe: Doppelschlag), BOOT-Taste, Serial-Befehle, MAR,
-  Adressbefehle (STA, ADD addr), zwei Programme, Reel- und SAP-1-Modus.
+  Adressbefehle (STA, ADD addr, SUB addr), vier Programme, Reel- und SAP-1-Modus.
   Läuft auf dem C6 mit ~32 fps (ohne SPI-DMA, siehe Hardware).
 - Web-Flasher auf GitHub Pages (ESP Web Tools) mit laufender Browser-Emulation der Firmware
   (`emu/`); Vorschau-GIF `docs/mini_cpu.gif` für README/Doku und als Rückfall.
@@ -37,7 +37,7 @@ LED (GPIO 38, WS2812) und BOOT-Taste (GPIO 0) vom Nutzer am S3 bestätigt.
 - Offset 34 pixelgenau: `.\tools\flash.ps1 -Sketch display_test` (weißer Rahmen an allen Kanten)
 
 ## Programme im RAM (`mini_cpu/program.h`)
-Umschalten: Doppelklick BOOT oder Serial `1` / `2` / `3`. Zeitlupe: BOOT sehr lang (ab 2 s) oder Serial `Z`. Start: `DEFAULT_PROGRAM` in `config.h`.
+Umschalten: Doppelklick BOOT oder Serial `1` – `4`. Zeitlupe: BOOT sehr lang (ab 2 s) oder Serial `Z`. Start: `DEFAULT_PROGRAM` in `config.h`.
 
 **1 – Zweierpotenzen (Standard)**
 ```
@@ -50,17 +50,23 @@ F  0          ; Datenzelle
 ```
 → OUT 1, 2, 4 … 128, dann 256 → OVERFLOW (A = 0) und Neustart.
 
-**2 – Reel-Demo** (Zeile für Zeile wie im Instagram-Vorbild)
+**2 – Countdown**
 ```
-0  LDA 5  /  1  LDB 3  /  2  ADD  /  3  OUT  /  4  JMP 2
+0  ADD 14  /  1  OUT  /  2  SUB 15  /  3  JMP 1  /  E  100  /  F  10
 ```
-→ OUT 8, 11, 14 … 254, dann 257 → OVERFLOW und Neustart.
+→ OUT 100, 90 … 10, 0, dann −10 → OVERFLOW (A = 246) und Neustart (~2 min pro Runde).
 
 **3 – Zickzack +4/−2**
 ```
 0  ADD 14  /  1  OUT  /  2  SUB 15  /  3  OUT  /  4  JMP 0  /  E  4  /  F  2
 ```
 → OUT 4, 2, 6, 4, 8, 6 …, ALU zeigt abwechselnd „+“ und „−“; Überlauf erst nach ~36 min.
+
+**4 – Reel-Demo** (Zeile für Zeile wie im Instagram-Vorbild)
+```
+0  LDA 5  /  1  LDB 3  /  2  ADD  /  3  OUT  /  4  JMP 2
+```
+→ OUT 8, 11, 14 … 254, dann 257 → OVERFLOW und Neustart.
 
 Opcodes (obere 4 Bit): NOP=0000, LDA n=0001, LDB n=0010, ADD=0011, OUT=0100,
 JMP=0101, STA addr=0110, ADDM addr=0111 (im Display "ADD addr"), SUB addr=1000 (A − B; unter 0 ebenfalls OVERFLOW). LDA/LDB laden
@@ -78,7 +84,7 @@ Jede Phase dauert `PHASE_MS` = 500 ms.
 | PC | cyan | PC → MAR (ADDR-Bus) | `PC sends addr 03` |
 | FETCH | grün | RAM[MAR] → IR (DATA-Bus) | `RAM -> IR: ADD 15` |
 | DECODE | orange | CU liest Opcode, zeigt Operation in der CU | `CU reads opcode` |
-| EXECUTE | magenta | 1–3 Teilschritte: IR → A/B, ADD (A und B → ALU, „+“, Ergebnis grün → A), A → OUT (Paket gelb), IR → MAR, RAM → B, A → RAM; JMP: IR → PC (Paket cyan) | `A = A + B`, `IR -> MAR: 15`, `RAM[15] -> B`, `A -> RAM[15]` |
+| EXECUTE | magenta | 1–3 Teilschritte: IR → A/B, ADD/SUB (A und B → ALU, „+“ bzw. „−“, Ergebnis grün → A), A → OUT (Paket gelb), IR → MAR, RAM → B, A → RAM; JMP: IR → PC (Paket cyan) | `A = A + B`, `IR -> MAR: 15`, `RAM[15] -> B`, `A -> RAM[15]` |
 | PC + 1 | cyan | PC zählt hoch (wie im Reel erst am Befehlsende) | `next instruction` |
 | JUMP | cyan | statt PC + 1 bei JMP: PC steht schon auf dem Ziel, Schild „JUMP“ über dem PC | `next addr 02` |
 
@@ -133,8 +139,9 @@ Wichtige Konventionen:
   ihnen die Mittelspitze. Textbreiten deshalb immer mit `textWidth()`, nie Zeichenzahl × 5. Zahlen in PC/A/B/OUT über `seg7Draw`. (Vorher C64 8×8 + Font0, am 2026-11-29 ersetzt.)
 - Alle Kästen mit runden Ecken (`BOX_RADIUS`).
 - Startbildschirm (`drawSplash`): „ESP32 MINI CPU“ in einer Zeile (Spleen 8×16, doppelt) und
-  Untertitel im Grün des Ladebalkens, darunter Nummer (grün) und Name (weiß) des Programms, z. B.
-  „P3 zigzag +4/-2“ (`Program::name`), kein Schatten/Neon. Im Betrieb steht „P3“ grün unten rechts (`PROG_NO_X`). Phasenwort: Überblendung an fester
+  Untertitel im Grün des Ladebalkens, darunter in gleicher Schrift, Farbe und Schreibweise das Programm, z. B.
+  „PROGRAM 3  //  ZIGZAG +4/-2“ (`Program::name`, in Großbuchstaben), kein Schatten/Neon. Alle Zeilen Spleen 8×16.
+  Im Betrieb steht „P3“ unten rechts (`PROG_NO_X`) und blendet von Phasenfarbe zu Phasenfarbe (`PROG_NO_FADE_END`). Phasenwort: Überblendung an fester
   Stelle (`PHASE_FADE_MS`), kein seitlicher Versatz.
 - Wie im Original (Video vom 2026-11-29 ausgewertet): RAM leuchtet bei PC/IR → MAR erst bei Ankunft der
   Adresse; IR ist beim FETCH leer bis zur Ankunft; Pakete blenden ein/aus (`PACKET_FADE` = 40 % des Wegs);
@@ -212,7 +219,7 @@ Die Webseite zeigt statt des GIFs die laufende Firmware (WebAssembly, ~80 KB); i
   LovyanGFX-Funktion, muss sie hier nachgebaut werden**, sonst bricht der Web-Build ab.
 - `emu/emu.cpp`: Exporte für JS (`emu_frame` → `App::update` + RGBA, `emu_key` → `App::onChar`,
   `emu_state` → Zustandsbits für die Knöpfe, `emu_led`), Zeit und Serial-Ausgabe als Importe.
-- `web/emu.js`: Canvas, Knöpfe für Pause / Einzelschritt / Nächster Schritt, Programm 1/2/3,
+- `web/emu.js`: Canvas, Knöpfe für Pause / Einzelschritt / Nächster Schritt, Programm 1–4,
   Zeitlupe (bewusst schlank: kein BOOT, keine LED, kein Reel/SAP-1-Umschalter); Vollbild wie auf
   der Oszilloskop-Seite per Klick aufs Display oder Knopf unten rechts; im Vollbild keine Knöpfe,
   Pause/Einzelschritt werden beim Öffnen beendet (`window.emuAutoRun`), Zeitlupe bleibt;
@@ -273,5 +280,5 @@ Danach die Zeitlupe mit `Z` wieder ausschalten.
 - **Lizenz:** MIT, © 2026 Christian Holz (`LICENSE`: englischer Text, darunter nicht amtliche deutsche Übersetzung). Abschnitt „Herkunft und Lizenzen“ in
   README/README.en und auf der Webseite (Idee: robochacha.pk, SAP-1: Malvino & Brown,
   LovyanGFX FreeBSD, Raleway OFL 1.1, ESP Web Tools Apache 2.0), Fußzeile „© Christian Holz“.
-- Der Nutzer sieht das Display, Claude nicht: nach sichtbaren Änderungen konkret nachfragen
-  (bzw. vorerst Screenshots schicken).
+- Der Nutzer sieht das Display selbst: nach dem Flashen **keine Screenshots aufnehmen** (Wunsch vom 2026-12-07),
+  nur kurz über Serial prüfen, dass die Firmware läuft, und bei sichtbaren Änderungen konkret nachfragen.

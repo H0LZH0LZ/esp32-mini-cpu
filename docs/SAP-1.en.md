@@ -126,7 +126,7 @@ They do not map one-to-one to the T-states:
 | **PC** | `PC sends addr 03` | T1 address state | PC → MAR via the ADDR bus |
 | **FETCH** | `RAM -> IR: ADD 15` | T3 memory state | RAM[MAR] → IR via the DATA bus |
 | **DECODE** | `CU reads opcode` | – (happens combinationally in the controller) | The CU shows the operation, e.g. `A+=M[15]` |
-| **EXECUTE** | `A = 1`, `OUT = A`, `IR -> MAR: 15`, `RAM[15] -> B`, `A = A + B`, `A -> RAM[15]`, `PC = 1` | T4–T6 | 1–3 sub-steps, each with its own data packet; for `ADD` A and B first travel into the ALU, then the result to A; for `JMP` the IR operand travels into the PC |
+| **EXECUTE** | `A = 1`, `OUT = A`, `IR -> MAR: 15`, `RAM[15] -> B`, `A = A + B`, `A = A - B`, `A -> RAM[15]`, `PC = 1` | T4–T6 | 1–3 sub-steps, each with its own data packet; for `ADD` and `SUB` A and B first travel into the ALU, then the result to A; for `JMP` the IR operand travels into the PC |
 | **PC + 1** | `next instruction` | T2 increment state | On the display only at the end, on the SAP-1 right after T1 |
 | **JUMP** | `next addr 01` | – | Replaces PC + 1: the PC already holds the jump target (“JUMP” tag) |
 
@@ -162,7 +162,7 @@ Every phase or T-state takes one clock cycle, 500 ms by default
 
 ## The example programs
 
-Switch with a double click on BOOT or serial `1` / `2` / `3`.
+Switch with a double click on BOOT or serial `1` – `4`.
 
 ### Program 1 (default): powers of two
 
@@ -186,19 +186,21 @@ text reads `256 > 255 -> A = 0`. With `RESTART_ON_OVERFLOW = true` (default in
 `false` OVERFLOW is only shown; the program continues with A = 0 and stays at 0
 (0 + 0 = 0). There is no carry flag.
 
-### Program 2: the program from the reel
+### Program 2: countdown
 
 ```
-0  LDA 5    ; A = 5
-1  LDB 3    ; B = 3
-2  ADD      ; A = A + B
-3  OUT      ; output = A
-4  JMP 2    ; back to address 2
+0  ADD 14    ; A = 0 + 100
+1  OUT       ; output
+2  SUB 15    ; A = A - 10
+3  JMP 1
+E  100       ; data cell
+F  10        ; data cell
 ```
 
-After the start, A holds 5 and B holds 3. Then the loop `ADD → OUT → JMP` runs
-forever and the output counts 8, 11, 14, … in steps of 3 up to 254. The next `ADD`
-gives 257 → OVERFLOW (`257 > 255 -> A = 1`), then restart.
+OUT shows 100, 90, 80, … 10, 0. The 100 does not fit into the 4-bit operand of `LDA`
+(15 at most), so it comes from RAM via `ADD`. After 0, `SUB` yields −10. Unsigned 8-bit
+values cannot be negative, hence OVERFLOW (`-10 < 0 -> A = 246`) and a restart. One
+round takes just under 2 minutes.
 
 ### Program 3: zigzag +4/−2
 
@@ -216,7 +218,21 @@ OUT shows 4, 2, 6, 4, 8, 6, … After loading, A is 0, so no `LDA` is needed. `S
 like `ADD` with an address (IR → MAR, RAM → B, ALU → A), except that the ALU computes
 A − B and shows “−” instead of “+”. The value rises by 2 per round, so the overflow
 (`256 > 255 -> A = 0`) only comes after a good half hour. A result below 0 is also
-reported as OVERFLOW (e.g. `-2 < 0 -> A = 254`).
+reported as OVERFLOW (see program 2).
+
+### Program 4: the program from the reel
+
+```
+0  LDA 5    ; A = 5
+1  LDB 3    ; B = 3
+2  ADD      ; A = A + B
+3  OUT      ; output = A
+4  JMP 2    ; back to address 2
+```
+
+After the start, A holds 5 and B holds 3. Then the loop `ADD → OUT → JMP` runs
+forever and the output counts 8, 11, 14, … in steps of 3 up to 254. The next `ADD`
+gives 257 → OVERFLOW (`257 > 255 -> A = 1`), then restart.
 
 ## Sources and further reading
 

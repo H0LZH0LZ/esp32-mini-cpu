@@ -66,7 +66,7 @@ EXPORT(emu_frame) uint32_t* emu_frame() {
   return rgba;
 }
 
-// Befehl wie über die serielle Konsole (P, T, N, R, 1, 2, 3, M, Z, H)
+// Befehl wie über die serielle Konsole (P, T, N, R, 1, 2, 3, 4, M, Z, H)
 EXPORT(emu_key) void emu_key(int c) { app.onChar(char(c), millis()); }
 
 // Zustand für die Knöpfe der Webseite, als Bits:

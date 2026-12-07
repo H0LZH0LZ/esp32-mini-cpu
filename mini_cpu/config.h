@@ -17,7 +17,8 @@ static constexpr uint32_t SLOW_MOTION_DIV = 4;   // Zeitlupe (Serial "Z"): 4x la
 // Ablauf nach dem Start: CpuMode::Reel (wie im Instagram-Vorbild) oder
 // CpuMode::Sap1 (echte SAP-1-Reihenfolge T1-T6). Umschalten per Serial "M".
 #define DEFAULT_MODE CpuMode::Reel
-// Startprogramm (Index in PROGRAMS, program.h): 0 = Zweierpotenzen, 1 = Reel-Demo
+// Startprogramm (Index in PROGRAMS, program.h): 0 = Zweierpotenzen,
+// 1 = Countdown, 2 = Zickzack, 3 = Reel-Demo
 static constexpr uint8_t DEFAULT_PROGRAM = 0;
 
 // Nach einem 8-Bit-Überlauf (A + B > 255) "OVERFLOW" zeigen und die CPU

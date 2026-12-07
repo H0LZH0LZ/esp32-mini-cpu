@@ -86,7 +86,7 @@ plug in the stick, release BOOT.
 | Action | BOOT button | Serial (115200 baud) |
 |---|---|---|
 | Pause / resume | short press | `P` |
-| Switch program | double click | `1` / `2` / `3` |
+| Switch program | double click | `1` – `4` |
 | Single-step mode on/off | long press (0.7–2 s, takes effect on release) | `T` |
 | Next step (in single-step mode) | short press | `N` |
 | Sequence reel ↔ SAP-1 (T1–T6) | – | `M` |
@@ -98,6 +98,9 @@ In **reel mode** (default) every instruction runs like in the original:
 TICK → PC → FETCH → DECODE → EXECUTE → PC + 1 (or JUMP). Instructions with a RAM address
 have several EXECUTE sub-steps. **SAP-1 mode** shows the real order with six T-states
 (T1 PC → MAR, T2 PC + 1, T3 RAM → IR, T4–T6 execute).
+
+When you switch programs, the start screen shows the number and name of the program. After that,
+the number (P1–P4) stays at the bottom right, in the color of the current phase.
 
 In both modes the CLOCK row shows the boxes **T1…T6**. In reel mode the box of the T-state
 that the phase corresponds to on a real SAP-1 lights up (PC = T1, FETCH = T3,
@@ -137,8 +140,8 @@ with a fixed job and a fixed color. When it lights up, it is at work.
 | IR | Instruction Register | Holds the instruction being executed: as text at the top, as a bit pattern below |
 | CU | Control Unit | Reads the opcode in the IR and switches on the right building blocks step by step |
 | A | Register A | Stores a value (8 bits) for the calculation in the ALU; loaded with `LDA` |
-| B | Register B | Stores a value (8 bits) for the calculation in the ALU; loaded with `LDB` |
-| ALU | Arithmetic Logic Unit | Calculates with A and B; the mini CPU can add, the result goes back into A |
+| B | Register B | Stores a value (8 bits) for the calculation in the ALU; loaded with `LDB`, or from RAM by `ADD addr` / `SUB addr` |
+| ALU | Arithmetic Logic Unit | Calculates with A and B; the mini CPU can add and subtract (shown as + or −), the result goes back into A |
 | OUT | Output register | Shows a value to the outside world, as a number and as a bit pattern |
 | ADDR / DATA | Address bus / data bus | Lines between CPU and RAM: the address on ADDR, the content on DATA |
 
@@ -186,13 +189,14 @@ left in the binary value. 128 + 128 no longer fits into 8 bits → OVERFLOW, res
 F  0        ; data cell
 ```
 
-**2 – The program from the reel:** the output counts in steps of 3: 8, 11, 14, …
+**2 – Countdown:** OUT shows 100, 90, 80, … 10, 0. The next result would be −10 → OVERFLOW, restart.
 ```
-0  LDA 5
-1  LDB 3
-2  ADD
-3  OUT
-4  JMP 2
+0  ADD 14    ; A = 0 + 100
+1  OUT       ; output
+2  SUB 15    ; A = A - 10
+3  JMP 1
+E  100       ; data cell
+F  10        ; data cell
 ```
 
 **3 – Zigzag +4/−2:** OUT shows 4, 2, 6, 4, 8, 6, … The ALU alternates between + and −.
@@ -204,6 +208,15 @@ F  0        ; data cell
 4  JMP 0
 E  4         ; data cell
 F  2         ; data cell
+```
+
+**4 – The program from the reel:** the output counts in steps of 3: 8, 11, 14, …
+```
+0  LDA 5
+1  LDB 3
+2  ADD
+3  OUT
+4  JMP 2
 ```
 
 ## Background

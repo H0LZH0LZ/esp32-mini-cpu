@@ -16,8 +16,8 @@
 // Serial (115200 Baud) – Befehle als einzelnes Zeichen senden:
 //   P  Pause / Weiter          T  Einzelschritt-Modus an/aus
 //   N  nächster Schritt        R  CPU neu starten
-//   1  Zweierpotenzen          2  Reel-Programm
-//   3  Zickzack +4/-2
+//   1  Zweierpotenzen          2  Countdown 100, 90, ... 0
+//   3  Zickzack +4/-2          4  Reel-Programm
 //   M  Modus Reel <-> SAP-1    S  Screenshot (siehe tools/screenshot.ps1)
 //   Z  Zeitlupe 1/4 an/aus (für Aufnahmen, z. B. tools/make_gif.ps1)
 //   H  Hilfe

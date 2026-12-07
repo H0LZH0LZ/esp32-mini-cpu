@@ -66,6 +66,9 @@ section{background:var(--card);border:1px solid var(--line);border-radius:var(--
  border:1px solid rgba(255,255,255,.25);border-radius:var(--rad);background:rgba(0,0,0,.6);color:#fff;font:600 13px var(--sans);cursor:pointer;opacity:.85}
 .fsbtn:hover{opacity:1;background:rgba(0,0,0,.8)}
 .fsbtn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* Emulation: Knopf unter dem Bild (Höhe der Beschriftung "Ablauf"), unten rechts im Bild steht die Programmnummer */
+.screen.emu:not(.fs) .fsbtn{right:0;bottom:-29px;height:24px;padding:0 2px;border:0;background:none;color:var(--mute);opacity:1}
+.screen.emu:not(.fs) .fsbtn:hover{color:var(--fg)}
 .fsbtn .fs-off,.screen.fs .fsbtn .fs-on{display:none}
 .screen.fs .fsbtn .fs-off{display:inline}
 .screen.fs{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#000;
@@ -82,16 +85,15 @@ section{background:var(--card);border:1px solid var(--line);border-radius:var(--
 /* Knopfleiste so breit wie das Display: Gruppen und Knöpfe teilen sich die Breite */
 .emubar{display:flex;flex-wrap:wrap;gap:10px 14px;margin-top:12px;font-family:var(--sans)}
 .emubar .eg{display:flex;flex-direction:column;gap:4px;min-width:0}
-.emubar .run{flex:2 1 360px}
-.emubar .prog{flex:1 1 220px}
+.emubar .run,.emubar .prog{flex:1 1 100%}   /* je vier Knöpfe: eigene Zeile */
 .emubar .cap{font:600 11px/1.2 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 .emubar .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
 .emubar button{display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 10px;
  border:1px solid var(--line);border-radius:var(--rad);background:var(--card2);color:var(--fg);
  font:600 13px/1 var(--sans);letter-spacing:.01em;font-variant-numeric:lining-nums;white-space:nowrap;
  cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation}
-/* schmal: Ablauf als 2 x 2 */
-@media (max-width:560px){.emubar .run .seg{grid-auto-flow:row;grid-template-columns:1fr 1fr}}
+/* schmal: je 2 x 2 */
+@media (max-width:560px){.emubar .seg{grid-auto-flow:row;grid-template-columns:1fr 1fr}}
 .emubar button:hover{background:var(--hov)}
 .emubar button:focus-visible{outline:2px solid var(--acc);outline-offset:1px;position:relative;z-index:1}
 .emubar button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--accfg);position:relative}
@@ -239,8 +241,9 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
   <div class="eg prog"><span class="cap"><span data-l="de">Programm</span><span data-l="en">Program</span></span>
    <div class="seg">
     <button type="button" data-k="1" data-s="p1"><span data-l="de">Zweierpotenzen</span><span data-l="en">Powers of two</span></button>
-    <button type="button" data-k="2" data-s="p2"><span data-l="de">Reel-Demo</span><span data-l="en">Reel demo</span></button>
+    <button type="button" data-k="2" data-s="p2">Countdown</button>
     <button type="button" data-k="3" data-s="p3"><span data-l="de">Zickzack</span><span data-l="en">Zigzag</span></button>
+    <button type="button" data-k="4" data-s="p4"><span data-l="de">Reel-Demo</span><span data-l="en">Reel demo</span></button>
    </div></div>
  </div>
  </div>
@@ -318,13 +321,15 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
   <div class="tw"><table>
    <tr><th>BOOT-Taste</th><th>Wirkung</th></tr>
    <tr><td>kurz drücken</td><td>Pause / Weiter (im Einzelschritt: nächster Schritt)</td></tr>
-   <tr><td>doppelt klicken</td><td>Programm wechseln: Zweierpotenzen → Programm aus dem Reel → Zickzack</td></tr>
+   <tr><td>doppelt klicken</td><td>Programm wechseln: Zweierpotenzen → Countdown → Zickzack → Programm aus dem Reel</td></tr>
    <tr><td>lang drücken (0,7–2 s)</td><td>Einzelschritt-Modus an / aus (beim Loslassen)</td></tr>
    <tr><td>sehr lang drücken (ab 2 s)</td><td>Zeitlupe (4× langsamer) an / aus</td></tr>
   </table></div>
   <p>Über die serielle Konsole (115200 Baud) gibt es weitere Befehle: <code>P</code> Pause, <code>M</code> echter SAP-1-Ablauf (T1–T6) statt
-   Reel-Ablauf, <code>1</code>/<code>2</code>/<code>3</code> Programm, <code>T</code> Einzelschritt, <code>N</code> nächster Schritt,
+   Reel-Ablauf, <code>1</code>–<code>4</code> Programm, <code>T</code> Einzelschritt, <code>N</code> nächster Schritt,
    <code>R</code> Neustart, <code>Z</code> Zeitlupe, <code>H</code> Hilfe.</p>
+  <p>Beim Programmwechsel nennt der Startbildschirm Nummer und Name des Programms. Danach steht die Nummer (<b>P1–P4</b>) unten
+   rechts, in der Farbe der aktuellen Phase.</p>
   <p>Die Kästchen <b>T1–T6</b> oben zeigen, welchem T-Zustand des echten SAP-1 die aktuelle Phase entspricht. Die RGB-LED
    blitzt in der Farbe der Phase – im Automatikbetrieb einmal, im Einzelschritt und in der Zeitlupe als Doppelschlag.</p>
  </div>
@@ -332,13 +337,15 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
   <div class="tw"><table>
    <tr><th>BOOT button</th><th>Effect</th></tr>
    <tr><td>short press</td><td>Pause / resume (in single-step mode: next step)</td></tr>
-   <tr><td>double click</td><td>Switch program: powers of two → program from the reel → zigzag</td></tr>
+   <tr><td>double click</td><td>Switch program: powers of two → countdown → zigzag → program from the reel</td></tr>
    <tr><td>long press (0.7–2 s)</td><td>Single-step mode on / off (on release)</td></tr>
    <tr><td>very long press (from 2 s)</td><td>Slow motion (4× slower) on / off</td></tr>
   </table></div>
   <p>The serial console (115200 baud) offers more commands: <code>P</code> pause, <code>M</code> real SAP-1 sequence (T1–T6) instead of the
-   reel sequence, <code>1</code>/<code>2</code>/<code>3</code> program, <code>T</code> single step, <code>N</code> next step,
+   reel sequence, <code>1</code>–<code>4</code> program, <code>T</code> single step, <code>N</code> next step,
    <code>R</code> restart, <code>Z</code> slow motion, <code>H</code> help (in German).</p>
+  <p>When you switch programs, the start screen shows the number and name of the program. After that, the number (<b>P1–P4</b>)
+   stays at the bottom right, in the color of the current phase.</p>
   <p>The boxes <b>T1–T6</b> at the top show which T-state of a real SAP-1 the current phase corresponds to. The RGB LED
    flashes in the color of the phase – once in automatic mode, as a double beat in single-step mode and slow motion.</p>
  </div>
@@ -359,8 +366,8 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
    <tr><td><span class="sw" style="background:#3A7BFF"></span>IR</td><td>Instruction Register, Befehlsregister</td><td>Hält den Befehl, der gerade ausgeführt wird: oben als Text, unten als Bitmuster (Opcode gelb, Operand heller).</td></tr>
    <tr><td><span class="sw" style="background:#FF9A1F"></span>CU</td><td>Control Unit, Steuerwerk</td><td>Liest den Opcode im IR und schaltet Schritt für Schritt die richtigen Bausteine ein. Zeigt an, welche Operation sie gerade steuert.</td></tr>
    <tr><td><span class="sw" style="background:#A050FF"></span>A</td><td>Register A</td><td>Speichert einen Wert (8 Bit) für die Rechnung in der ALU. Wird mit <code>LDA</code> geladen.</td></tr>
-   <tr><td><span class="sw" style="background:#A050FF"></span>B</td><td>Register B</td><td>Speichert einen Wert (8 Bit) für die Rechnung in der ALU. Wird mit <code>LDB</code> geladen.</td></tr>
-   <tr><td><span class="sw" style="background:#4CFF3A"></span>ALU</td><td>Arithmetic Logic Unit, Rechenwerk</td><td>Rechnet mit A und B. Die Mini-CPU kann addieren (A + B), das Ergebnis geht zurück nach A.</td></tr>
+   <tr><td><span class="sw" style="background:#A050FF"></span>B</td><td>Register B</td><td>Speichert einen Wert (8 Bit) für die Rechnung in der ALU. Wird mit <code>LDB</code> oder bei <code>ADD addr</code> / <code>SUB addr</code> aus dem RAM geladen.</td></tr>
+   <tr><td><span class="sw" style="background:#4CFF3A"></span>ALU</td><td>Arithmetic Logic Unit, Rechenwerk</td><td>Rechnet mit A und B. Die Mini-CPU kann addieren (A + B) und subtrahieren (A − B), im Display erscheint dabei + oder −. Das Ergebnis geht zurück nach A.</td></tr>
    <tr><td><span class="sw" style="background:#FFE020"></span>OUT</td><td>Output Register, Ausgaberegister</td><td>Zeigt einen Wert nach außen, als Zahl und als Bitmuster.</td></tr>
    <tr><td>ADDR / DATA</td><td>Adressbus / Datenbus</td><td>Die Leitungen zwischen CPU und RAM: auf ADDR läuft die Adresse, auf DATA der Inhalt. Innen verbindet ein interner Bus die Register.</td></tr>
   </table></div>
@@ -379,8 +386,8 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
    <tr><td><span class="sw" style="background:#3A7BFF"></span>IR</td><td>Instruction Register</td><td>Holds the instruction being executed: as text at the top, as a bit pattern below (opcode yellow, operand lighter).</td></tr>
    <tr><td><span class="sw" style="background:#FF9A1F"></span>CU</td><td>Control Unit</td><td>Reads the opcode in the IR and switches on the right building blocks step by step. Shows which operation it is controlling.</td></tr>
    <tr><td><span class="sw" style="background:#A050FF"></span>A</td><td>Register A</td><td>Stores a value (8 bits) for the calculation in the ALU. Loaded with <code>LDA</code>.</td></tr>
-   <tr><td><span class="sw" style="background:#A050FF"></span>B</td><td>Register B</td><td>Stores a value (8 bits) for the calculation in the ALU. Loaded with <code>LDB</code>.</td></tr>
-   <tr><td><span class="sw" style="background:#4CFF3A"></span>ALU</td><td>Arithmetic Logic Unit</td><td>Calculates with A and B. The mini CPU can add (A + B); the result goes back into A.</td></tr>
+   <tr><td><span class="sw" style="background:#A050FF"></span>B</td><td>Register B</td><td>Stores a value (8 bits) for the calculation in the ALU. Loaded with <code>LDB</code>, or from RAM by <code>ADD addr</code> / <code>SUB addr</code>.</td></tr>
+   <tr><td><span class="sw" style="background:#4CFF3A"></span>ALU</td><td>Arithmetic Logic Unit</td><td>Calculates with A and B. The mini CPU can add (A + B) and subtract (A − B); the display shows + or − meanwhile. The result goes back into A.</td></tr>
    <tr><td><span class="sw" style="background:#FFE020"></span>OUT</td><td>Output register</td><td>Shows a value to the outside world, as a number and as a bit pattern.</td></tr>
    <tr><td>ADDR / DATA</td><td>Address bus / data bus</td><td>The lines between CPU and RAM: the address travels on ADDR, the content on DATA. Inside, an internal bus connects the registers.</td></tr>
   </table></div>
@@ -457,13 +464,14 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
 4  JMP 1
 F  0         ; Datenzelle</pre>
   <p>OUT zeigt 1, 2, 4 … 128, im Binärwert wandert eine 1 nach links. 128 + 128 passt nicht mehr in 8 Bit → OVERFLOW, Neustart.</p>
-  <h3>6.2 Das Programm aus dem Reel</h3>
-  <pre>0  LDA 5     ; A = 5
-1  LDB 3     ; B = 3
-2  ADD       ; A = A + B
-3  OUT       ; Ausgabe = A
-4  JMP 2</pre>
-  <p>Die Ausgabe zählt in 3er-Schritten: 8, 11, 14 …</p>
+  <h3>6.2 Countdown</h3>
+  <pre>0  ADD 14    ; A = 0 + 100
+1  OUT       ; Ausgabe
+2  SUB 15    ; A = A - 10
+3  JMP 1
+E  100       ; Datenzelle
+F  10        ; Datenzelle</pre>
+  <p>OUT zeigt 100, 90, 80 … 10, 0. Danach wäre das Ergebnis −10, das gibt es bei 0–255 nicht → OVERFLOW, Neustart.</p>
   <h3>6.3 Zickzack +4/−2</h3>
   <pre>0  ADD 14    ; A = A + 4
 1  OUT       ; Ausgabe
@@ -473,6 +481,13 @@ F  0         ; Datenzelle</pre>
 E  4         ; Datenzelle
 F  2         ; Datenzelle</pre>
   <p>OUT zeigt 4, 2, 6, 4, 8, 6 … In der ALU wechseln sich + und − ab, und der MAR springt zwischen zwei Datenzellen.</p>
+  <h3>6.4 Das Programm aus dem Reel</h3>
+  <pre>0  LDA 5     ; A = 5
+1  LDB 3     ; B = 3
+2  ADD       ; A = A + B
+3  OUT       ; Ausgabe = A
+4  JMP 2</pre>
+  <p>Die Ausgabe zählt in 3er-Schritten: 8, 11, 14 …</p>
  </div>
  <div data-l="en">
   <h3>6.1 Powers of two (default)</h3>
@@ -483,13 +498,14 @@ F  2         ; Datenzelle</pre>
 4  JMP 1
 F  0         ; data cell</pre>
   <p>OUT shows 1, 2, 4 … 128, and a single 1 moves to the left in the binary value. 128 + 128 no longer fits into 8 bits → OVERFLOW, restart.</p>
-  <h3>6.2 The program from the reel</h3>
-  <pre>0  LDA 5     ; A = 5
-1  LDB 3     ; B = 3
-2  ADD       ; A = A + B
-3  OUT       ; output = A
-4  JMP 2</pre>
-  <p>The output counts in steps of 3: 8, 11, 14 …</p>
+  <h3>6.2 Countdown</h3>
+  <pre>0  ADD 14    ; A = 0 + 100
+1  OUT       ; output
+2  SUB 15    ; A = A - 10
+3  JMP 1
+E  100       ; data cell
+F  10        ; data cell</pre>
+  <p>OUT shows 100, 90, 80 … 10, 0. The next result would be −10, which does not exist in 0–255 → OVERFLOW, restart.</p>
   <h3>6.3 Zigzag +4/−2</h3>
   <pre>0  ADD 14    ; A = A + 4
 1  OUT       ; output
@@ -499,6 +515,13 @@ F  0         ; data cell</pre>
 E  4         ; data cell
 F  2         ; data cell</pre>
   <p>OUT shows 4, 2, 6, 4, 8, 6 … The ALU alternates between + and −, and the MAR jumps between two data cells.</p>
+  <h3>6.4 The program from the reel</h3>
+  <pre>0  LDA 5     ; A = 5
+1  LDB 3     ; B = 3
+2  ADD       ; A = A + B
+3  OUT       ; output = A
+4  JMP 2</pre>
+  <p>The output counts in steps of 3: 8, 11, 14 …</p>
  </div>
 </section></div>
 

@@ -2,7 +2,7 @@
 """Erzeugt docs/mini_cpu.gif aus der Browser-Emulation – ohne Board, ohne Zusatzpakete.
 
     python tools/emu_gif.py                     # öffnet den Browser, speichert, beendet sich
-    python tools/emu_gif.py --seconds 20 --keys 2   # 20 s vom Reel-Programm
+    python tools/emu_gif.py --seconds 20 --keys 4   # 20 s vom Reel-Programm
 
 Die Emulation ist der unveränderte Firmware-Code (siehe emu/). tools/emu_gif.html
 rechnet ihn im Browser mit fester Schrittweite durch, baut das GIF, liest es zur
