@@ -2,13 +2,13 @@
 //
 //  y   0 ┌──────────────────────────────────────────────────────────────┐
 //      │ CLOCK  _|‾|_|‾|_|‾|_  (Taktwelle, läuft nach links)            │
-//  y  22 ├────────┬──────┬─────────────────────────────┬──────┬────────┤
+//  y  27 ├────────┬──────┬─────────────────────────────┬──────┬────────┤
 //      │  RAM   │ ADDR │ ┌PC─┐   │   ┌─A──┐          │      │  OUT   │
 //      │ 0 LDA 5│──────│ └───┘───┼───└────┘──────────│──────│        │
 //      │ 1 LDB 3│ DATA │ ┌IR─┐   │   ◁ALU            │      │   38   │
 //      │ ...    │──────│ └───┘───┼───                │      │        │
 //      │        │      │ ┌CU─┐   │   ┌─B──┐          │      │        │
-//  y 138 ├────────┴──────┴─────────────────────────────┴──────┴────────┤
+//  y 145 ├────────┴──────┴─────────────────────────────┴──────┴────────┤
 //      │ FETCH            F1 PC sends addr 03                          │
 //  y 172 └──────────────────────────────────────────────────────────────┘
 //
@@ -27,25 +27,29 @@ constexpr int SCREEN_W = 320;
 constexpr int SCREEN_H = 172;
 
 // ---------------------------------------------------------------- CLOCK (oben)
-constexpr int CLK_H        = 18;
-// Die Display-Ecken sind abgerundet (~22 px Radius, am ESP32-S3 gesehen): Die oberste
-// Zeile hält links und rechts so viel Abstand, dass nichts angeschnitten wird.
+// Taktzeile oben und Textzeile unten sind gleich hoch (27 / 26 px), der Mittelteil
+// (RAM, Chip, OUT: 116 px) liegt dazwischen und hängt komplett an MID_Y.
+constexpr int CLK_H        = 27;
+constexpr int MID_Y        = CLK_H;
+// Die Display-Ecken sind abgerundet (~22 px Radius, am ESP32-S3 gesehen): Oberste
+// und unterste Zeile halten seitlich so viel Abstand, dass nichts angeschnitten wird.
 constexpr int CORNER_INSET = 12;
 // Reihenfolge von links: T1..T6, dann "CLOCK" direkt vor der Taktwelle
-constexpr int TBOX_X0 = CORNER_INSET, TBOX_Y = 2, TBOX_W = 14, TBOX_H = 13, TBOX_GAP = 2;
+constexpr int TBOX_X0 = CORNER_INSET, TBOX_Y = 7, TBOX_W = 14, TBOX_H = 13, TBOX_GAP = 2;
 constexpr int CLK_LABEL_X  = TBOX_X0 + 6 * (TBOX_W + TBOX_GAP) + 4;   // 112
-constexpr int CLK_LABEL_Y  = 5;
+constexpr int CLK_LABEL_Y  = 10;
 constexpr int CLK_LABEL_W  = 25;                                      // "CLOCK" in Spleen 5x8
 constexpr int CLK_WAVE_X0  = 40;   // nur für den Zeitmaßstab der Welle (ms pro Pixel)
 constexpr int CLK_WAVE_X1  = SCREEN_W - CORNER_INSET;
-constexpr int CLK_WAVE_HI  = 4;    // y der High-Linie
-constexpr int CLK_WAVE_LO  = 13;   // y der Low-Linie
+constexpr int CLK_WAVE_HI  = 9;    // y der High-Linie
+constexpr int CLK_WAVE_LO  = 18;   // y der Low-Linie
 constexpr int CLK_VISIBLE_STEPS = 8;
+constexpr int MODE_BOX_Y   = 6;    // Einblendung PAUSE / STEP rechts
 constexpr int CLK_EDGE_ARROW_GAP = 2;   // weißer Pfeil 2 px unter der Low-Linie am rechten Wellenende
 constexpr int CLK_WAVE_X0_SAP = CLK_LABEL_X + CLK_LABEL_W + 6;          // Welle beginnt rechts von "CLOCK"
 
 // ---------------------------------------------------------------- RAM (links)
-constexpr int RAM_X = 2,  RAM_Y = 22, RAM_W = 68, RAM_H = 116;
+constexpr int RAM_X = 2,  RAM_Y = MID_Y, RAM_W = 68, RAM_H = 116;
 constexpr int RAM_TITLE_Y = RAM_Y + 4;
 constexpr int RAM_ROW_Y0  = RAM_Y + 16;
 constexpr int RAM_ROW_H   = 16;
@@ -54,7 +58,7 @@ constexpr int RAM_TEXT_X  = RAM_X + 5;
 constexpr int RAM_ADDR_W  = 8;     // Breite der Adressspalte bis zum Befehl
 
 // ---------------------------------------------------------------- CPU-Chip (Mitte)
-constexpr int CHIP_X = 98, CHIP_Y = 24, CHIP_W = 138, CHIP_H = 112;
+constexpr int CHIP_X = 98, CHIP_Y = MID_Y + 2, CHIP_W = 138, CHIP_H = 112;
 constexpr int CHIP_RADIUS = 6;
 constexpr float BOX_GLOW_INNER = 0.75f; // aktiver Kasten: innere Rahmenlinie 75 % zwischen Fläche und Farbe (dezenter Glow)
 constexpr int BOX_RADIUS  = 4;   // abgerundete Ecken aller Kästen (passt zum runden Display-Rand)
@@ -62,17 +66,17 @@ constexpr int ROW_RADIUS  = 3;   // Markierung der RAM-Zeile
 constexpr int PIN_LEN = 3, PIN_THICK = 2, PIN_PITCH = 8, PIN_MARGIN = 6;
 
 constexpr int BUS_X      = 168;    // interner Bus (senkrecht)
-constexpr int BUS_Y0     = 36;
-constexpr int BUS_Y1     = 126;
+constexpr int BUS_Y0     = MID_Y + 14;
+constexpr int BUS_Y1     = MID_Y + 104;
 
 // linke Spalte: PC, IR, CONTROL UNIT
 constexpr int COL_L_X = 104, COL_L_W = 56;
 // rechte Spalte: A, ALU, B
 constexpr int COL_R_X = 176, COL_R_W = 52;
 
-constexpr int ROW1_Y = 30, ROW1_H = 28;   // PC, A
-constexpr int ROW2_Y = 63, ROW2_H = 36;   // IR, ALU
-constexpr int ROW3_Y = 104, ROW3_H = 28;  // CU, B
+constexpr int ROW1_Y = MID_Y + 8, ROW1_H = 28;   // PC, A
+constexpr int ROW2_Y = MID_Y + 41, ROW2_H = 36;   // IR, ALU
+constexpr int ROW3_Y = MID_Y + 82, ROW3_H = 28;  // CU, B
 
 // Textzeilen in der CONTROL UNIT (relativ zu ROW3_Y)
 constexpr int CU_IDLE1_Y = 6,  CU_IDLE2_Y = 16;                   // nur "CONTROL UNIT"
@@ -81,16 +85,16 @@ constexpr int CU_OP_Y = 16;                                        // Operation 
 constexpr int FONT_W = 5;                                          // Vorschub Spleen 5x8 (M/W: 6)
 
 // MAR: kleiner Kasten auf der ADDR-Leitung zwischen RAM und Chip
-constexpr int MAR_X = 71, MAR_Y = 33, MAR_W = 23, MAR_H = 22;
+constexpr int MAR_X = 71, MAR_Y = MID_Y + 11, MAR_W = 23, MAR_H = 22;
 constexpr int MAR_LABEL_DY = 3, MAR_VALUE_DY = 12;
 // Leitung IR -> MAR: links aus dem IR (y), an der inneren Chipkante (x) hoch
 constexpr int IR_MAR_Y   = ROW2_Y + 7;
 constexpr int MAR_LANE_X = 101;
 constexpr int CPU_LABEL_X = CHIP_X - PIN_LEN - 3, CPU_LABEL_Y = CHIP_Y + CHIP_H;   // "CPU" links unten
 
-constexpr int ROW1_CY = ROW1_Y + ROW1_H / 2;  // 44 – ADDR-Leitung, PC/A-Anschluss
-constexpr int ROW2_CY = ROW2_Y + ROW2_H / 2;  // 81 – DATA-Leitung, IR/ALU-Anschluss
-constexpr int ROW3_CY = ROW3_Y + ROW3_H / 2;  // 118 – CU/B-Anschluss
+constexpr int ROW1_CY = ROW1_Y + ROW1_H / 2;  // 49 – ADDR-Leitung, PC/A-Anschluss
+constexpr int ROW2_CY = ROW2_Y + ROW2_H / 2;  // 86 – DATA-Leitung, IR/ALU-Anschluss
+constexpr int ROW3_CY = ROW3_Y + ROW3_H / 2;  // 123 – CU/B-Anschluss
 
 // ALU-Symbol: Spitze nach links (Ausgang zum Bus), Kerbe rechts (Eingänge A, B)
 constexpr int ALU_X0 = 186, ALU_X1 = COL_R_X + COL_R_W;    // 186..228
@@ -100,16 +104,16 @@ constexpr int ALU_PLUS_ARM = 5, ALU_PLUS_HALF = 1;   // "+" in der ALU: 11 x 11 
 constexpr int ALU_IN_X = 214;                            // x der Eingangsleitungen
 
 // ---------------------------------------------------------------- OUT (rechts)
-constexpr int OUT_X = 246, OUT_Y = 22, OUT_W = 72, OUT_H = 116;
+constexpr int OUT_X = 246, OUT_Y = MID_Y, OUT_W = 72, OUT_H = 116;
 constexpr int OUT_TITLE_Y = OUT_Y + 4;
 constexpr int OUT_NUM_CY  = OUT_Y + 58;
 constexpr int OUT_BIN_Y   = OUT_Y + 92;
 constexpr int OUT_SEG_H = 32;            // Ziffernhöhe der 7-Segment-Anzeige in OUT
 
 // ---------------------------------------------------------------- Phase (unten)
-constexpr int BOTTOM_LINE_Y = 141;
-constexpr int PHASE_X = 4,   PHASE_Y = 148;   // Spleen 8x16
-constexpr int INFO_X  = 84,  INFO_Y  = PHASE_Y;   // Spleen 8x16, rechts vom längsten Phasenwort (max. 29 Zeichen)
+constexpr int BOTTOM_LINE_Y = RAM_Y + RAM_H + 2;   // 145
+constexpr int PHASE_X = CORNER_INSET, PHASE_Y = 152;   // Spleen 8x16, bündig mit T1
+constexpr int INFO_X  = PHASE_X + 80, INFO_Y = PHASE_Y;   // Spleen 8x16, rechts vom längsten Phasenwort (max. 27 Zeichen)
 
 // ---------------------------------------------------------------- Werte-Schrift
 constexpr int REG_SEG_H = 20;            // Ziffernhöhe in PC, A, B

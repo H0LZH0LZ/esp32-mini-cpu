@@ -28,7 +28,8 @@ unten steht die Phase (TICK / PC / FETCH / DECODE / EXECUTE / PC + 1 / JUMP) plu
 - **ESP32-S3:** am 2026-12-07 erstmals geflasht (war COM9), läuft mit ~38 fps inkl. SPI-DMA.
   Per Foto bestätigt: LCD-Pins, Farben (`invert`, `rgb_order`), Rotation 1 (Text richtig
   herum, USB-Stecker rechts), Bildlage. Die Display-Ecken sind abgerundet (~22 px Radius),
-  deshalb hält die oberste Zeile `CORNER_INSET` Abstand (`layout.h`).
+  deshalb halten oberste und unterste Zeile `CORNER_INSET` Abstand (`layout.h`).
+  Taktzeile oben und Textzeile unten sind gleich hoch, der Mittelteil hängt an `MID_Y`.
 
 ### Am S3 noch offen
 - RGB-LED (GPIO 38): Blitzt sie, und stimmen die Farben (FETCH grün, EXECUTE magenta)?
