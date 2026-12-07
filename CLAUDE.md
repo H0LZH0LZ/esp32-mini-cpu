@@ -141,7 +141,8 @@ Wichtige Konventionen:
 - Startbildschirm (`drawSplash`): „ESP32 MINI CPU“ in einer Zeile (Spleen 8×16, doppelt) und
   Untertitel im Grün des Ladebalkens, darunter in gleicher Schrift, Farbe und Schreibweise das Programm, z. B.
   „PROGRAM 3  //  ZIGZAG +4/-2“ (`Program::name`, in Großbuchstaben), kein Schatten/Neon. Alle Zeilen Spleen 8×16.
-  Im Betrieb steht „P3“ unten rechts (`PROG_NO_X`) und blendet von Phasenfarbe zu Phasenfarbe (`PROG_NO_FADE_END`). Phasenwort: Überblendung an fester
+  Im Betrieb steht „P3“ unten rechts (`PROG_NO_X`) und wechselt synchron zum Phasenwort die Farbe (`PHASE_FADE_MS`).
+  Erklärzeile linksbündig mit dem Chip (`INFO_X = CHIP_X`), nicht zentriert: sonst springt der Textanfang bei jeder Phase. Phasenwort: Überblendung an fester
   Stelle (`PHASE_FADE_MS`), kein seitlicher Versatz.
 - Wie im Original (Video vom 2026-11-29 ausgewertet): RAM leuchtet bei PC/IR → MAR erst bei Ankunft der
   Adresse; IR ist beim FETCH leer bis zur Ankunft; Pakete blenden ein/aus (`PACKET_FADE` = 40 % des Wegs);

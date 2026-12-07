@@ -801,11 +801,11 @@ void Renderer::drawPhase(const CpuState& s, float progress, const UiStatus& ui) 
   g_.setTextColor(blend(C::BG, C::TEXT, smooth(progress / INFO_FADE_END)));
   g_.drawString(s.text, INFO_X, INFO_Y);
 
-  // Programmnummer unten rechts: blendet weich von der alten zur neuen Phasenfarbe
-  // (gleiche Farbe wie Phasenwort und LED)
+  // Programmnummer unten rechts: blendet synchron zum Phasenwort von der alten
+  // zur neuen Phasenfarbe (gleiche Farbe wie die LED)
   char no[5];
   snprintf(no, sizeof(no), "P%u", ui.program);
   g_.setTextDatum(textdatum_t::top_right);
-  g_.setTextColor(blend(phaseColor(s.prevPhase), col, smooth(progress / PROG_NO_FADE_END)));
+  g_.setTextColor(blend(phaseColor(s.prevPhase), col, float(elapsed) / PHASE_FADE_MS));
   g_.drawString(no, PROG_NO_X, PHASE_Y);
 }
