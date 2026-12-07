@@ -43,11 +43,12 @@
     js_serial: (p, n) => onSerial(new TextDecoder().decode(new Uint8Array(ex.memory.buffer, p, n))),
   } };
 
+  const NEW = { cache: 'no-cache' };   // immer nachfragen, ob es eine neuere Emulation gibt (sonst bis 10 min alt)
   WebAssembly.instantiateStreaming
-    ? WebAssembly.instantiateStreaming(fetch('emu/mini_cpu.wasm'), imports).then(start, fallback)
+    ? WebAssembly.instantiateStreaming(fetch('emu/mini_cpu.wasm', NEW), imports).then(start, fallback)
     : fallback();
   function fallback() {
-    fetch('emu/mini_cpu.wasm').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+    fetch('emu/mini_cpu.wasm', NEW).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
       .then(b => WebAssembly.instantiate(b, imports)).then(start).catch(showGif);
   }
 
