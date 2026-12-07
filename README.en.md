@@ -9,7 +9,7 @@ program live – clock, program counter, RAM, registers, ALU and output, step by
 > Recreation of this [Instagram reel by robochacha.pk](https://www.instagram.com/reel/DfaD4hCOQoc/),
 > adapted to a 1.47" display in landscape orientation.
 
-![Animation: the mini CPU computing powers of two (captured from the board, real time)](docs/mini_cpu.gif)
+![Animation: the mini CPU computing powers of two (from the emulation, real time)](docs/mini_cpu.gif)
 
 ### Links & documents
 - **[Project page](https://h0lzh0lz.github.io/esp32-mini-cpu/?lang=en)** – overview and complete
@@ -52,7 +52,8 @@ Both: ST7789 display 172×320, RGB LED, microSD, BOOT button.
 | `mini_cpu/` | The CPU animation |
 | `tools/flash.ps1` | Compile + flash, detects port and chip automatically |
 | `tools/screenshot.ps1` | Grabs the current frame from the board via USB as PNG |
-| `tools/make_gif.ps1` | Turns screenshots into an animated GIF |
+| `tools/emu_gif.py` | Creates the preview GIF from the browser emulation, no board needed |
+| `tools/make_gif.ps1` | Turns screenshots from the board into an animated GIF |
 | `web/`, `tools/build_web.sh` | Web flasher page; GitHub Actions builds and publishes it on every push |
 | `emu/` | Browser emulation: compiles the firmware code to WebAssembly (replicates the LovyanGFX/Arduino functions used) |
 | `tools/ewt-de/` | Builds ESP Web Tools with German texts into `web/ewt/` |

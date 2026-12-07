@@ -9,7 +9,7 @@ RAM, Register, ALU und Ausgabe, Schritt für Schritt (TICK → PC → FETCH → 
 > Nachbau dieses [Instagram-Reels von robochacha.pk](https://www.instagram.com/reel/DfaD4hCOQoc/),
 > angepasst an ein 1,47"-Display im Querformat.
 
-![Animation: Die Mini-CPU rechnet Zweierpotenzen (vom Board aufgenommen, Echtzeit)](docs/mini_cpu.gif)
+![Animation: Die Mini-CPU rechnet Zweierpotenzen (aus der Emulation, Echtzeit)](docs/mini_cpu.gif)
 
 ### Links & Dokumente
 - **[Projektseite](https://h0lzh0lz.github.io/esp32-mini-cpu/?lang=de)** – Überblick und komplette
@@ -52,7 +52,8 @@ Beide: ST7789-Display 172×320, RGB-LED, microSD, BOOT-Taste.
 | `mini_cpu/` | Die CPU-Animation |
 | `tools/flash.ps1` | Kompilieren + Flashen, erkennt Port und Chip automatisch |
 | `tools/screenshot.ps1` | Holt das aktuelle Bild per USB vom Board als PNG |
-| `tools/make_gif.ps1` | Macht aus Screenshots ein animiertes GIF |
+| `tools/emu_gif.py` | Erzeugt das Vorschau-GIF aus der Browser-Emulation, ohne Board |
+| `tools/make_gif.ps1` | Macht aus Screenshots vom Board ein animiertes GIF |
 | `web/`, `tools/build_web.sh` | Web-Flasher-Seite; GitHub Actions baut und veröffentlicht sie bei jedem Push |
 | `emu/` | Browser-Emulation: übersetzt den Firmware-Code nach WebAssembly (Nachbau der benutzten LovyanGFX-/Arduino-Funktionen) |
 | `tools/ewt-de/` | Baut ESP Web Tools mit deutschen Texten nach `web/ewt/` |
