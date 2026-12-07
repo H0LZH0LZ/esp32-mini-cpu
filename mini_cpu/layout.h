@@ -115,7 +115,12 @@ constexpr int OUT_SEG_H = 32;            // Ziffernhöhe der 7-Segment-Anzeige i
 // ---------------------------------------------------------------- Phase (unten)
 constexpr int BOTTOM_LINE_Y = RAM_Y + RAM_H + 2;   // 145
 constexpr int PHASE_X = CORNER_INSET, PHASE_Y = 152;   // Spleen 8x16, bündig mit T1
-constexpr int INFO_X  = PHASE_X + 80, INFO_Y = PHASE_Y;   // Spleen 8x16, rechts vom längsten Phasenwort (max. 27 Zeichen)
+constexpr int INFO_X  = PHASE_X + 80, INFO_Y = PHASE_Y;   // Spleen 8x16, rechts vom längsten Phasenwort (max. 23 Zeichen)
+constexpr int PROG_NO_X = SCREEN_W - CORNER_INSET;        // "P1" unten rechts (rechte Kante)
+
+// ---------------------------------------------------------------- Startbildschirm (Zeilenmitten)
+constexpr int SPLASH_TITLE_Y = 46, SPLASH_SUB_Y = 73, SPLASH_PROG_Y = 103;
+constexpr int SPLASH_BAR_Y   = 128;
 
 // ---------------------------------------------------------------- Werte-Schrift
 constexpr int REG_SEG_H = 20;            // Ziffernhöhe in PC, A, B

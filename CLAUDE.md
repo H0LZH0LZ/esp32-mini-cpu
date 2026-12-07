@@ -133,7 +133,8 @@ Wichtige Konventionen:
   ihnen die Mittelspitze. Textbreiten deshalb immer mit `textWidth()`, nie Zeichenzahl × 5. Zahlen in PC/A/B/OUT über `seg7Draw`. (Vorher C64 8×8 + Font0, am 2026-11-29 ersetzt.)
 - Alle Kästen mit runden Ecken (`BOX_RADIUS`).
 - Startbildschirm (`drawSplash`): „ESP32 MINI CPU“ in einer Zeile (Spleen 8×16, doppelt) und
-  Untertitel im Grün des Ladebalkens, kein Schatten/Neon. Phasenwort: Überblendung an fester
+  Untertitel im Grün des Ladebalkens, darunter Nummer (grün) und Name (weiß) des Programms, z. B.
+  „P3 zigzag +4/-2“ (`Program::name`), kein Schatten/Neon. Im Betrieb steht „P3“ grün unten rechts (`PROG_NO_X`). Phasenwort: Überblendung an fester
   Stelle (`PHASE_FADE_MS`), kein seitlicher Versatz.
 - Wie im Original (Video vom 2026-11-29 ausgewertet): RAM leuchtet bei PC/IR → MAR erst bei Ankunft der
   Adresse; IR ist beim FETCH leer bis zur Ankunft; Pakete blenden ein/aus (`PACKET_FADE` = 40 % des Wegs);

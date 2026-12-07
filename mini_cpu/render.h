@@ -19,6 +19,7 @@ private:
 struct UiStatus {
   bool paused     = false;
   bool singleStep = false;
+  uint8_t program = 1;        // Programmnummer (ab 1), steht unten rechts als "P1"
 };
 
 class Renderer {
@@ -26,7 +27,8 @@ public:
   explicit Renderer(LGFX_Sprite& canvas) : g_(canvas) {}
 
   // Startbildschirm, t = 0..1 Fortschritt
-  void drawSplash(float t);
+  // (mit Nummer und Name des Programms, das danach beginnt)
+  void drawSplash(float t, uint8_t programNo, const char* programName);
 
   // Ein komplettes Frame.
   //  progress: wie weit der aktuelle Mikroschritt ist (0..1)
@@ -45,7 +47,7 @@ private:
   void drawAlu(const CpuState& s, float progress);
   void drawOut(const CpuState& s, float progress);
   void drawPacket(const CpuState& s, float progress);
-  void drawPhase(const CpuState& s, float progress);
+  void drawPhase(const CpuState& s, float progress, const UiStatus& ui);
 
   void drawBox(int x, int y, int w, int h, bool active, uint32_t color, bool thick = true);
 

@@ -78,7 +78,7 @@ void App::update(uint32_t now) {
     // Startbildschirm ohne Warteschleife: jedes Frame neu zeichnen, bis die Zeit um ist
     const uint32_t t = now - splashStart_;
     if (t < SPLASH_MS) {
-      renderer_.drawSplash(float(t) / SPLASH_MS);
+      renderer_.drawSplash(float(t) / SPLASH_MS, programIndex_ + 1, PROGRAMS[programIndex_].name);
       led_.update(now);
       return;
     }
@@ -107,6 +107,7 @@ void App::update(uint32_t now) {
   stepRequested_ = false;
 
   const float progress = min(1.0f, float(simNow_ - stepStart_) / STEP_MS);
+  ui_.program = programIndex_ + 1;
   renderer_.drawFrame(cpu_, progress, simNow_, clockTrace_, ui_);
   led_.update(now);
 }

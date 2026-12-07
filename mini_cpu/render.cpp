@@ -214,7 +214,7 @@ static uint32_t labelColor(uint32_t identity, bool active) {
   return active ? identity : blend(C::BG, identity, 0.8f);
 }
 
-void Renderer::drawSplash(float t) {
+void Renderer::drawSplash(float t, uint8_t programNo, const char* programName) {
   g_.fillScreen(C::BG);
   const int cx = SCREEN_W / 2;
 
@@ -224,13 +224,24 @@ void Renderer::drawSplash(float t) {
   g_.setTextDatum(textdatum_t::middle_center);
   g_.setTextColor(C::GREEN);
   g_.setTextSize(2);
-  g_.drawString("ESP32 MINI CPU", cx, 60);
+  g_.drawString("ESP32 MINI CPU", cx, SPLASH_TITLE_Y);
   g_.setTextSize(1);
   g_.setFont(FONT_S);
-  g_.drawString("SAP-1 STYLE  //  " BOARD_CHIP, cx, 90);
+  g_.drawString("SAP-1 STYLE  //  " BOARD_CHIP, cx, SPLASH_SUB_Y);
+
+  // Programm, das gleich beginnt: "P3" grün (wie später unten rechts), Name weiß
+  char no[6];
+  snprintf(no, sizeof(no), "P%u ", programNo);
+  g_.setFont(FONT_L);
+  g_.setTextDatum(textdatum_t::middle_left);
+  const int noW = g_.textWidth(no);
+  const int x0  = cx - (noW + g_.textWidth(programName)) / 2;
+  g_.drawString(no, x0, SPLASH_PROG_Y);
+  g_.setTextColor(C::VALUE);
+  g_.drawString(programName, x0 + noW, SPLASH_PROG_Y);
 
   // Ladebalken aus "Chip-Pins"
-  constexpr int BAR_X = 60, BAR_W = 200, BAR_Y = 120, PIN_STEP = 6;
+  constexpr int BAR_X = 60, BAR_W = 200, BAR_Y = SPLASH_BAR_Y, PIN_STEP = 6;
   const int lit = int(smooth(t) * BAR_W);
   for (int x = 0; x < BAR_W; x += PIN_STEP) {
     g_.fillRect(BAR_X + x, BAR_Y, PIN_STEP - 2, 8, x < lit ? C::GREEN : C::BUS_IDLE);
@@ -250,7 +261,7 @@ void Renderer::drawFrame(const Cpu& cpu, float progress, uint32_t simNow,
   drawAlu(s, progress);
   drawOut(s, progress);
   drawPacket(s, progress);
-  drawPhase(s, progress);
+  drawPhase(s, progress, ui);
 }
 
 // TICK: gelber Puls, der während der Phase abklingt (0 = kein TICK)
@@ -769,7 +780,7 @@ void Renderer::drawPacket(const CpuState& s, float progress) {
 }
 
 // ------------------------------------------------------------------ Phase
-void Renderer::drawPhase(const CpuState& s, float progress) {
+void Renderer::drawPhase(const CpuState& s, float progress, const UiStatus& ui) {
   const uint32_t col = phaseColor(s.phase);
   g_.drawFastHLine(0, BOTTOM_LINE_Y, SCREEN_W, blend(C::BG, C::TEXT, 0.2f));
 
@@ -795,4 +806,11 @@ void Renderer::drawPhase(const CpuState& s, float progress) {
   // große Schrift wie das Phasenwort: 5x8 war auf dem echten Display zu klein
   g_.setTextColor(blend(C::BG, C::TEXT, smooth(progress / INFO_FADE_END)));
   g_.drawString(s.text, INFO_X, INFO_Y);
+
+  // Programmnummer unten rechts
+  char no[5];
+  snprintf(no, sizeof(no), "P%u", ui.program);
+  g_.setTextDatum(textdatum_t::top_right);
+  g_.setTextColor(C::GREEN);
+  g_.drawString(no, PROG_NO_X, PHASE_Y);
 }
