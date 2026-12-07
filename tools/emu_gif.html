@@ -8,7 +8,7 @@
 <pre id="log"></pre>
 <script>
 const q = new URLSearchParams(location.search);
-const FPS = +q.get('fps'), SECONDS = +q.get('seconds'), SCALE = +q.get('scale'), KEYS = q.get('keys') || '';
+const FPS = +q.get('fps'), SECONDS = +q.get('seconds'), SCALE = +q.get('scale'), KEYS = q.get('keys') || '', SPLASH = q.get('splash') === '1';
 const log = s => { document.getElementById('log').textContent += s + '\n'; };
 
 // ---------------------------------------------------------------- GIF-Encoder
@@ -89,7 +89,10 @@ function writeFrame(cur, shown, W, H, first, delayCs) {
 
   // Alle Bilder mit fester Schrittweite rechnen, gleiche Bilder zusammenfassen
   const frames = [];
-  for (const k of KEYS) { grab(); ex.emu_key(k.charCodeAt(0)); }
+  // Startbildschirm überspringen (Bit 0 von emu_state: CPU läuft), auch nach einem Programmwechsel
+  const skipSplash = () => { grab(); while (!(ex.emu_state() & 1)) { simMs += 10; grab(); } };
+  if (!SPLASH || KEYS) skipSplash();
+  for (const k of KEYS) { ex.emu_key(k.charCodeAt(0)); if (!SPLASH) skipSplash(); }
   for (let i = 0; i < n; i++, simMs += stepCs * 10) {
     const cur = grab(), last = frames[frames.length - 1];
     if (last && last.px.every((v, j) => v === cur[j])) last.cs += stepCs; else frames.push({ px: cur, cs: stepCs });

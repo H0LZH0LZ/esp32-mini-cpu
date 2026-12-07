@@ -224,7 +224,7 @@ Die Webseite zeigt statt des GIFs die laufende Firmware (WebAssembly, ~80 KB); i
 Protokoll: Board erhält `S`, sendet `#SCREENSHOT w h RGB565BE\n` + w·h·2 Bytes + `\n#END\n`.
 
 **Vorschau-GIF `docs/mini_cpu.gif`:** aus der Emulation, nach sichtbaren Layout-Änderungen neu erzeugen:
-`python tools/emu_gif.py` (öffnet den Browser; 35 s, 20 fps, verlustfrei, nur geänderte Bereiche, liest das
+`python tools/emu_gif.py` (öffnet den Browser; 33 s ohne Startbildschirm, 20 fps, verlustfrei, nur geänderte Bereiche, liest das
 GIF zur Gegenprobe wieder ein). Ohne lokales `web/emu/mini_cpu.wasm` nimmt es die Emulation der Webseite –
 also erst pushen und den Workflow abwarten.
 

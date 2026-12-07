@@ -9,7 +9,7 @@ rechnet ihn im Browser mit fester Schrittweite durch, baut das GIF, liest es zur
 Gegenprobe wieder ein und schickt es hierher zurück.
 
 mini_cpu.wasm: web/emu/ (aus emu/build.sh), sonst von der veröffentlichten Webseite.
-Standarddauer 35 s = Startbildschirm (2 s) + 66 Phasen, OUT zählt dabei 1, 2, 4.
+Standarddauer 33 s = 66 Phasen ohne Startbildschirm, OUT zählt dabei 1, 2, 4.
 """
 import argparse
 import http.server
@@ -26,10 +26,11 @@ WASM_URL = "https://h0lzh0lz.github.io/esp32-mini-cpu/emu/mini_cpu.wasm"
 
 ap = argparse.ArgumentParser(description="GIF aus der Browser-Emulation")
 ap.add_argument("--out", type=pathlib.Path, default=ROOT / "docs" / "mini_cpu.gif")
-ap.add_argument("--seconds", type=float, default=35)
+ap.add_argument("--seconds", type=float, default=33)
 ap.add_argument("--fps", type=float, default=20, help="GIF zählt in 1/100 s: 10, 20, 25 oder 50")
 ap.add_argument("--scale", type=int, default=2)
 ap.add_argument("--keys", default="", help="Serial-Befehle vor dem Start, z. B. 2 oder M")
+ap.add_argument("--splash", action="store_true", help="mit Startbildschirm (2 s)")
 ap.add_argument("--port", type=int, default=8766)
 ap.add_argument("--no-open", action="store_true", help="Browser nicht selbst öffnen")
 args = ap.parse_args()
@@ -78,7 +79,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
 
 server = http.server.ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
-query = urllib.parse.urlencode({"fps": args.fps, "seconds": args.seconds, "scale": args.scale, "keys": args.keys})
+query = urllib.parse.urlencode({"fps": args.fps, "seconds": args.seconds, "scale": args.scale, "keys": args.keys,
+                               "splash": int(args.splash)})
 url = f"{ORIGIN}/?{query}"
 print(f"Seite: {url}")
 sys.stdout.flush()
