@@ -119,7 +119,7 @@ Wichtige Konventionen:
   gezeichnet, danach mit dem neuen (`regs`) und kurzem Aufblitzen.
 - Farben als RGB888-`uint32_t` – LovyanGFX wandelt selbst nach RGB565.
 - Schriften: **Spleen** (BSD-2, `mini_cpu/spleen_fonts.h`, erzeugt von `tools/make_spleen_font.py`,
-  Lizenz `mini_cpu/LICENSE.Spleen`): `FONT_S` = 5×8 für fast alles, `FONT_L` = 8×16 für Phasenwort
+  Lizenz `mini_cpu/LICENSE.Spleen`): `FONT_S` = 5×8 für fast alles, `FONT_L` = 8×16 für Phasenwort, Erklärzeile
   und Startbildschirm-Titel (dort doppelt). Format LovyanGFX/Adafruit `GFXfont` (Vorschub je
   Zeichen), die Emulation liest dasselbe. „M“ und „W“ in 5×8 sind angepasst (5 px breit,
   `OVERRIDES_5X8` im Skript, Vorschub 6 → 1 px Abstand zum nächsten Zeichen), im Original fehlte

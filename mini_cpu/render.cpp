@@ -790,9 +790,8 @@ void Renderer::drawPhase(const CpuState& s, float progress) {
     g_.drawString(phaseName(s.phase), PHASE_X, PHASE_Y);
   }
 
-  // Erklärzeile blendet ein (ruhiger und besser lesbar als Tippen)
-  g_.setFont(FONT_S);
-  g_.setTextSize(1);
+  // Erklärzeile blendet ein (ruhiger und besser lesbar als Tippen), gleiche
+  // große Schrift wie das Phasenwort: 5x8 war auf dem echten Display zu klein
   g_.setTextColor(blend(C::BG, C::TEXT, smooth(progress / INFO_FADE_END)));
   g_.drawString(s.text, INFO_X, INFO_Y);
 }
