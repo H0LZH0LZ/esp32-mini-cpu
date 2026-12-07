@@ -329,13 +329,13 @@ void Renderer::drawClock(const CpuState& s, float progress, uint32_t simNow,
   // Betriebsart rechts oben einblenden
   const char* mode = ui.singleStep ? "STEP" : (ui.paused ? "PAUSE" : nullptr);
   if (mode) {
-    constexpr int BOX_W = 46, BOX_H = 14;
-    g_.fillRoundRect(SCREEN_W - BOX_W, 1, BOX_W, BOX_H, ROW_RADIUS, C::BG);
-    g_.drawRoundRect(SCREEN_W - BOX_W, 1, BOX_W, BOX_H, ROW_RADIUS, C::RED);
+    constexpr int BOX_W = 46, BOX_H = 14, BOX_X = SCREEN_W - CORNER_INSET - BOX_W;
+    g_.fillRoundRect(BOX_X, 1, BOX_W, BOX_H, ROW_RADIUS, C::BG);
+    g_.drawRoundRect(BOX_X, 1, BOX_W, BOX_H, ROW_RADIUS, C::RED);
     g_.setFont(FONT_S);
     g_.setTextDatum(textdatum_t::middle_center);
     g_.setTextColor(C::RED);
-    g_.drawString(mode, SCREEN_W - BOX_W / 2, 1 + BOX_H / 2);
+    g_.drawString(mode, BOX_X + BOX_W / 2, 1 + BOX_H / 2);
   }
 }
 

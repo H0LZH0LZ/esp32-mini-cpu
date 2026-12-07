@@ -4,7 +4,7 @@
 Animierte Mini-CPU-Visualisierung (SAP-1-artig) auf den Waveshare-1,47"-Boards
 (ST7789, 172×320). Unterstützt werden **zwei Boards**, die Firmware wählt die Pins
 beim Kompilieren selbst anhand des Zielchips (`board.h`):
-- **Waveshare ESP32-S3-LCD-1.47** (USB-A-Stick) – das neue Hauptboard, noch im Versand
+- **Waveshare ESP32-S3-LCD-1.47** (USB-A-Stick) – das Hauptboard, läuft
 - **Waveshare ESP32-C6-LCD-1.47** (USB-C) – Display dieses Exemplars defekt
 
 Vorbild: [Instagram-Reel von robochacha.pk](https://www.instagram.com/reel/DfaD4hCOQoc/) – ein rundes 240×240-Display (GC9A01)
@@ -12,7 +12,7 @@ zeigt eine CPU bei der Arbeit: CLOCK-Signal oben, RAM (Programm), PC, Register A
 IR, ALU, CONTROL UNIT, OUT. Aktive Bauteile/Leitungen werden farbig hervorgehoben,
 unten steht die Phase (TICK / PC / FETCH / DECODE / EXECUTE / PC + 1 / JUMP) plus kurze Erklärung.
 
-## Aktueller Stand (2026-11-30)
+## Aktueller Stand (2026-12-07)
 - `mini_cpu/` ist vollständig: CPU-Logik, Layout, Hervorhebungen, Animation
   (Datenpakete, Taktwelle, Überblendung beim Phasenwechsel an fester Stelle, TICK-Puls, OUT-Puls),
   Startbildschirm (auch bei Programmwechsel), LED in der Phasenfarbe (Einzelschritt/Zeitlupe: Doppelschlag), BOOT-Taste, Serial-Befehle, MAR,
@@ -25,18 +25,15 @@ unten steht die Phase (TICK / PC / FETCH / DECODE / EXECUTE / PC + 1 / JUMP) plu
 - **ESP32-C6:** Display beim Versand gebrochen. Chip, Flashen, Serial, RGB-LED
   (Farbreihenfolge R/G/B) und BOOT-Taste am Gerät bestätigt. Layout wird über
   **Screenshots per USB** geprüft (`tools/screenshot.ps1`).
-- **ESP32-S3:** Port vorbereitet, beide Sketche kompilieren für den S3. Board ist
-  noch im Versand → **nichts davon am Gerät getestet** (Pins, LED-Typ, BOOT-GPIO,
-  PSRAM-Option, Display-Werte).
+- **ESP32-S3:** am 2026-12-07 erstmals geflasht (war COM9), läuft mit ~38 fps inkl. SPI-DMA.
+  Per Foto bestätigt: LCD-Pins, Farben (`invert`, `rgb_order`), Rotation 1 (Text richtig
+  herum, USB-Stecker rechts), Bildlage. Die Display-Ecken sind abgerundet (~22 px Radius),
+  deshalb hält die oberste Zeile `CORNER_INSET` Abstand (`layout.h`).
 
-### Nächster Schritt, sobald der S3 da ist
-1. `.\tools\flash.ps1 -Sketch display_test -Monitor 5` (erkennt Port und Chip selbst)
-2. Mit dem Nutzer prüfen: Rahmen an allen 4 Kanten, Farbbalken R G B Y C M, Text
-   richtig herum (wo ist der USB-Stecker?), LED rot → grün → blau.
-   Ggf. `offset_x`, `invert`, `rgb_order`, Rotation (in `lgfx_config.h` bzw.
-   `LCD_ROTATION` in `config.h`) anpassen – **erstes funktionierendes Display im Projekt**.
-3. Bestätigte Werte hier eintragen, `lgfx_config.h` in beide Ordner kopieren.
-4. `.\tools\flash.ps1` (mini_cpu), Screenshots, BOOT-Taste (GPIO 0?) prüfen.
+### Am S3 noch offen
+- RGB-LED (GPIO 38): Blitzt sie, und stimmen die Farben (FETCH grün, EXECUTE magenta)?
+- BOOT-Taste (GPIO 0): kurz / doppelt / lang / sehr lang
+- Offset 34 pixelgenau: `.\tools\flash.ps1 -Sketch display_test` (weißer Rahmen an allen Kanten)
 
 ## Programme im RAM (`mini_cpu/program.h`)
 Umschalten: Doppelklick BOOT oder Serial `1` / `2`. Zeitlupe: BOOT sehr lang (ab 2 s) oder Serial `Z`. Start: `DEFAULT_PROGRAM` in `config.h`.
@@ -165,9 +162,9 @@ Wichtige Konventionen:
 Display (beide): ST7789, Controller-RAM 240×320, sichtbar 172×320, SPI2_HOST.
 **SPI-DMA:** auf dem C6 aus (`LCD_USE_DMA = false` in `board.h`). Mit LovyanGFX 1.3.1
 blieb `pushSprite()` per DMA ab dem Nachmittag des 2026-11-29 bei jedem Start hängen
-(Ursache unklar, ohne DMA stabil, ~32 fps). Auf dem S3 vorerst an – beim ersten Test prüfen.
-**Noch auf KEINEM Gerät bestätigt:** Spalten-Offset 34, `invert = true`,
-`rgb_order = false`, Rotation 1.
+(Ursache unklar, ohne DMA stabil, ~32 fps). Auf dem S3 an und stabil (~38 fps).
+Am S3 per Foto bestätigt: `invert = true`, `rgb_order = false`, Rotation 1 (USB rechts).
+Spalten-Offset 34 sieht richtig aus, pixelgenau aber noch nicht mit `display_test` geprüft.
 
 Download-Modus S3: BOOT gedrückt halten, Stick einstecken, BOOT loslassen
 (RESET ist laut Wiki nur ein unbestückter Lötpunkt).

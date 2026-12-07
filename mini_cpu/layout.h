@@ -28,13 +28,16 @@ constexpr int SCREEN_H = 172;
 
 // ---------------------------------------------------------------- CLOCK (oben)
 constexpr int CLK_H        = 18;
+// Die Display-Ecken sind abgerundet (~22 px Radius, am ESP32-S3 gesehen): Die oberste
+// Zeile hält links und rechts so viel Abstand, dass nichts angeschnitten wird.
+constexpr int CORNER_INSET = 12;
 // Reihenfolge von links: T1..T6, dann "CLOCK" direkt vor der Taktwelle
-constexpr int TBOX_X0 = 3, TBOX_Y = 2, TBOX_W = 14, TBOX_H = 13, TBOX_GAP = 2;
-constexpr int CLK_LABEL_X  = TBOX_X0 + 6 * (TBOX_W + TBOX_GAP) + 4;   // 103
+constexpr int TBOX_X0 = CORNER_INSET, TBOX_Y = 2, TBOX_W = 14, TBOX_H = 13, TBOX_GAP = 2;
+constexpr int CLK_LABEL_X  = TBOX_X0 + 6 * (TBOX_W + TBOX_GAP) + 4;   // 112
 constexpr int CLK_LABEL_Y  = 5;
 constexpr int CLK_LABEL_W  = 25;                                      // "CLOCK" in Spleen 5x8
 constexpr int CLK_WAVE_X0  = 40;   // nur für den Zeitmaßstab der Welle (ms pro Pixel)
-constexpr int CLK_WAVE_X1  = 316;
+constexpr int CLK_WAVE_X1  = SCREEN_W - CORNER_INSET;
 constexpr int CLK_WAVE_HI  = 4;    // y der High-Linie
 constexpr int CLK_WAVE_LO  = 13;   // y der Low-Linie
 constexpr int CLK_VISIBLE_STEPS = 8;
