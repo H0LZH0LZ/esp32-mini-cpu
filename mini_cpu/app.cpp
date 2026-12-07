@@ -30,7 +30,7 @@ App::App(LGFX_Sprite& canvas, int ledPin)
 // Serial-Ausgabe
 // --------------------------------------------------------------------------
 void App::printHelp() {
-  Serial.println(F("Befehle: P=Pause  T=Einzelschritt  N=naechster Schritt  R=Reset  1/2=Programm"));
+  Serial.println(F("Befehle: P=Pause  T=Einzelschritt  N=naechster Schritt  R=Reset  1/2/3=Programm"));
   Serial.println(F("         M=Modus Reel/SAP-1  S=Screenshot  Z=Zeitlupe  H=Hilfe"));
   Serial.println(F("BOOT-Taste: kurz = Pause/Weiter (im Einzelschritt: naechster Schritt),"));
   Serial.println(F("            doppelt = Programm wechseln, lang = Einzelschritt an/aus,"));
@@ -190,7 +190,7 @@ void App::onButton(ButtonEvent ev, uint32_t now) {
 bool App::onChar(char c, uint32_t now) {
   c = toupper(c);
   if (c == 'H' || c == '?') { printHelp(); return true; }
-  if (!started_) return c == 'P' || c == 'T' || c == 'N' || c == 'R' || c == '1' || c == '2' ||
+  if (!started_) return c == 'P' || c == 'T' || c == 'N' || c == 'R' || c == '1' || c == '2' || c == '3' ||
                         c == 'M' || c == 'Z';   // bekannt, aber noch ohne Wirkung
   switch (c) {
     case 'P': togglePause(); return true;
@@ -199,6 +199,7 @@ bool App::onChar(char c, uint32_t now) {
     case 'R': restart(now); return true;
     case '1': selectProgram(0, now); return true;
     case '2': selectProgram(1, now); return true;
+    case '3': selectProgram(2, now); return true;
     case 'M': toggleMode(now); return true;
     case 'Z': toggleSlowMotion(); return true;
     default:  return false;

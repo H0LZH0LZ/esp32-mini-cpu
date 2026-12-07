@@ -86,7 +86,7 @@ plug in the stick, release BOOT.
 | Action | BOOT button | Serial (115200 baud) |
 |---|---|---|
 | Pause / resume | short press | `P` |
-| Switch program | double click | `1` / `2` |
+| Switch program | double click | `1` / `2` / `3` |
 | Single-step mode on/off | long press (0.7–2 s, takes effect on release) | `T` |
 | Next step (in single-step mode) | short press | `N` |
 | Sequence reel ↔ SAP-1 (T1–T6) | – | `M` |
@@ -115,7 +115,7 @@ prints every phase, e.g.
 
 ## Customizing
 - **Programs:** `mini_cpu/program.h` – instructions `LDA n`, `LDB n` (immediate value), `ADD`
-  (A + B), `ADD addr` (B = RAM[addr], A = A + B), `STA addr`, `OUT`, `JMP n`, `NOP`;
+  (A + B), `ADD addr` (B = RAM[addr], A = A + B), `SUB addr` (A = A − B), `STA addr`, `OUT`, `JMP n`, `NOP`;
   data cells with `DAT(address, value)`
 - **Speed:** `PHASE_MS` in `mini_cpu/config.h` (default 0.5 s per phase)
 - **Start:** `DEFAULT_PROGRAM` and `DEFAULT_MODE` in `mini_cpu/config.h`
@@ -163,14 +163,15 @@ A program is a sequence of instructions in RAM, starting at address 0. Every ins
 | `JMP n` | 0101 | PC = n – continue at address n next |
 | `STA addr` | 0110 | RAM[addr] = A (store A in memory) |
 | `ADD addr` | 0111 | B = RAM[addr], then A = A + B |
+| `SUB addr` | 1000 | B = RAM[addr], then A = A − B |
 
 Besides instructions, RAM can also hold plain **data**, shown in light blue as `F =  16`
-(address F, value 16). `STA` and `ADD addr` read and write such cells.
+(address F, value 16). `STA` writes such cells, `ADD addr` and `SUB addr` read them.
 
 **How every instruction runs:** the PC sends its address to the MAR (PC), RAM delivers the
 instruction to the IR (FETCH), the CU reads the opcode (DECODE) and executes it in one to three
 steps (EXECUTE). Then the PC points to the next instruction (PC + 1) or to the jump target (JUMP).
-All values have 8 bits (0–255); if a sum gets larger, the display shows OVERFLOW and restarts.
+All values have 8 bits (0–255); if a result gets larger or drops below 0, the display shows OVERFLOW and restarts.
 How this differs from the real SAP-1: [docs/SAP-1.en.md](docs/SAP-1.en.md).
 
 ## Programs
@@ -192,6 +193,17 @@ F  0        ; data cell
 2  ADD
 3  OUT
 4  JMP 2
+```
+
+**3 – Zigzag +4/−2:** OUT shows 4, 2, 6, 4, 8, 6, … The ALU alternates between + and −.
+```
+0  ADD 14    ; A = A + 4
+1  OUT       ; output
+2  SUB 15    ; A = A - 2
+3  OUT       ; output
+4  JMP 0
+E  4         ; data cell
+F  2         ; data cell
 ```
 
 ## Background

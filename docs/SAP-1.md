@@ -72,7 +72,7 @@ Die Opcodes unserer Mini-CPU sind frei gewählt und stimmen **nicht** mit Malvin
 | LDA | `0000` (Adresse) | `0001` (Wert direkt, wie im Reel) |
 | LDB | – | `0010` (Wert direkt) |
 | ADD | `0001` (Adresse) | `0011` (A + B, ohne Operand) und `0111` (**mit Adresse**, wie Malvino) |
-| SUB | `0010` (Adresse) | – |
+| SUB | `0010` (Adresse) | `1000` (Adresse, wie Malvino) |
 | OUT | `1110` | `0100` |
 | JMP | – | `0101` |
 | STA | – (erst SAP-2 bzw. Ben Eater) | `0110` (A → RAM[Adresse]) |
@@ -105,9 +105,9 @@ RAM → IR und PC + 1 gleichzeitig) und hat bis zu fünf Mikroschritte pro Befeh
 | Datenbreite | 8 Bit | 8 Bit |
 | RAM | 16 Byte, Programm und Daten | 16 Byte, Programm und Daten (`program.h`), beschreibbar per `STA` |
 | MAR | ja | ja, eigener Kasten auf der ADDR-Leitung |
-| Befehle | LDA, ADD, SUB, OUT, HLT | NOP, LDA, LDB, ADD, ADD addr, STA, OUT, JMP |
+| Befehle | LDA, ADD, SUB, OUT, HLT | NOP, LDA, LDB, ADD, ADD addr, SUB addr, STA, OUT, JMP |
 | Operand bei LDA | RAM-Adresse | **Wert direkt** (wie Ben Eaters `LDI`) |
-| Register B | wird per `ADD addr` aus dem RAM geladen | per `ADD addr` aus dem RAM **oder** per `LDB n` |
+| Register B | wird per `ADD addr` / `SUB addr` aus dem RAM geladen | per `ADD addr` / `SUB addr` aus dem RAM **oder** per `LDB n` |
 | Sprünge | keine | `JMP n` (wie Ben Eater) |
 | Ablauf | 6 T-Zustände | Reel-Modus (Standard) oder SAP-1-Modus mit T1–T6 (siehe unten) |
 | Überlauf | – | Phase OVERFLOW, danach Neustart (kein Carry-Flag) |
@@ -131,7 +131,7 @@ Sie entsprechen den T-Zuständen nicht eins zu eins:
 | **PC + 1** | `next instruction` | T2 Increment State | Im Display erst am Ende, beim SAP-1 direkt nach T1 |
 | **JUMP** | `next addr 01` | – | Ersetzt PC + 1: der PC steht schon auf dem Sprungziel (Schild „JUMP“) |
 
-Ein einfacher Befehl hat sechs Phasen (3 s), `STA` hat sieben und `ADD addr` acht.
+Ein einfacher Befehl hat sechs Phasen (3 s), `STA` hat sieben, `ADD addr` und `SUB addr` haben acht.
 
 Die Kästchen **T1…T6** in der CLOCK-Zeile zeigen auch im Reel-Modus den T-Zustand aus
 der Spalte „Entspricht beim SAP-1“. Bei `ADD 15` leuchten sie also in der Reihenfolge
@@ -163,7 +163,7 @@ Jede Phase bzw. jeder T-Zustand dauert einen Takt, standardmäßig 500 ms
 
 ## Die Beispielprogramme
 
-Umschalten per Doppelklick auf BOOT oder Serial `1` / `2`.
+Umschalten per Doppelklick auf BOOT oder Serial `1` / `2` / `3`.
 
 ### Programm 1 (Standard): Zweierpotenzen
 
@@ -201,6 +201,24 @@ Nach dem Start steht 5 in A und 3 in B. Danach läuft die Schleife
 `ADD → OUT → JMP` endlos, und die Ausgabe zählt 8, 11, 14, … in 3er-Schritten
 bis 254. Der nächste `ADD` ergibt 257 → OVERFLOW (`257 > 255 -> A = 1`), dann
 Neustart.
+
+### Programm 3: Zickzack +4/−2
+
+```
+0  ADD 14    ; A = A + 4
+1  OUT       ; Ausgabe
+2  SUB 15    ; A = A - 2
+3  OUT       ; Ausgabe
+4  JMP 0
+E  4         ; Datenzelle
+F  2         ; Datenzelle
+```
+
+OUT zeigt 4, 2, 6, 4, 8, 6, … Nach dem Laden ist A = 0, deshalb braucht es kein `LDA`.
+`SUB` läuft wie `ADD` mit Adresse ab (IR → MAR, RAM → B, ALU → A), nur rechnet die ALU
+A − B und zeigt „−“ statt „+“. Pro Runde steigt der Wert um 2, der Überlauf
+(`256 > 255 -> A = 0`) kommt erst nach gut einer halben Stunde. Ein Ergebnis unter 0
+meldet die CPU ebenfalls als OVERFLOW (z. B. `-2 < 0 -> A = 254`).
 
 ## Quellen und weiterführende Links
 

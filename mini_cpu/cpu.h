@@ -31,6 +31,7 @@ enum class Opcode : uint8_t {
   JMP  = 0x5,   // JMP n     PC = n
   STA  = 0x6,   // STA addr  RAM[addr] = A
   ADDM = 0x7,   // ADD addr  B = RAM[addr], A = A + B (wie beim SAP-1)
+  SUB  = 0x8,   // SUB addr  B = RAM[addr], A = A - B (wie beim SAP-1)
 };
 
 const char* mnemonic(Opcode op);     // ADDM heißt im Display ebenfalls "ADD"
@@ -113,6 +114,7 @@ struct CpuState {
   uint16_t  active    = PART_NONE;   // Bitmaske aus Part
   Transfer  transfer  = Transfer::None;
   uint8_t   value     = 0;           // Wert, der über die Leitung wandert
+  bool      subtract  = false;       // ALU rechnet A - B (Anzeige "-" statt "+")
   bool      overflow  = false;       // ADD hat übergelaufen
   bool      reset     = false;       // diese Phase beginnt nach einem Neustart
   bool      halted    = false;       // (reserviert)

@@ -52,8 +52,10 @@ constexpr int CLK_WAVE_X0_SAP = CLK_LABEL_X + CLK_LABEL_W + 6;          // Welle
 constexpr int RAM_X = 2,  RAM_Y = MID_Y, RAM_W = 68, RAM_H = 116;
 constexpr int RAM_TITLE_Y = RAM_Y + 4;
 constexpr int RAM_ROW_Y0  = RAM_Y + 16;
-constexpr int RAM_ROW_H   = 16;
-constexpr int RAM_ROWS    = 6;     // sichtbare Zeilen (scrollt bei mehr belegten Zellen)
+constexpr int RAM_ROW_H   = 16;    // Zeilenhöhe bis RAM_ROWS_WIDE belegte Zellen ...
+constexpr int RAM_ROWS_WIDE = 6;
+constexpr int RAM_ROW_H_TIGHT = 14;  // ... darüber enger
+constexpr int RAM_ROWS    = 7;     // sichtbare Zeilen (scrollt bei mehr belegten Zellen)
 constexpr int RAM_TEXT_X  = RAM_X + 5;
 constexpr int RAM_ADDR_W  = 8;     // Breite der Adressspalte bis zum Befehl
 

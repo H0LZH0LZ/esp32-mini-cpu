@@ -86,7 +86,7 @@ BOOT gedrückt halten, Stick einstecken, BOOT loslassen.
 | Aktion | BOOT-Taste | Serial (115200 Baud) |
 |---|---|---|
 | Pause / Weiter | kurz drücken | `P` |
-| Programm wechseln | doppelt klicken | `1` / `2` |
+| Programm wechseln | doppelt klicken | `1` / `2` / `3` |
 | Einzelschritt-Modus an/aus | lang drücken (0,7–2 s, wirkt beim Loslassen) | `T` |
 | Nächster Schritt (im Einzelschritt-Modus) | kurz drücken | `N` |
 | Ablauf Reel ↔ SAP-1 (T1–T6) | – | `M` |
@@ -115,7 +115,7 @@ Konsole erscheint jede Phase, z. B.
 
 ## Anpassen
 - **Programme:** `mini_cpu/program.h` – Befehle `LDA n`, `LDB n` (Wert direkt), `ADD`
-  (A + B), `ADD addr` (B = RAM[addr], A = A + B), `STA addr`, `OUT`, `JMP n`, `NOP`;
+  (A + B), `ADD addr` (B = RAM[addr], A = A + B), `SUB addr` (A = A − B), `STA addr`, `OUT`, `JMP n`, `NOP`;
   Datenzellen mit `DAT(adresse, wert)`
 - **Tempo:** `PHASE_MS` in `mini_cpu/config.h` (Standard 0,5 s pro Phase)
 - **Start:** `DEFAULT_PROGRAM` und `DEFAULT_MODE` in `mini_cpu/config.h`
@@ -161,14 +161,16 @@ Ein Programm ist eine Folge von Befehlen im RAM, ab Adresse 0. Jeder Befehl ist 
 | `JMP n` | 0101 | PC = n – als Nächstes geht es bei Adresse n weiter |
 | `STA addr` | 0110 | RAM[addr] = A (A im Speicher ablegen) |
 | `ADD addr` | 0111 | B = RAM[addr], dann A = A + B |
+| `SUB addr` | 1000 | B = RAM[addr], dann A = A − B |
 
 Neben Befehlen kann der RAM auch reine **Daten** enthalten, im Display hellblau als
-`F =  16` (Adresse F, Wert 16). `STA` und `ADD addr` lesen und schreiben solche Zellen.
+`F =  16` (Adresse F, Wert 16). `STA` schreibt solche Zellen, `ADD addr` und
+`SUB addr` lesen sie.
 
 **So läuft jeder Befehl ab:** Der PC schickt seine Adresse in den MAR (PC), der RAM liefert den
 Befehl ins IR (FETCH), die CU liest den Opcode (DECODE) und führt ihn in einem bis drei Schritten
 aus (EXECUTE). Dann zeigt der PC auf den nächsten Befehl (PC + 1) oder auf das Sprungziel (JUMP).
-Alle Werte haben 8 Bit (0–255); wird eine Summe größer, zeigt das Display OVERFLOW und startet
+Alle Werte haben 8 Bit (0–255); wird ein Ergebnis größer oder kleiner als 0, zeigt das Display OVERFLOW und startet
 neu. Wie sich das vom echten SAP-1 unterscheidet: [docs/SAP-1.md](docs/SAP-1.md).
 
 ## Programme der Mini-CPU
@@ -190,6 +192,17 @@ F  0        ; Datenzelle
 2  ADD
 3  OUT
 4  JMP 2
+```
+
+**3 – Zickzack +4/−2:** OUT zeigt 4, 2, 6, 4, 8, 6, … In der ALU wechseln sich + und − ab.
+```
+0  ADD 14    ; A = A + 4
+1  OUT       ; Ausgabe
+2  SUB 15    ; A = A - 2
+3  OUT       ; Ausgabe
+4  JMP 0
+E  4         ; Datenzelle
+F  2         ; Datenzelle
 ```
 
 ## Hintergrund

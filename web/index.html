@@ -240,6 +240,7 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
    <div class="seg">
     <button type="button" data-k="1" data-s="p1"><span data-l="de">Zweierpotenzen</span><span data-l="en">Powers of two</span></button>
     <button type="button" data-k="2" data-s="p2"><span data-l="de">Reel-Demo</span><span data-l="en">Reel demo</span></button>
+    <button type="button" data-k="3" data-s="p3"><span data-l="de">Zickzack</span><span data-l="en">Zigzag</span></button>
    </div></div>
  </div>
  </div>
@@ -317,12 +318,12 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
   <div class="tw"><table>
    <tr><th>BOOT-Taste</th><th>Wirkung</th></tr>
    <tr><td>kurz drücken</td><td>Pause / Weiter (im Einzelschritt: nächster Schritt)</td></tr>
-   <tr><td>doppelt klicken</td><td>Programm wechseln: Zweierpotenzen ↔ Programm aus dem Reel</td></tr>
+   <tr><td>doppelt klicken</td><td>Programm wechseln: Zweierpotenzen → Programm aus dem Reel → Zickzack</td></tr>
    <tr><td>lang drücken (0,7–2 s)</td><td>Einzelschritt-Modus an / aus (beim Loslassen)</td></tr>
    <tr><td>sehr lang drücken (ab 2 s)</td><td>Zeitlupe (4× langsamer) an / aus</td></tr>
   </table></div>
   <p>Über die serielle Konsole (115200 Baud) gibt es weitere Befehle: <code>P</code> Pause, <code>M</code> echter SAP-1-Ablauf (T1–T6) statt
-   Reel-Ablauf, <code>1</code>/<code>2</code> Programm, <code>T</code> Einzelschritt, <code>N</code> nächster Schritt,
+   Reel-Ablauf, <code>1</code>/<code>2</code>/<code>3</code> Programm, <code>T</code> Einzelschritt, <code>N</code> nächster Schritt,
    <code>R</code> Neustart, <code>Z</code> Zeitlupe, <code>H</code> Hilfe.</p>
   <p>Die Kästchen <b>T1–T6</b> oben zeigen, welchem T-Zustand des echten SAP-1 die aktuelle Phase entspricht. Die RGB-LED
    blitzt in der Farbe der Phase – im Automatikbetrieb einmal, im Einzelschritt und in der Zeitlupe als Doppelschlag.</p>
@@ -331,12 +332,12 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
   <div class="tw"><table>
    <tr><th>BOOT button</th><th>Effect</th></tr>
    <tr><td>short press</td><td>Pause / resume (in single-step mode: next step)</td></tr>
-   <tr><td>double click</td><td>Switch program: powers of two ↔ program from the reel</td></tr>
+   <tr><td>double click</td><td>Switch program: powers of two → program from the reel → zigzag</td></tr>
    <tr><td>long press (0.7–2 s)</td><td>Single-step mode on / off (on release)</td></tr>
    <tr><td>very long press (from 2 s)</td><td>Slow motion (4× slower) on / off</td></tr>
   </table></div>
   <p>The serial console (115200 baud) offers more commands: <code>P</code> pause, <code>M</code> real SAP-1 sequence (T1–T6) instead of the
-   reel sequence, <code>1</code>/<code>2</code> program, <code>T</code> single step, <code>N</code> next step,
+   reel sequence, <code>1</code>/<code>2</code>/<code>3</code> program, <code>T</code> single step, <code>N</code> next step,
    <code>R</code> restart, <code>Z</code> slow motion, <code>H</code> help (in German).</p>
   <p>The boxes <b>T1–T6</b> at the top show which T-state of a real SAP-1 the current phase corresponds to. The RGB LED
    flashes in the color of the phase – once in automatic mode, as a double beat in single-step mode and slow motion.</p>
@@ -405,13 +406,14 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
    <tr><td><code>JMP n</code></td><td>0101</td><td>PC = n – als Nächstes geht es bei Adresse n weiter</td></tr>
    <tr><td><code>STA addr</code></td><td>0110</td><td>RAM[addr] = A (A im Speicher ablegen)</td></tr>
    <tr><td><code>ADD addr</code></td><td>0111</td><td>B = RAM[addr], dann A = A + B</td></tr>
+   <tr><td><code>SUB addr</code></td><td>1000</td><td>B = RAM[addr], dann A = A − B</td></tr>
   </table></div>
   <p>Neben Befehlen kann der RAM auch reine <b>Daten</b> enthalten. Im Display stehen sie hellblau als <code>F =  16</code>
-   (Adresse F, Wert 16). <code>STA</code> und <code>ADD addr</code> lesen und schreiben solche Zellen.</p>
+   (Adresse F, Wert 16). <code>STA</code> schreibt solche Zellen, <code>ADD addr</code> und <code>SUB addr</code> lesen sie.</p>
   <p><b>So läuft jeder Befehl ab:</b> Der PC schickt seine Adresse in den MAR (PC), der RAM liefert den Befehl ins IR
    (FETCH), die CU liest den Opcode (DECODE) und führt ihn in einem bis drei Schritten aus (EXECUTE). Dann zeigt der PC
    auf den nächsten Befehl (PC + 1) oder auf das Sprungziel (JUMP).</p>
-  <p class="small">Alle Werte haben 8 Bit, also 0–255. Wird eine Summe größer, gibt es einen Überlauf: Das Display zeigt
+  <p class="small">Alle Werte haben 8 Bit, also 0–255. Wird ein Ergebnis größer oder kleiner als 0, gibt es einen Überlauf: Das Display zeigt
    OVERFLOW und startet das Programm neu. Der Befehlssatz ist an den SAP-1 angelehnt, aber vereinfacht – Details in
    <a href="https://github.com/H0LZH0LZ/esp32-mini-cpu/blob/main/docs/SAP-1.md" target="_blank" rel="noopener">docs/SAP-1.md</a>.</p>
  </div>
@@ -431,13 +433,14 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
    <tr><td><code>JMP n</code></td><td>0101</td><td>PC = n – continue at address n next</td></tr>
    <tr><td><code>STA addr</code></td><td>0110</td><td>RAM[addr] = A (store A in memory)</td></tr>
    <tr><td><code>ADD addr</code></td><td>0111</td><td>B = RAM[addr], then A = A + B</td></tr>
+   <tr><td><code>SUB addr</code></td><td>1000</td><td>B = RAM[addr], then A = A − B</td></tr>
   </table></div>
   <p>Besides instructions, RAM can also hold plain <b>data</b>. The display shows it in light blue as <code>F =  16</code>
-   (address F, value 16). <code>STA</code> and <code>ADD addr</code> read and write such cells.</p>
+   (address F, value 16). <code>STA</code> writes such cells, <code>ADD addr</code> and <code>SUB addr</code> read them.</p>
   <p><b>How every instruction runs:</b> the PC sends its address to the MAR (PC), RAM delivers the instruction to the IR
    (FETCH), the CU reads the opcode (DECODE) and executes it in one to three steps (EXECUTE). Then the PC points to the
    next instruction (PC + 1) or to the jump target (JUMP).</p>
-  <p class="small">All values have 8 bits, i.e. 0–255. If a sum gets larger, it overflows: the display shows OVERFLOW
+  <p class="small">All values have 8 bits, i.e. 0–255. If a result gets larger or drops below 0, it overflows: the display shows OVERFLOW
    and restarts the program. The instruction set is based on the SAP-1 but simplified – details in
    <a href="https://github.com/H0LZH0LZ/esp32-mini-cpu/blob/main/docs/SAP-1.en.md" target="_blank" rel="noopener">docs/SAP-1.en.md</a>.</p>
  </div>
@@ -461,6 +464,15 @@ F  0         ; Datenzelle</pre>
 3  OUT       ; Ausgabe = A
 4  JMP 2</pre>
   <p>Die Ausgabe zählt in 3er-Schritten: 8, 11, 14 …</p>
+  <h3>6.3 Zickzack +4/−2</h3>
+  <pre>0  ADD 14    ; A = A + 4
+1  OUT       ; Ausgabe
+2  SUB 15    ; A = A - 2
+3  OUT       ; Ausgabe
+4  JMP 0
+E  4         ; Datenzelle
+F  2         ; Datenzelle</pre>
+  <p>OUT zeigt 4, 2, 6, 4, 8, 6 … In der ALU wechseln sich + und − ab, und der MAR springt zwischen zwei Datenzellen.</p>
  </div>
  <div data-l="en">
   <h3>6.1 Powers of two (default)</h3>
@@ -478,6 +490,15 @@ F  0         ; data cell</pre>
 3  OUT       ; output = A
 4  JMP 2</pre>
   <p>The output counts in steps of 3: 8, 11, 14 …</p>
+  <h3>6.3 Zigzag +4/−2</h3>
+  <pre>0  ADD 14    ; A = A + 4
+1  OUT       ; output
+2  SUB 15    ; A = A - 2
+3  OUT       ; output
+4  JMP 0
+E  4         ; data cell
+F  2         ; data cell</pre>
+  <p>OUT shows 4, 2, 6, 4, 8, 6 … The ALU alternates between + and −, and the MAR jumps between two data cells.</p>
  </div>
 </section></div>
 

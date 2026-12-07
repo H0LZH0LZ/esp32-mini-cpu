@@ -365,6 +365,7 @@ void Renderer::drawRam(const Cpu& cpu, const CpuState& s, float progress) {
   for (int i = 0; i < prog.count; i++) if (prog.cells[i].addr == addrNow) marRow = i;
   int first = marRow - RAM_ROWS / 2;
   first = max(0, min(first, int(prog.count) - RAM_ROWS));
+  const int rowH = prog.count > RAM_ROWS_WIDE ? RAM_ROW_H_TIGHT : RAM_ROW_H;
 
   g_.setTextDatum(textdatum_t::middle_left);
   for (int i = 0; i < RAM_ROWS && first + i < prog.count; i++) {
@@ -382,10 +383,10 @@ void Renderer::drawRam(const Cpu& cpu, const CpuState& s, float progress) {
       else                snprintf(line, sizeof(line), "%s", mnemonic(op));
     }
 
-    const int y  = RAM_ROW_Y0 + i * RAM_ROW_H;
-    const int cy = y + RAM_ROW_H / 2 - 1;
+    const int y  = RAM_ROW_Y0 + i * rowH;
+    const int cy = y + rowH / 2 - 1;
     const int ry = y;
-    const int rh = RAM_ROW_H - 2;
+    const int rh = rowH - 2;
     const uint32_t normal = cell.data ? C::DATA_COL : C::TEXT;
 
     // Datenzelle wurde gerade beschrieben: kurz aufblitzen
@@ -669,13 +670,13 @@ void Renderer::drawAlu(const CpuState& s, float progress) {
   g_.setFont(FONT_S);
   g_.setTextSize(1);
   g_.setTextDatum(textdatum_t::middle_center);
-  // ADD: sobald die Operanden da sind, rechnet die ALU – großes "+" statt "ALU"
+  // ADD/SUB: sobald die Operanden da sind, rechnet die ALU – großes "+" bzw. "-" statt "ALU"
   const bool adding = s.transfer == Transfer::AluToA && progress >= ADD_PLUS_AT;
   if (adding) {
     // Selbst gezeichnet: das "+" der C64-Schrift hat ungleich dicke Balken
     const int cx = (ALU_X0 + notchX) / 2 + 1, cy = ROW2_CY;
     g_.fillRect(cx - ALU_PLUS_ARM, cy - ALU_PLUS_HALF, 2 * ALU_PLUS_ARM + 1, 2 * ALU_PLUS_HALF + 1, C::VALUE);
-    g_.fillRect(cx - ALU_PLUS_HALF, cy - ALU_PLUS_ARM, 2 * ALU_PLUS_HALF + 1, 2 * ALU_PLUS_ARM + 1, C::VALUE);
+    if (!s.subtract) g_.fillRect(cx - ALU_PLUS_HALF, cy - ALU_PLUS_ARM, 2 * ALU_PLUS_HALF + 1, 2 * ALU_PLUS_ARM + 1, C::VALUE);
   } else {
     g_.setTextColor(labelColor(C::ALU_COL, act));
     g_.drawString("ALU", (ALU_X0 + notchX) / 2 + 1, ROW2_CY);

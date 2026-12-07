@@ -37,7 +37,7 @@ LED (GPIO 38, WS2812) und BOOT-Taste (GPIO 0) vom Nutzer am S3 bestätigt.
 - Offset 34 pixelgenau: `.\tools\flash.ps1 -Sketch display_test` (weißer Rahmen an allen Kanten)
 
 ## Programme im RAM (`mini_cpu/program.h`)
-Umschalten: Doppelklick BOOT oder Serial `1` / `2`. Zeitlupe: BOOT sehr lang (ab 2 s) oder Serial `Z`. Start: `DEFAULT_PROGRAM` in `config.h`.
+Umschalten: Doppelklick BOOT oder Serial `1` / `2` / `3`. Zeitlupe: BOOT sehr lang (ab 2 s) oder Serial `Z`. Start: `DEFAULT_PROGRAM` in `config.h`.
 
 **1 – Zweierpotenzen (Standard)**
 ```
@@ -56,11 +56,17 @@ F  0          ; Datenzelle
 ```
 → OUT 8, 11, 14 … 254, dann 257 → OVERFLOW und Neustart.
 
+**3 – Zickzack +4/−2**
+```
+0  ADD 14  /  1  OUT  /  2  SUB 15  /  3  OUT  /  4  JMP 0  /  E  4  /  F  2
+```
+→ OUT 4, 2, 6, 4, 8, 6 …, ALU zeigt abwechselnd „+“ und „−“; Überlauf erst nach ~36 min.
+
 Opcodes (obere 4 Bit): NOP=0000, LDA n=0001, LDB n=0010, ADD=0011, OUT=0100,
-JMP=0101, STA addr=0110, ADDM addr=0111 (im Display "ADD addr"). LDA/LDB laden
+JMP=0101, STA addr=0110, ADDM addr=0111 (im Display "ADD addr"), SUB addr=1000 (A − B; unter 0 ebenfalls OVERFLOW). LDA/LDB laden
 Werte direkt (wie im Reel), Adressbefehle laufen über den MAR.
 Programme bestehen aus `INS(addr, op, operand)` und `DAT(addr, wert)`; die
-RAM-Anzeige listet nur diese belegten Zellen (max. 6 ohne Scrollen).
+RAM-Anzeige listet nur diese belegten Zellen (max. 7 ohne Scrollen, ab 7 Zellen engere Zeilen `RAM_ROW_H_TIGHT`).
 
 ## Ablauf-Modi (Serial `M`, Standard `DEFAULT_MODE` in `config.h`)
 Jede Phase dauert `PHASE_MS` = 500 ms.
@@ -205,7 +211,7 @@ Die Webseite zeigt statt des GIFs die laufende Firmware (WebAssembly, ~80 KB); i
   LovyanGFX-Funktion, muss sie hier nachgebaut werden**, sonst bricht der Web-Build ab.
 - `emu/emu.cpp`: Exporte für JS (`emu_frame` → `App::update` + RGBA, `emu_key` → `App::onChar`,
   `emu_state` → Zustandsbits für die Knöpfe, `emu_led`), Zeit und Serial-Ausgabe als Importe.
-- `web/emu.js`: Canvas, Knöpfe für Pause / Einzelschritt / Nächster Schritt, Programm 1/2,
+- `web/emu.js`: Canvas, Knöpfe für Pause / Einzelschritt / Nächster Schritt, Programm 1/2/3,
   Zeitlupe (bewusst schlank: kein BOOT, keine LED, kein Reel/SAP-1-Umschalter); Vollbild wie auf
   der Oszilloskop-Seite per Klick aufs Display oder Knopf unten rechts; im Vollbild keine Knöpfe,
   Pause/Einzelschritt werden beim Öffnen beendet (`window.emuAutoRun`), Zeitlupe bleibt;

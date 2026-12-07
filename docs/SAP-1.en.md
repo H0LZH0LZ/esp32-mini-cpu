@@ -71,7 +71,7 @@ The opcodes of our mini CPU were chosen freely and do **not** match Malvino’s
 | LDA | `0000` (address) | `0001` (immediate value, as in the reel) |
 | LDB | – | `0010` (immediate value) |
 | ADD | `0001` (address) | `0011` (A + B, no operand) and `0111` (**with address**, as in Malvino) |
-| SUB | `0010` (address) | – |
+| SUB | `0010` (address) | `1000` (address, as in Malvino) |
 | OUT | `1110` | `0100` |
 | JMP | – | `0101` |
 | STA | – (only SAP-2 / Ben Eater) | `0110` (A → RAM[address]) |
@@ -104,9 +104,9 @@ at the same time) and has up to five micro-steps per instruction.
 | Data width | 8 bits | 8 bits |
 | RAM | 16 bytes, program and data | 16 bytes, program and data (`program.h`), writable via `STA` |
 | MAR | yes | yes, own box on the ADDR line |
-| Instructions | LDA, ADD, SUB, OUT, HLT | NOP, LDA, LDB, ADD, ADD addr, STA, OUT, JMP |
+| Instructions | LDA, ADD, SUB, OUT, HLT | NOP, LDA, LDB, ADD, ADD addr, SUB addr, STA, OUT, JMP |
 | Operand of LDA | RAM address | **immediate value** (like Ben Eater’s `LDI`) |
-| B register | loaded from RAM by `ADD addr` | from RAM by `ADD addr` **or** via `LDB n` |
+| B register | loaded from RAM by `ADD addr` / `SUB addr` | from RAM by `ADD addr` / `SUB addr` **or** via `LDB n` |
 | Jumps | none | `JMP n` (like Ben Eater) |
 | Sequence | 6 T-states | reel mode (default) or SAP-1 mode with T1–T6 (see below) |
 | Overflow | – | phase OVERFLOW, then restart (no carry flag) |
@@ -130,7 +130,7 @@ They do not map one-to-one to the T-states:
 | **PC + 1** | `next instruction` | T2 increment state | On the display only at the end, on the SAP-1 right after T1 |
 | **JUMP** | `next addr 01` | – | Replaces PC + 1: the PC already holds the jump target (“JUMP” tag) |
 
-A simple instruction has six phases (3 s), `STA` has seven and `ADD addr` eight.
+A simple instruction has six phases (3 s), `STA` has seven, `ADD addr` and `SUB addr` have eight.
 
 The boxes **T1…T6** in the CLOCK row also show, in reel mode, the T-state from the
 column “Corresponds on the SAP-1 to”. For `ADD 15` they light up in the order
@@ -162,7 +162,7 @@ Every phase or T-state takes one clock cycle, 500 ms by default
 
 ## The example programs
 
-Switch with a double click on BOOT or serial `1` / `2`.
+Switch with a double click on BOOT or serial `1` / `2` / `3`.
 
 ### Program 1 (default): powers of two
 
@@ -199,6 +199,24 @@ text reads `256 > 255 -> A = 0`. With `RESTART_ON_OVERFLOW = true` (default in
 After the start, A holds 5 and B holds 3. Then the loop `ADD → OUT → JMP` runs
 forever and the output counts 8, 11, 14, … in steps of 3 up to 254. The next `ADD`
 gives 257 → OVERFLOW (`257 > 255 -> A = 1`), then restart.
+
+### Program 3: zigzag +4/−2
+
+```
+0  ADD 14    ; A = A + 4
+1  OUT       ; output
+2  SUB 15    ; A = A - 2
+3  OUT       ; output
+4  JMP 0
+E  4         ; data cell
+F  2         ; data cell
+```
+
+OUT shows 4, 2, 6, 4, 8, 6, … After loading, A is 0, so no `LDA` is needed. `SUB` runs
+like `ADD` with an address (IR → MAR, RAM → B, ALU → A), except that the ALU computes
+A − B and shows “−” instead of “+”. The value rises by 2 per round, so the overflow
+(`256 > 255 -> A = 0`) only comes after a good half hour. A result below 0 is also
+reported as OVERFLOW (e.g. `-2 < 0 -> A = 254`).
 
 ## Sources and further reading
 

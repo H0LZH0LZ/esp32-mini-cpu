@@ -9,6 +9,7 @@ const char* mnemonic(Opcode op) {
     case Opcode::OUT:  return "OUT";
     case Opcode::JMP:  return "JMP";
     case Opcode::STA:  return "STA";
+    case Opcode::SUB:  return "SUB";
     case Opcode::ADDM: return "ADD";   // ADD mit Adresse: im Display am Operanden erkennbar
     default:           return "NOP";
   }
@@ -17,7 +18,7 @@ const char* mnemonic(Opcode op) {
 bool hasOperand(Opcode op) {
   switch (op) {
     case Opcode::LDA: case Opcode::LDB: case Opcode::JMP:
-    case Opcode::STA: case Opcode::ADDM:
+    case Opcode::STA: case Opcode::ADDM: case Opcode::SUB:
       return true;
     default:
       return false;
@@ -101,6 +102,7 @@ void Cpu::planExecute() {
     case Opcode::OUT:  ops[n++] = MicroOp::AToOut; break;
     case Opcode::JMP:  ops[n++] = MicroOp::IrToPc; break;
     case Opcode::STA:  ops[n++] = MicroOp::IrToMar; ops[n++] = MicroOp::AToRam; break;
+    case Opcode::SUB:
     case Opcode::ADDM: ops[n++] = MicroOp::IrToMar; ops[n++] = MicroOp::RamToB; ops[n++] = MicroOp::AluToA; break;
     default: break;   // NOP
   }
@@ -258,18 +260,20 @@ void Cpu::applyMicroOp(MicroOp op) {
       break;
 
     case MicroOp::AluToA: {
-      const uint16_t sum = uint16_t(regs_.a) + regs_.b;
-      regs_.a    = uint8_t(sum);            // 8 Bit: bricht bei 256 um
+      s.subtract = Opcode(regs_.ir >> 4) == Opcode::SUB;
+      const int result = s.subtract ? int(regs_.a) - regs_.b : int(regs_.a) + regs_.b;
+      regs_.a    = uint8_t(result);         // 8 Bit: bricht bei 256 bzw. unter 0 um
       s.active   = PART_CU | PART_A | PART_B | PART_ALU;
       s.transfer = Transfer::AluToA;
       s.value    = regs_.a;
-      if (sum > 0xFF) {
+      if (result > 0xFF || result < 0) {
         s.overflow = true;
         s.phase    = Phase::Overflow;
-        snprintf(s.text, sizeof(s.text), "%u > 255 -> A = %u", sum, regs_.a);
+        if (result < 0) snprintf(s.text, sizeof(s.text), "%d < 0 -> A = %u", result, regs_.a);
+        else            snprintf(s.text, sizeof(s.text), "%d > 255 -> A = %u", result, regs_.a);
         if (restartOnOverflow_) pendingReset_ = true;
       } else {
-        snprintf(s.text, sizeof(s.text), "A = A + B");
+        snprintf(s.text, sizeof(s.text), s.subtract ? "A = A - B" : "A = A + B");
       }
       break;
     }
@@ -337,6 +341,7 @@ void Cpu::describeOperation() {
     case Opcode::JMP:  snprintf(s.op, sizeof(s.op), "PC = %u", operand); break;
     case Opcode::STA:  snprintf(s.op, sizeof(s.op), "M[%u] = A", operand); break;
     case Opcode::ADDM: snprintf(s.op, sizeof(s.op), "A+=M[%u]", operand); break;
+    case Opcode::SUB:  snprintf(s.op, sizeof(s.op), "A-=M[%u]", operand); break;
     default:           snprintf(s.op, sizeof(s.op), "NOP"); break;
   }
   s.showOp = true;

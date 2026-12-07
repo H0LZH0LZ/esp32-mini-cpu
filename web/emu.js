@@ -31,7 +31,7 @@
     if (bits === lastBits) return;
     lastBits = bits;
     state.pause = !!(bits & 2); state.step = !!(bits & 4); state.slow = !!(bits & 8);
-    state.p1 = (bits >> 8) === 0; state.p2 = (bits >> 8) === 1;
+    state.p1 = (bits >> 8) === 0; state.p2 = (bits >> 8) === 1; state.p3 = (bits >> 8) === 2;
     document.querySelectorAll('#emuBar [data-s]').forEach(b => b.setAttribute('aria-pressed', String(!!state[b.dataset.s])));
     // Im Einzelschritt gibt es keine Pause, außerhalb keinen nächsten Schritt
     $('nextBtn').disabled = !state.step;
@@ -66,7 +66,7 @@
 
     // Tastatur auf dem Display: Buchstaben wie über Serial
     cv.addEventListener('keydown', e => {
-      if (/^[ptn12z]$/i.test(e.key)) ex.emu_key(e.key.toUpperCase().charCodeAt(0));
+      if (/^[ptn123z]$/i.test(e.key)) ex.emu_key(e.key.toUpperCase().charCodeAt(0));
     });
     document.querySelectorAll('#emuBar [data-k]').forEach(b =>
       b.addEventListener('click', () => ex.emu_key(b.dataset.k.charCodeAt(0))));
