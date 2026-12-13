@@ -1,4 +1,5 @@
 // Mini-CPU – animierte SAP-1-artige CPU auf den Waveshare-1.47"-Boards (ESP32-S3 / ESP32-C6)
+// und dem LILYGO T-Display-S3
 //
 // Dateien:
 //   config.h      Takt, LED, Taste, Pins – hier wird "gedreht"
@@ -26,6 +27,7 @@
 #include "config.h"
 #include "app.h"
 #include "button.h"
+#include "layout.h"
 
 // Diese Datei enthält nur, was echte Hardware braucht: Display, BOOT-Taste,
 // Serial-Eingabe, Screenshot und FPS-Anzeige. Der Ablauf steckt in app.cpp.
@@ -33,6 +35,11 @@ LGFX        lcd;
 LGFX_Sprite canvas(&lcd);
 App         app(canvas, CFG_LED_PIN);
 Button      bootButton(CFG_BTN_PIN);
+
+// Das Bild ist immer 320x172 (layout.h). Ist das Display niedriger (T-Display-S3:
+// 170 Zeilen), wird es mittig übertragen: oben und unten fällt je eine Zeile weg.
+// Dort zeichnet die Firmware nie etwas (in der Emulation über alle Programme geprüft).
+int canvasY = 0;
 
 // Sendet den Sprite-Inhalt als Rohdaten (RGB565, High-Byte zuerst).
 // Auf dem PC macht tools/screenshot.ps1 daraus ein PNG.
@@ -54,14 +61,20 @@ void sendScreenshot() {
 void setup() {
   Serial.begin(SERIAL_BAUD);
 
+  if (board::LCD_POWER >= 0) {   // T-Display-S3: Display-Versorgung einschalten
+    pinMode(board::LCD_POWER, OUTPUT);
+    digitalWrite(board::LCD_POWER, HIGH);
+  }
+
   lcd.init();
   lcd.setRotation(LCD_ROTATION);
   lcd.setBrightness(LCD_BRIGHTNESS);
 
   canvas.setColorDepth(16);
-  if (!canvas.createSprite(lcd.width(), lcd.height())) {
+  if (!canvas.createSprite(L::SCREEN_W, L::SCREEN_H)) {
     Serial.println(F("FEHLER: Sprite konnte nicht angelegt werden (zu wenig RAM?)"));
   }
+  canvasY = (lcd.height() - L::SCREEN_H) / 2;   // 0 bei 172 Zeilen, -1 bei 170
 
   bootButton.begin();
   app.begin(millis());   // Startbildschirm läuft in loop(), ohne Warteschleife
@@ -82,7 +95,7 @@ void loop() {
   }
 
   app.update(now);
-  canvas.pushSprite(0, 0);
+  canvas.pushSprite(0, canvasY);
 
   if (screenshotRequested) {
     screenshotRequested = false;

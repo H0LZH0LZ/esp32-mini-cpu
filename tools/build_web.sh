@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Baut mini_cpu für ESP32-C6 und ESP32-S3 und stellt die Web-Flasher-Seite
+# Baut mini_cpu für ESP32-C6, ESP32-S3 und das LILYGO T-Display-S3 und stellt die Web-Flasher-Seite
 # (ESP Web Tools, Browser-Emulation aus emu/) im Ordner site/ zusammen. Läuft in GitHub Actions und lokal
 # (Git Bash).
 #
@@ -12,7 +12,8 @@
 #   VERSION       Versionsangabe im Manifest (Standard: kurzer Git-Hash)
 #
 # Flash-Offsets (wie beim Arduino-Upload): Bootloader 0x0, Partitionen 0x8000,
-# boot_app0 0xe000, App 0x10000 – siehe web/manifest.json.
+# boot_app0 0xe000, App 0x10000 – siehe web/manifest.json (Waveshare, Auswahl nach Chip)
+# und web/manifest-tdisplay-s3.json (eigener Knopf: gleicher Chip wie der Waveshare-S3).
 # Die FQBNs müssen zu tools/board_common.ps1 passen.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -25,6 +26,7 @@ VERSION="${VERSION:-$(git rev-parse --short HEAD 2>/dev/null || echo dev)}"
 declare -A FQBN=(
   [esp32c6]="esp32:esp32:esp32c6:CDCOnBoot=cdc"
   [esp32s3]="esp32:esp32:esp32s3:CDCOnBoot=cdc,FlashSize=16M,PSRAM=opi,PartitionScheme=app3M_fat9M_16MB"
+  [tdisplays3]="esp32:esp32:lilygo_t_display_s3:USBMode=hwcdc,CDCOnBoot=cdc,PartitionScheme=app3M_fat9M_16MB"
 )
 
 # boot_app0.bin liegt im installierten ESP32-Core
@@ -34,7 +36,7 @@ BOOT_APP0="$(ls "$DATA"/packages/esp32/hardware/esp32/*/tools/partitions/boot_ap
 
 rm -rf "$OUT"
 mkdir -p "$OUT"
-for chip in esp32c6 esp32s3; do
+for chip in esp32c6 esp32s3 tdisplays3; do
   build="${PREFIX}build_mini_cpu_${chip}"
   echo "=== $chip -> $build"
   "$CLI" compile --fqbn "${FQBN[$chip]}" --build-path "$build" mini_cpu
@@ -50,6 +52,8 @@ cp web/index.html docs/mini_cpu.gif "$OUT/"
 cp -r web/ewt "$OUT/"   # ESP Web Tools mit deutschen Texten, siehe tools/ewt-de/build.mjs
 cp web/emu.js "$OUT/"
 bash emu/build.sh "$OUT/emu"   # Mini-CPU als WebAssembly (braucht Zig, siehe emu/build.sh)
-sed "s/__VERSION__/$VERSION/" web/manifest.json > "$OUT/manifest.json"
+for m in manifest.json manifest-tdisplay-s3.json; do
+  sed "s/__VERSION__/$VERSION/" "web/$m" > "$OUT/$m"
+done
 echo "Fertig: $OUT (Version $VERSION)"
 ls -lR "$OUT"

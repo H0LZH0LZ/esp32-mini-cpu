@@ -30,14 +30,17 @@ RAM, Register, ALU und Ausgabe, Schritt für Schritt (TICK → PC → FETCH → 
 
 ## Hardware
 Eines dieser Boards – keine Verkabelung nötig. Die Firmware erkennt beim Kompilieren
-am Zielchip, welches Board es ist, und wählt die Pins selbst (`board.h`).
+am gewählten Arduino-Board, welches Board es ist, und wählt die Pins selbst (`board.h`).
 
 | Board | Chip | Anschluss |
 |---|---|---|
 | [Waveshare ESP32-S3-LCD-1.47](https://www.waveshare.com/wiki/ESP32-S3-LCD-1.47) | ESP32-S3R8, 16 MB Flash, 8 MB PSRAM | USB-A-Stick |
 | [Waveshare ESP32-C6-LCD-1.47](https://www.waveshare.com/wiki/ESP32-C6-LCD-1.47) | ESP32-C6, 4 MB Flash | USB-C |
+| [LILYGO T-Display-S3](https://github.com/Xinyuan-LilyGO/T-Display-S3) | ESP32-S3R8, 16 MB Flash, 8 MB PSRAM | USB-C |
 
-Beide: ST7789-Display 172×320, RGB-LED, microSD, BOOT-Taste.
+Waveshare: 1,47"-Display (ST7789, 172×320), RGB-LED, microSD, BOOT-Taste.
+LILYGO T-Display-S3: 1,9"-Display (ST7789, 170×320, 8-Bit-Parallelbus), zwei Tasten, keine RGB-LED –
+die Anzeige ist dieselbe, oben und unten fehlt je eine leere Pixelzeile. **Noch nicht am Gerät getestet.**
 
 ## Software
 - Arduino IDE oder arduino-cli
@@ -65,19 +68,20 @@ Beide: ST7789-Display 172×320, RGB-LED, microSD, BOOT-Taste.
 .\tools\flash.ps1
 ```
 Das Skript findet den Port, erkennt per esptool ESP32-S3 oder ESP32-C6 und baut mit
-den passenden Einstellungen. Meldet Windows „Ausführung von Skripts ist deaktiviert“:
+den passenden Einstellungen. Das LILYGO T-Display-S3 hat denselben Chip wie der Waveshare-S3,
+dafür `.\tools\flash.ps1 -Chip tdisplays3` verwenden. Meldet Windows „Ausführung von Skripts ist deaktiviert“:
 ```
 powershell -ExecutionPolicy Bypass -File .\tools\flash.ps1
 ```
 
 **Mit der Arduino IDE:**
-| Einstellung | ESP32-S3-LCD-1.47 | ESP32-C6-LCD-1.47 |
-|---|---|---|
-| Board | ESP32S3 Dev Module | ESP32C6 Dev Module |
-| USB CDC On Boot | Enabled | Enabled |
-| Flash Size | 16MB | (Standard) |
-| PSRAM | OPI PSRAM | – |
-| Partition Scheme | 16M Flash (3MB APP/9.9MB FATFS) | (Standard) |
+| Einstellung | ESP32-S3-LCD-1.47 | ESP32-C6-LCD-1.47 | LILYGO T-Display-S3 |
+|---|---|---|---|
+| Board | ESP32S3 Dev Module | ESP32C6 Dev Module | LilyGo T-Display-S3 |
+| USB CDC On Boot | Enabled | Enabled | Enabled |
+| Flash Size | 16MB | (Standard) | (Standard) |
+| PSRAM | OPI PSRAM | – | (Standard) |
+| Partition Scheme | 16M Flash (3MB APP/9.9MB FATFS) | (Standard) | 16M Flash (3MB APP/9.9MB FATFS) |
 
 Dann `mini_cpu/mini_cpu.ino` öffnen und hochladen. Lässt sich der S3 nicht flashen:
 BOOT gedrückt halten, Stick einstecken, BOOT loslassen.

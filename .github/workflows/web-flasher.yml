@@ -1,4 +1,4 @@
-# Baut die Firmware für ESP32-C6 und ESP32-S3 sowie die Browser-Emulation
+# Baut die Firmware für ESP32-C6, ESP32-S3 und LILYGO T-Display-S3 sowie die Browser-Emulation
 # (emu/) und veröffentlicht die Web-Flasher-Seite (ESP Web Tools) auf GitHub Pages.
 #
 # Einmalig nötig: Repo-Einstellungen -> Pages -> Source: "GitHub Actions".
@@ -10,6 +10,7 @@ on:
     branches: [main]
     paths:
       - "mini_cpu/**"
+      - "display_test/**"
       - "emu/**"
       - "web/**"
       - "docs/mini_cpu.gif"
@@ -56,6 +57,12 @@ jobs:
 
       - name: Zig für die Browser-Emulation (WebAssembly)
         run: pip install ziglang==0.17.1
+
+      - name: display_test für alle Boards kompilieren (nur Prüfung)
+        run: |
+          arduino-cli compile --fqbn esp32:esp32:esp32c6:CDCOnBoot=cdc display_test
+          arduino-cli compile --fqbn esp32:esp32:esp32s3:CDCOnBoot=cdc,FlashSize=16M,PSRAM=opi,PartitionScheme=app3M_fat9M_16MB display_test
+          arduino-cli compile --fqbn esp32:esp32:lilygo_t_display_s3:USBMode=hwcdc,CDCOnBoot=cdc,PartitionScheme=app3M_fat9M_16MB display_test
 
       - name: Firmware und Seite bauen
         run: bash tools/build_web.sh site

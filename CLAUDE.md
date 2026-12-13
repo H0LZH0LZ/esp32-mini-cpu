@@ -3,9 +3,12 @@
 ## Projektziel
 Animierte Mini-CPU-Visualisierung (SAP-1-artig) auf den Waveshare-1,47"-Boards
 (ST7789, 172×320). Unterstützt werden **zwei Boards**, die Firmware wählt die Pins
-beim Kompilieren selbst anhand des Zielchips (`board.h`):
+beim Kompilieren selbst anhand des Zielchips bzw. Arduino-Boards (`board.h`):
 - **Waveshare ESP32-S3-LCD-1.47** (USB-A-Stick) – das Hauptboard, läuft
 - **Waveshare ESP32-C6-LCD-1.47** (USB-C) – Display dieses Exemplars defekt
+- **LILYGO T-Display-S3** (USB-C, 1,9" ST7789 170×320 am 8-Bit-Parallelbus, keine RGB-LED) –
+  gleicher Chip wie der Waveshare-S3, darum eigenes Arduino-Board `esp32:esp32:lilygo_t_display_s3`
+  (setzt `ARDUINO_LILYGO_T_DISPLAY_S3`, wird in `board.h` zuerst geprüft). **Noch nicht am Gerät getestet.**
 
 Vorbild: [Instagram-Reel von robochacha.pk](https://www.instagram.com/reel/DfaD4hCOQoc/) – ein rundes 240×240-Display (GC9A01)
 zeigt eine CPU bei der Arbeit: CLOCK-Signal oben, RAM (Programm), PC, Register A/B,
@@ -175,6 +178,14 @@ Wichtige Konventionen:
 | Chip / Speicher | ESP32-S3R8: 16 MB Flash, 8 MB Octal-PSRAM | ESP32-C6, 4 MB Flash |
 | Quelle | waveshare.com/wiki/ESP32-S3-LCD-1.47 | waveshare.com/wiki/ESP32-C6-LCD-1.47 |
 
+**LILYGO T-Display-S3** (Pins aus github.com/Xinyuan-LilyGO/T-Display-S3, `pin_config.h`):
+Display-Daten D0–D7 = 39, 40, 41, 42, 45, 46, 47, 48; WR 8, RD 9, DC 7, CS 6, RST 5,
+Backlight 38, **GPIO 15 = Power-On** (vor `lcd.init()` auf HIGH, sonst bleibt das Display am Akku dunkel),
+Tasten 0 (BOOT) und 14 (noch ungenutzt), keine RGB-LED (`LED_PIN = -1`, `led.cpp` überspringt sie).
+LovyanGFX `Bus_Parallel8`, 20 MHz, `panel_width` 170, Offset 35 – alles noch unbestätigt.
+Das Bild bleibt 320×172 (`layout.h`) und wird mit `pushSprite(0, -1)` mittig übertragen:
+Zeile 0 und 171 sind laut Emulation (alle Programme, beide Modi, Startbildschirm) immer leer.
+
 Display (beide): ST7789, Controller-RAM 240×320, sichtbar 172×320, SPI2_HOST.
 **SPI-DMA:** auf dem C6 aus (`LCD_USE_DMA = false` in `board.h`). Mit LovyanGFX 1.3.1
 blieb `pushSprite()` per DMA ab dem Nachmittag des 2026-11-29 bei jedem Start hängen
@@ -198,6 +209,8 @@ je Chip dauert >10 min (Core + LovyanGFX), danach geht es schnell.
 FQBNs (stehen in `tools/board_common.ps1`):
 - C6: `esp32:esp32:esp32c6:CDCOnBoot=cdc`
 - S3: `esp32:esp32:esp32s3:CDCOnBoot=cdc,FlashSize=16M,PSRAM=opi,PartitionScheme=app3M_fat9M_16MB`
+- T-Display-S3: `esp32:esp32:lilygo_t_display_s3:USBMode=hwcdc,CDCOnBoot=cdc,PartitionScheme=app3M_fat9M_16MB`
+  (esptool erkennt nur „ESP32-S3“ → `.\tools\flash.ps1 -Chip tdisplays3`)
 
 Installiert: Core `esp32:esp32` 3.3.1, **LovyanGFX 1.3.1** (1.2.7 kompiliert für den
 S3 nicht mit Core 3.3.x: `gpio_hal_iomux_func_sel` fehlt in `Bus_RGB.cpp`).
@@ -254,8 +267,10 @@ Danach die Zeitlupe mit `Z` wieder ausschalten.
 - Seite: https://h0lzh0lz.github.io/esp32-mini-cpu/ – `web/index.html` mit ESP Web Tools,
   `web/manifest.json` (Teile je Chip: Bootloader 0x0, Partitionen 0x8000, boot_app0 0xe000,
   App 0x10000; der Browser wählt die Firmware passend zum erkannten Chip).
-- `.github/workflows/web-flasher.yml` baut bei jedem Push auf `main` (Änderungen in `mini_cpu/`, `emu/`,
-  `web/`, GIF) die Browser-Emulation und beide Firmwares mit Core 3.3.1 / LovyanGFX 1.3.1 und veröffentlicht `site/`.
+  Das T-Display-S3 hat einen eigenen Knopf mit `web/manifest-tdisplay-s3.json` (ESP Web Tools wählt
+  nur nach Chip und könnte es nicht vom Waveshare-S3 unterscheiden).
+- `.github/workflows/web-flasher.yml` baut bei jedem Push auf `main` (Änderungen in `mini_cpu/`, `display_test/`, `emu/`,
+  `web/`, GIF) die Browser-Emulation und alle drei Firmwares (C6, S3, T-Display-S3), kompiliert `display_test` für alle drei zur Prüfung mit Core 3.3.1 / LovyanGFX 1.3.1 und veröffentlicht `site/`.
 - ESP Web Tools wird **nicht** von unpkg geladen, sondern liegt übersetzt in `web/ewt/` (Fenster folgen
   `<html lang>`). Erzeugt von `tools/ewt-de/build.mjs` (`npm ci && npm run build` in `tools/ewt-de/`),
   Version in `tools/ewt-de/package.json` fest; bei Updates bricht das Skript ab, wenn ein Text fehlt.

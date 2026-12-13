@@ -49,13 +49,13 @@ void HeartbeatLed::write(float level) {
   const uint8_t b = uint8_t(color_.b * k + 0.5f);
   const uint32_t packed = (uint32_t(r) << 16) | (uint32_t(g) << 8) | b;
   if (packed != last_) {
-    rgbLedWrite(pin_, r, g, b);
+    if (pin_ >= 0) rgbLedWrite(pin_, r, g, b);   // -1 = Board ohne RGB-LED
     last_ = packed;
   }
 }
 
 void HeartbeatLed::off() {
-  rgbLedWrite(pin_, 0, 0, 0);
+  if (pin_ >= 0) rgbLedWrite(pin_, 0, 0, 0);
   last_    = 0;
   beating_ = false;
 }

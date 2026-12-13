@@ -1,4 +1,5 @@
-// Display- und LED-Test für die Waveshare-1.47"-Boards (ESP32-S3 / ESP32-C6), Pins in board.h
+// Display- und LED-Test für die Waveshare-1.47"-Boards (ESP32-S3 / ESP32-C6)
+// und das LILYGO T-Display-S3, Pins in board.h
 //
 // Was du sehen solltest (Querformat, USB-Buchse rechts oder links):
 //  - Ein 1-Pixel-Rahmen in Weiß, der an ALLEN vier Kanten exakt sichtbar ist
@@ -7,7 +8,7 @@
 //    -> Rot/Blau vertauscht: rgb_order umstellen; Farben negativ: invert umstellen
 //  - Kleine Ecken-Markierungen "TL" oben links, "BR" unten rechts
 //  - Ein springender Zähler + FPS-Anzeige (Sprite-Rendering ohne Flackern)
-//  - Die RGB-LED wechselt jede Sekunde die Farbe
+//  - Die RGB-LED wechselt jede Sekunde die Farbe (T-Display-S3: hat keine RGB-LED)
 
 #include "lgfx_config.h"
 
@@ -19,8 +20,13 @@ LGFX_Sprite canvas(&lcd);
 void setup() {
   Serial.begin(115200);
 
+  if (board::LCD_POWER >= 0) {   // T-Display-S3: Display-Versorgung einschalten
+    pinMode(board::LCD_POWER, OUTPUT);
+    digitalWrite(board::LCD_POWER, HIGH);
+  }
+
   lcd.init();
-  lcd.setRotation(1);          // Querformat 320x172 (3 = um 180° gedreht)
+  lcd.setRotation(1);          // Querformat 320x172 bzw. 320x170 (3 = um 180° gedreht)
   lcd.setBrightness(200);
 
   canvas.setColorDepth(16);
@@ -99,7 +105,7 @@ void loop() {
   }
 
   // RGB-LED: Rot -> Grün -> Blau -> Aus
-  if (now - lastLed >= 1000) {
+  if (LED_PIN >= 0 && now - lastLed >= 1000) {
     lastLed = now;
     switch (ledState++ % 4) {
       case 0: rgbLedWrite(LED_PIN, 40, 0, 0); break;

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ESP32 Mini CPU v1.0</title>
-<meta name="description" content="Animierte SAP-1-artige Mini-CPU auf dem Waveshare ESP32-S3/C6-LCD-1.47 – Firmware direkt im Browser installieren, Bedienung und Hintergrund.">
+<meta name="description" content="Animierte SAP-1-artige Mini-CPU auf dem Waveshare ESP32-S3/C6-LCD-1.47 und dem LILYGO T-Display-S3 – Firmware direkt im Browser installieren, Bedienung und Hintergrund.">
 <!-- Sprache und Darstellung vor dem ersten Zeichnen setzen (wie auf der Oscilloscope-Clock-Seite) -->
 <script>
 // Eigene Speicher-Namen: alle Seiten auf h0lzh0lz.github.io teilen sich einen localStorage.
@@ -264,7 +264,7 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
 <section class="tiles">
  <a class="row" target="_blank" rel="noopener" data-l="de" href="https://github.com/H0LZH0LZ/esp32-mini-cpu"><span>GitHub<small class="note">Quellcode, Werkzeuge und Dokumentation</small></span><span>›</span></a>
  <a class="row" target="_blank" rel="noopener" data-l="en" href="https://github.com/H0LZH0LZ/esp32-mini-cpu/blob/main/README.en.md"><span>GitHub<small class="note">Source code, tools and documentation</small></span><span>›</span></a>
- <a class="row" href="#kap2"><span><span data-l="de">Firmware installieren</span><span data-l="en">Install firmware</span><small class="note" data-l="de">Direkt im Browser auf das Board schreiben – ESP32-S3 und ESP32-C6</small><small class="note" data-l="en">Write it to the board right from the browser – ESP32-S3 and ESP32-C6</small></span><span>›</span></a>
+ <a class="row" href="#kap2"><span><span data-l="de">Firmware installieren</span><span data-l="en">Install firmware</span><small class="note" data-l="de">Direkt im Browser auf das Board schreiben – Waveshare ESP32-S3/C6 und LILYGO T-Display-S3</small><small class="note" data-l="en">Write it to the board right from the browser – Waveshare ESP32-S3/C6 and LILYGO T-Display-S3</small></span><span>›</span></a>
  <a class="row" target="_blank" rel="noopener" data-l="de" href="https://github.com/H0LZH0LZ/esp32-mini-cpu/blob/main/docs/SAP-1.md"><span>Hintergrund: SAP-1<small class="note">Aufbau, T-Zustände, Vergleich mit der Mini-CPU, Quellen</small></span><span>›</span></a>
  <a class="row" target="_blank" rel="noopener" data-l="en" href="https://github.com/H0LZH0LZ/esp32-mini-cpu/blob/main/docs/SAP-1.en.md"><span>Background: SAP-1<small class="note">Architecture, T-states, comparison with the mini CPU, sources</small></span><span>›</span></a>
 </section></div>
@@ -275,22 +275,35 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
   <tr><th>Board</th><th>Chip</th><th><span data-l="de">Anschluss</span><span data-l="en">Connector</span></th></tr>
   <tr><td><a href="https://www.waveshare.com/wiki/ESP32-S3-LCD-1.47" target="_blank" rel="noopener">Waveshare ESP32-S3-LCD-1.47</a></td><td>ESP32-S3</td><td><span data-l="de">USB-A-Stick</span><span data-l="en">USB-A stick</span></td></tr>
   <tr><td><a href="https://www.waveshare.com/wiki/ESP32-C6-LCD-1.47" target="_blank" rel="noopener">Waveshare ESP32-C6-LCD-1.47</a></td><td>ESP32-C6</td><td>USB-C</td></tr>
+  <tr><td><a href="https://github.com/Xinyuan-LilyGO/T-Display-S3" target="_blank" rel="noopener">LILYGO T-Display-S3</a></td><td>ESP32-S3</td><td>USB-C</td></tr>
  </table></div>
- <p class="small" data-l="de">Beide mit ST7789-Display 172 × 320, RGB-LED und BOOT-Taste – keine Verkabelung nötig.</p>
- <p class="small" data-l="en">Both with ST7789 display 172 × 320, RGB LED and BOOT button – no wiring needed.</p>
+ <p class="small" data-l="de">Die Waveshare-Boards haben ein 1,47"-Display (ST7789, 172 × 320), eine RGB-LED und die BOOT-Taste.
+  Das T-Display-S3 hat ein 1,9"-Display (ST7789, 170 × 320, am Parallelbus) und zwei Tasten, aber keine RGB-LED –
+  die Anzeige ist dieselbe, oben und unten fehlt je eine leere Pixelzeile. Keine Verkabelung nötig.</p>
+ <p class="small" data-l="en">The Waveshare boards have a 1.47" display (ST7789, 172 × 320), an RGB LED and the BOOT button.
+  The T-Display-S3 has a 1.9" display (ST7789, 170 × 320, parallel bus) and two buttons but no RGB LED –
+  the picture is the same, minus one empty pixel row at the top and bottom. No wiring needed.</p>
 </section></div>
 <div class="grp"><h2 id="kap2" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">2 Firmware installieren</span><span data-l="en">2 Installing the firmware</span></h2>
 <section class="doc">
  <div data-l="de">
   <p>Die fertige Firmware lässt sich direkt von dieser Seite auf das Board schreiben – in <b>Chrome oder Edge am PC</b>
    (Windows, macOS, Linux) oder auf dem Chromebook. GitHub baut sie bei jeder Änderung automatisch. Der Browser erkennt
-   selbst, ob ein <b>ESP32-S3</b> oder <b>ESP32-C6</b> angeschlossen ist, und spielt die passende Firmware auf.</p>
+   selbst, ob ein <b>ESP32-S3</b> oder <b>ESP32-C6</b> angeschlossen ist, und spielt die passende Firmware auf
+   (für das LILYGO T-Display-S3 gibt es unten einen eigenen Knopf).</p>
   <div class="step"><b class="n">1</b><div>Board mit einem USB-Datenkabel an den PC anschließen.</div></div>
   <div class="step"><b class="n">2</b><div>Auf <b>„Firmware installieren“</b> klicken und im Fenster den Anschluss wählen (meist „USB JTAG/serial debug unit“).</div></div>
   <div class="step"><b class="n">3</b><div><b>„ESP32 Mini CPU installieren“</b>, dann <b>„Weiter“</b> und <b>„Installieren“</b> wählen und ein bis zwei Minuten warten. Danach das Board einmal ab- und wieder anstecken.</div></div>
   <esp-web-install-button manifest="manifest.json">
    <button slot="activate" class="flashbtn">Firmware installieren</button>
    <span slot="unsupported" class="flashmsg">Dieser Browser kann nicht auf USB-Geräte zugreifen. Bitte Chrome oder Edge am PC verwenden – oder den Sketch mit der Arduino IDE hochladen (siehe README).</span>
+   <span slot="not-allowed" class="flashmsg">Die Installation geht nur über eine sichere Verbindung (https).</span>
+  </esp-web-install-button>
+  <p><b>LILYGO T-Display-S3:</b> Es hat denselben Chip wie das Waveshare-S3-Board, braucht aber eine eigene Firmware.
+   Deshalb hier diesen Knopf verwenden:</p>
+  <esp-web-install-button manifest="manifest-tdisplay-s3.json">
+   <button slot="activate" class="flashbtn">Firmware für T-Display-S3 installieren</button>
+   <span slot="unsupported" class="flashmsg">Dieser Browser kann nicht auf USB-Geräte zugreifen. Bitte Chrome oder Edge am PC verwenden.</span>
    <span slot="not-allowed" class="flashmsg">Die Installation geht nur über eine sichere Verbindung (https).</span>
   </esp-web-install-button>
   <p class="warn">Erscheint kein Anschluss oder bricht die Installation ab: <kbd>BOOT</kbd> gedrückt halten, Board neu einstecken,
@@ -300,13 +313,21 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
  <div data-l="en">
   <p>The ready-made firmware can be written to the board right from this page – in <b>Chrome or Edge on a PC</b>
    (Windows, macOS, Linux) or on a Chromebook. GitHub builds it automatically on every change. The browser detects
-   whether an <b>ESP32-S3</b> or <b>ESP32-C6</b> is connected and installs the matching firmware.</p>
+   whether an <b>ESP32-S3</b> or <b>ESP32-C6</b> is connected and installs the matching firmware
+   (the LILYGO T-Display-S3 has its own button below).</p>
   <div class="step"><b class="n">1</b><div>Connect the board to the PC with a USB data cable.</div></div>
   <div class="step"><b class="n">2</b><div>Click <b>“Install firmware”</b> and pick the port in the dialog (usually “USB JTAG/serial debug unit”).</div></div>
   <div class="step"><b class="n">3</b><div>Choose <b>“Install ESP32 Mini CPU”</b>, then <b>“Next”</b> and <b>“Install”</b>, and wait one to two minutes. Then unplug the board and plug it back in once.</div></div>
   <esp-web-install-button manifest="manifest.json">
    <button slot="activate" class="flashbtn">Install firmware</button>
    <span slot="unsupported" class="flashmsg">This browser cannot access USB devices. Please use Chrome or Edge on a PC – or upload the sketch with the Arduino IDE (see README).</span>
+   <span slot="not-allowed" class="flashmsg">Installing only works over a secure connection (https).</span>
+  </esp-web-install-button>
+  <p><b>LILYGO T-Display-S3:</b> it has the same chip as the Waveshare S3 board but needs its own firmware,
+   so use this button instead:</p>
+  <esp-web-install-button manifest="manifest-tdisplay-s3.json">
+   <button slot="activate" class="flashbtn">Install firmware for T-Display-S3</button>
+   <span slot="unsupported" class="flashmsg">This browser cannot access USB devices. Please use Chrome or Edge on a PC.</span>
    <span slot="not-allowed" class="flashmsg">Installing only works over a secure connection (https).</span>
   </esp-web-install-button>
   <p class="warn">If no port shows up or the installation fails: hold <kbd>BOOT</kbd>, plug the board in again,

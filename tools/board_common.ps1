@@ -1,13 +1,17 @@
 # Gemeinsame Hilfsfunktionen für die Tools (wird per Dot-Sourcing geladen).
 #
-# Unterstützte Boards – die Firmware wählt ihre Pins selbst anhand des Zielchips
+# Unterstützte Boards – die Firmware wählt ihre Pins selbst anhand des Arduino-Boards
 # (siehe board.h), hier wird nur das passende Arduino-Board (FQBN) gewählt.
+# esptool erkennt nur den Chip: Ein ESP32-S3 gilt als Waveshare-S3, für das
+# LILYGO T-Display-S3 (gleicher Chip) beim Flashen -Chip tdisplays3 angeben.
 
 $script:BoardFqbn = @{
   # Waveshare ESP32-C6-LCD-1.47
   "esp32c6" = "esp32:esp32:esp32c6:CDCOnBoot=cdc"
   # Waveshare ESP32-S3-LCD-1.47: ESP32-S3R8, 16 MB Flash, 8 MB Octal-PSRAM
   "esp32s3" = "esp32:esp32:esp32s3:CDCOnBoot=cdc,FlashSize=16M,PSRAM=opi,PartitionScheme=app3M_fat9M_16MB"
+  # LILYGO T-Display-S3: ESP32-S3R8, 16 MB Flash, 8 MB Octal-PSRAM, Display am Parallelbus
+  "tdisplays3" = "esp32:esp32:lilygo_t_display_s3:USBMode=hwcdc,CDCOnBoot=cdc,PartitionScheme=app3M_fat9M_16MB"
 }
 
 function Get-ArduinoCli {

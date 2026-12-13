@@ -15,14 +15,15 @@
   .\tools\flash.ps1                          # mini_cpu, alles automatisch
   .\tools\flash.ps1 -Sketch display_test
   .\tools\flash.ps1 -Chip esp32s3 -CompileOnly   # ohne Board, nur bauen
+  .\tools\flash.ps1 -Chip tdisplays3           # LILYGO T-Display-S3 (nicht automatisch erkennbar)
   .\tools\flash.ps1 -Monitor 10              # danach 10 s Serial mitlesen
 #>
 param(
   [ValidateSet("mini_cpu", "display_test")]
   [string]$Sketch = "mini_cpu",
   [string]$Port   = "",                         # leer = automatisch
-  [ValidateSet("", "esp32c6", "esp32s3")]
-  [string]$Chip   = "",                         # leer = automatisch per esptool
+  [ValidateSet("", "esp32c6", "esp32s3", "tdisplays3")]
+  [string]$Chip   = "",                         # leer = automatisch per esptool; T-Display-S3: tdisplays3
   [switch]$CompileOnly,
   [int]   $Monitor = 0                          # Sekunden Serial-Ausgabe nach dem Flashen
 )
@@ -33,8 +34,9 @@ $cli  = Get-ArduinoCli
 
 if (-not $CompileOnly -and -not $Port) { $Port = Find-BoardPort; Write-Host "Port:  $Port" }
 if (-not $Chip) {
-  if ($CompileOnly) { throw "Für -CompileOnly ohne Board bitte -Chip esp32c6 oder esp32s3 angeben." }
+  if ($CompileOnly) { throw "Für -CompileOnly ohne Board bitte -Chip esp32c6, esp32s3 oder tdisplays3 angeben." }
   $Chip = Get-BoardChip $Port
+  if ($Chip -eq "esp32s3") { Write-Host "Hinweis: ESP32-S3 erkannt -> Firmware für den Waveshare-S3. Für das LILYGO T-Display-S3: -Chip tdisplays3" }
 }
 $fqbn  = $script:BoardFqbn[$Chip]
 $build = Join-Path $env:TEMP "build_${Sketch}_$Chip"
