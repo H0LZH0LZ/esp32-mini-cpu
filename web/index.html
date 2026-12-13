@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ESP32 Mini CPU v1.0</title>
 <meta name="description" content="Animierte SAP-1-artige Mini-CPU auf dem Waveshare ESP32-S3/C6-LCD-1.47 und dem LILYGO T-Display-S3 – Firmware direkt im Browser installieren, Bedienung und Hintergrund.">
+<!-- Schrift: Raleway von Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;600;700&display=swap">
 <!-- Sprache und Darstellung vor dem ersten Zeichnen setzen (wie auf der Oscilloscope-Clock-Seite) -->
 <script>
 // Eigene Speicher-Namen: alle Seiten auf h0lzh0lz.github.io teilen sich einen localStorage.
@@ -18,11 +22,9 @@ try{let m=localStorage.getItem(KEY+'theme');if(m!=='light'&&m!=='dark'&&m!=='aut
 <style>
 /* Design wie https://h0lzh0lz.github.io/ESP32_OscilloscopeClock/ (Kopfleiste, Karten, Menü), aber
    Akzent grau statt grün und Standard-Darstellung dunkel.
-   Schrift: Raleway (SIL OFL 1.1) als "ScopeClock Sans" – von der Oscilloscope-Clock-Seite (gleiche Domain) */
-@font-face{font-family:'ScopeClock Sans';src:url(https://h0lzh0lz.github.io/ESP32_OscilloscopeClock/fonts/scopeclock-sans-300.woff2) format('woff2');font-weight:300 500;font-display:swap}
-@font-face{font-family:'ScopeClock Sans';src:url(https://h0lzh0lz.github.io/ESP32_OscilloscopeClock/fonts/scopeclock-sans-600.woff2) format('woff2');font-weight:600 700;font-display:swap}
+   Schrift: Raleway (SIL OFL 1.1) von Google Fonts (300/400/600/700, siehe <head>) */
 :root{--bg:#f2f2f5;--card:#fff;--fg:#000;--mute:#38383d;--line:#e3e3e8;--acc:#5f6368;--accfg:#fff;--card2:#f2f2f5;--hov:#e9e9ee;--rad:4px;
- --sans:'ScopeClock Sans',system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+ --sans:'Raleway',system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--card:#1c1c1e;--fg:#fff;--mute:#d0d0d6;--line:#2c2c2e;--acc:#a1a1aa;--accfg:#0b0b0d;--card2:#000;--hov:#2c2c2e}}
 :root[data-theme="dark"]{--bg:#000;--card:#1c1c1e;--fg:#fff;--mute:#d0d0d6;--line:#2c2c2e;--acc:#a1a1aa;--accfg:#0b0b0d;--card2:#000;--hov:#2c2c2e}
 *{box-sizing:border-box}
@@ -62,12 +64,14 @@ section{background:var(--card);border:1px solid var(--line);border-radius:var(--
 .intro img{display:block;width:100%;height:auto;border-radius:var(--rad);background:#000;image-rendering:pixelated}
 /* Display (Emulation bzw. GIF) mit Vollbild: Knopf unten rechts; im Vollbild schwarz hinterlegt und bildschirmfüllend (Seitenverhältnis bleibt) */
 .stage{position:relative;cursor:zoom-in}
-.fsbtn{position:absolute;right:10px;bottom:10px;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;
+.fsbtn{position:absolute;right:10px;bottom:10px;display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 12px;
  border:1px solid rgba(255,255,255,.25);border-radius:var(--rad);background:rgba(0,0,0,.6);color:#fff;font:600 13px var(--sans);cursor:pointer;opacity:.85}
 .fsbtn:hover{opacity:1;background:rgba(0,0,0,.8)}
 .fsbtn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* Emulation: Knopf unter dem Bild (Höhe der Beschriftung "Ablauf"), unten rechts im Bild steht die Programmnummer */
 .screen.emu:not(.fs) .fsbtn{right:0;bottom:-29px;height:24px;padding:0 2px;border:0;background:none;color:var(--mute);opacity:1}
+/* Trefferfläche 44 px nach oben ins Bild verlängert (Klick aufs Bild schaltet ebenfalls das Vollbild) */
+.screen.emu:not(.fs) .fsbtn::before{content:"";position:absolute;left:0;right:0;bottom:0;height:44px}
 .screen.emu:not(.fs) .fsbtn:hover{color:var(--fg)}
 .fsbtn .fs-off,.screen.fs .fsbtn .fs-on{display:none}
 .screen.fs .fsbtn .fs-off{display:inline}
@@ -88,7 +92,7 @@ section{background:var(--card);border:1px solid var(--line);border-radius:var(--
 .emubar .run,.emubar .prog{flex:1 1 100%}   /* je vier Knöpfe: eigene Zeile */
 .emubar .cap{font:600 11px/1.2 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 .emubar .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
-.emubar button{display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 10px;
+.emubar button{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 10px;
  border:1px solid var(--line);border-radius:var(--rad);background:var(--card2);color:var(--fg);
  font:600 13px/1 var(--sans);letter-spacing:.01em;font-variant-numeric:lining-nums;white-space:nowrap;
  cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation}
@@ -102,7 +106,7 @@ section{background:var(--card);border:1px solid var(--line);border-radius:var(--
 .emulog{margin-top:8px;font-size:12.5px;color:var(--mute)}
 /* Serielle Ausgabe: aufklappbar, aber als Knopf gestaltet (wie die Emulations-Knöpfe) mit Pfeil
    > (zu) / v (offen); "Alle auf-/einklappen" schaltet sie mit (window.emuConsole) */
-.emulog summary{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px 0 12px;border:1px solid var(--line);
+.emulog summary{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 12px;border:1px solid var(--line);
  border-radius:var(--rad);background:var(--card2);color:var(--fg);font:600 13px/1 var(--sans);cursor:pointer;list-style:none;
  -webkit-user-select:none;user-select:none}
 .emulog summary::-webkit-details-marker{display:none}
@@ -169,7 +173,7 @@ esp-web-install-button{display:block;margin:10px 0 14px}
 #nav select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:0 10px;margin-bottom:6px;border:1px solid var(--line);border-radius:var(--rad);background:var(--card2);color:var(--fg)}
 #shade{position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .25s}
 #shade.open{opacity:1;pointer-events:auto}
-#navClose{position:absolute;top:calc(env(safe-area-inset-top) + 3px);right:6px;width:38px;height:36px;margin:0;padding:0;border:0;border-radius:var(--rad);background:transparent;color:var(--fg);font:22px/1 var(--sans);cursor:pointer}
+#navClose{position:absolute;top:calc(env(safe-area-inset-top) + 0px);right:4px;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:var(--rad);background:transparent;color:var(--fg);font:22px/1 var(--sans);cursor:pointer}
 #navClose:hover{background:var(--hov)}
 /* Breite Bildschirme: Menü bleibt links stehen (mit ☰ einklappbar) */
 @media (min-width:1100px){
@@ -563,7 +567,7 @@ F  2         ; data cell</pre>
    <tr><th>Komponente</th><th>Verwendung</th><th>Lizenz</th></tr>
    <tr><td>LovyanGFX</td><td>Grafikbibliothek in der Firmware; Zeichenfunktionen auch in der Emulation oben</td><td>FreeBSD</td></tr>
    <tr><td>Spleen</td><td>Pixelschrift auf dem Display (Frederic Cambus)</td><td>BSD-2-Clause</td></tr>
-   <tr><td>Raleway</td><td>Schrift dieser Seite („ScopeClock Sans“)</td><td>SIL Open Font License 1.1</td></tr>
+   <tr><td>Raleway</td><td>Schrift dieser Seite (über Google Fonts)</td><td>SIL Open Font License 1.1</td></tr>
    <tr><td>ESP Web Tools</td><td>Installation im Browser (um deutsche Texte ergänzt)</td><td>Apache License 2.0</td></tr>
   </table></div>
  </div>
@@ -581,7 +585,7 @@ F  2         ; data cell</pre>
    <tr><th>Component</th><th>Used for</th><th>Licence</th></tr>
    <tr><td>LovyanGFX</td><td>Graphics library in the firmware; drawing routines also in the emulation above</td><td>FreeBSD</td></tr>
    <tr><td>Spleen</td><td>Pixel font on the display (Frederic Cambus)</td><td>BSD-2-Clause</td></tr>
-   <tr><td>Raleway</td><td>Font of this page (“ScopeClock Sans”)</td><td>SIL Open Font License 1.1</td></tr>
+   <tr><td>Raleway</td><td>Font of this page (via Google Fonts)</td><td>SIL Open Font License 1.1</td></tr>
    <tr><td>ESP Web Tools</td><td>Installing from the browser (German texts added)</td><td>Apache License 2.0</td></tr>
   </table></div>
  </div>
