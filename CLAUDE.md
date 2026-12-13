@@ -279,7 +279,7 @@ Danach die Zeitlupe mit `Z` wieder ausschalten.
 - Die Teile + Offsets wurden am C6 per esptool (erase + write) geprüft: Board startet.
 - Abschnitte der Seite: 1 Boards, 2 Firmware installieren, 3 Bedienung, 4 Die Bausteine der CPU
   (Hardware-Begriffe mit Farbkästchen), 5 Die Befehle (Befehlsformat, Opcodes, Ablauf), 6 Programme,
-  7 Herkunft und Lizenzen. Die Abschnitte 4/5 stehen gleich auch in README/README.en vor „Programme“;
+  7 Herkunft und Lizenzen (Nummern nur in den Überschriften, nicht im Seitenmenü). Die Abschnitte 4/5 stehen gleich auch in README/README.en vor „Programme“;
   bei Änderungen am Befehlssatz mitpflegen.
 
 ## Arbeitsweise
