@@ -173,8 +173,6 @@ esp-web-install-button{display:block;margin:10px 0 14px}
 #nav select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:0 10px;margin-bottom:6px;border:1px solid var(--line);border-radius:var(--rad);background:var(--card2);color:var(--fg)}
 #shade{position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .25s}
 #shade.open{opacity:1;pointer-events:auto}
-#navClose{position:absolute;top:calc(env(safe-area-inset-top) + 0px);right:4px;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:var(--rad);background:transparent;color:var(--fg);font:22px/1 var(--sans);cursor:pointer}
-#navClose:hover{background:var(--hov)}
 /* Breite Bildschirme: Menü bleibt links stehen (mit ☰ einklappbar) */
 @media (min-width:1100px){
  #nav{transform:none;width:280px;z-index:20;top:calc(env(safe-area-inset-top) + 64px);padding-top:16px;transition:transform .25s ease,visibility 0s}
@@ -183,10 +181,12 @@ esp-web-install-button{display:block;margin:10px 0 14px}
  html.navoff main,html.navoff footer.copy{margin-left:0}
  main{margin-left:280px;max-width:none;padding:calc(80px + env(safe-area-inset-top)) 40px 40px}
  main>*:not(h1){max-width:900px;margin-left:auto;margin-right:auto}
- #shade,#navClose{display:none}
+ #shade{display:none}
  footer.copy{margin-left:280px}}
 /* Fußzeile mit Copyright, ohne eigenen Hintergrund */
 footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;padding:8px 16px calc(24px + env(safe-area-inset-bottom))}
+/* Handy: Menü schließt nur über den Menüknopf oben links (✕), wie auf allen Projektseiten */
+@media (max-width:1099.98px){#menuBtn{z-index:45}#nav{padding-top:calc(env(safe-area-inset-top) + 64px)}}
 </style>
 <!-- ESP Web Tools (Apache License 2.0): flasht per WebSerial aus dem Browser -->
 <script type="module" src="ewt/install-button.js"></script>
@@ -196,7 +196,6 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
 <div id="prog" aria-hidden="true"></div>
 <button id="menuBtn" aria-label="Menü / Menu" aria-controls="nav" aria-expanded="false">☰</button>
 <nav id="nav" aria-hidden="true">
- <button type="button" id="navClose" aria-label="Menü schließen / Close menu">✕</button>
  <div class="navopt"><label for="sLang"><span data-l="de">Sprache</span><span data-l="en">Language</span></label>
   <select id="sLang"><option value="de">Deutsch</option><option value="en">English</option></select></div>
  <div class="navopt"><label for="sTheme"><span data-l="de">Darstellung</span><span data-l="en">Appearance</span></label>
@@ -604,7 +603,7 @@ function menu(o){$('nav').classList.toggle('open',o);$('shade').classList.toggle
 wideNav.addEventListener('change',syncNav);syncNav();
 $('menuBtn').onclick=()=>{if(wideNav.matches){const off=root.classList.toggle('navoff');try{localStorage.setItem(KEY+'navoff',off?'1':'0')}catch(x){}syncNav()}
  else menu(!$('nav').classList.contains('open'))};
-$('shade').onclick=()=>menu(false);$('navClose').onclick=()=>{menu(false);$('menuBtn').focus()};
+$('shade').onclick=()=>menu(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
 // Abschnitte auf-/zuklappen (Überschrift antippen); Sprünge klappen das Ziel auf
 const grps=()=>[...document.querySelectorAll('.grp')].filter(g=>g.firstElementChild.classList.contains('coll'));
