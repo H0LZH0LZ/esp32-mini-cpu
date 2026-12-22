@@ -293,6 +293,12 @@ Danach die Zeitlupe mit `Z` wieder ausschalten.
   24 `ADD 15` IR → MAR, 32 `JMP 1`, 215 OVERFLOW. **Ändert sich der Ablauf in `cpu.cpp`, die Nummern neu prüfen.**
   „Ausprobieren“ schaltet die Zeitlupe ein (sonst zu schnell zum Zusehen); die Leiste unter dem Spiegel hat dafür
   einen eigenen Knopf „Zeitlupe“. Titel und Knopf der Lektionen stehen im Raster (`h3` als Grid, Knopf feste Spalte rechts).
+- Kapitel 7 „Programme“ im selben Aufbau (`section.doc.steps`, eigener Spiegel `.lab`; die Lab-Knöpfe sind Klassen
+  `.labNext/.labRun/.labSlow`, nicht IDs, weil es zwei Spiegel gibt): je Programm Einleitung, Listing und ▶ (Schritt 1),
+  darunter Lektionen als `h4` mit ▶. Schrittnummern: Countdown 5 `ADD 14` IR → MAR, 19 `SUB 15` IR → MAR, 221 OVERFLOW;
+  Zickzack 19 `SUB 15` IR → MAR, 33 `JMP 0`; Reel 11 `B = 3`, 17 `A = A + B`, 1511 OVERFLOW. Steht so auch in README/README.en.
+- Fachbegriffe in den Lektionen beim ersten Vorkommen je Lektion ausschreiben, Begriff fett, Abkürzung wie auf dem
+  Display dahinter: **Befehlszähler** (PC), **Steuerwerk** (CU) …
 
 ## Arbeitsweise
 - Kleine Schritte, nach jedem lauffähigen Stand committen und pushen (Commit-Messages auf Deutsch).

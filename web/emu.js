@@ -32,7 +32,7 @@
     lastBits = bits;
     state.pause = !!(bits & 2); state.step = !!(bits & 4); state.slow = !!(bits & 8);
     state.p1 = (bits >> 8) === 0; state.p2 = (bits >> 8) === 1; state.p3 = (bits >> 8) === 2; state.p4 = (bits >> 8) === 3;
-    document.querySelectorAll('#emuBar [data-s], #lab [data-s]').forEach(b => b.setAttribute('aria-pressed', String(!!state[b.dataset.s])));
+    document.querySelectorAll('#emuBar [data-s], .lab [data-s]').forEach(b => b.setAttribute('aria-pressed', String(!!state[b.dataset.s])));
     // Im Einzelschritt gibt es keine Pause, außerhalb keinen nächsten Schritt
     $('nextBtn').disabled = !state.step;
     document.querySelector('#emuBar [data-s="pause"]').disabled = state.step;
@@ -98,17 +98,17 @@
       ex.emu_key(78);
     };
     document.documentElement.classList.add('emu-ok');
-    // Kapitel 6: Lektionen steuern die Emulation, die oben im Kapitel mitläuft
-    if ($('lab')) {
-      $('lab').hidden = false;
-      document.querySelectorAll('.steps .try').forEach(b => b.addEventListener('click', () => {
-        const [prog, n] = b.dataset.go.split(',').map(Number);
-        window.emuGoto(prog, n);
-      }));
-      $('labNext').addEventListener('click', () => window.emuNext());
-      $('labRun').addEventListener('click', () => window.emuAutoRun());
-      $('labSlow').addEventListener('click', () => ex.emu_key(90));
-    }
+    // Kapitel 6 und 7: Lektionen steuern die Emulation, die oben im Kapitel mitläuft
+    document.querySelectorAll('.lab').forEach(l => {
+      l.hidden = false;
+      l.querySelector('.labNext').addEventListener('click', () => window.emuNext());
+      l.querySelector('.labRun').addEventListener('click', () => window.emuAutoRun());
+      l.querySelector('.labSlow').addEventListener('click', () => ex.emu_key(90));
+    });
+    document.querySelectorAll('.steps .try').forEach(b => b.addEventListener('click', () => {
+      const [prog, n] = b.dataset.go.split(',').map(Number);
+      window.emuGoto(prog, n);
+    }));
     const mirrors = [...document.querySelectorAll('canvas.emumirror')].map(c => ({ c, ctx: c.getContext('2d'), on: false }));
     if (window.IntersectionObserver)
       mirrors.forEach(m => new IntersectionObserver(e => { m.on = e[0].isIntersecting; }).observe(m.c));

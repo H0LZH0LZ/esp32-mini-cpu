@@ -264,18 +264,26 @@ An 8-bit register can hold 2⁸ = 256 different values, i.e. 0 to 255. 128 + 128
 
 
 ## Programs
-**1 – Powers of two (default):** OUT shows 1, 2, 4, … 128, and a single 1 moves to the
-left in the binary value. 128 + 128 no longer fits into 8 bits → OVERFLOW, restart.
+
+Four programs are ready in memory, and each shows something different. Switching on the board: double-click BOOT or serial `1`–`4`. On the [web page](https://h0lzh0lz.github.io/esp32-mini-cpu/?lang=en#kap7) play buttons ▶ jump to the points of the lessons in the running emulation.
+
+### 1 – Powers of two (default)
+
+The default program doubles A every round and outputs the result: 1, 2, 4 … 128. In the bit pattern of the output a single 1 moves to the left (`0000 0001`, `0000 0010`, `0000 0100` …) – in binary, doubling means shifting all bits one place to the left. 128 + 128 no longer fits into 8 bits, so OVERFLOW follows and the program restarts. Every instruction of this program is explained step by step in chapter 6.
+
 ```
-0  LDA 1
-1  OUT
-2  STA 15
-3  ADD 15
+0  LDA 1     ; A = 1
+1  OUT       ; output
+2  STA 15    ; RAM[15] = A
+3  ADD 15    ; B = RAM[15], A = A + B  → A doubles
 4  JMP 1
-F  0        ; data cell
+F  0         ; data cell
 ```
 
-**2 – Countdown:** OUT shows 100, 90, 80, … 10, 0. The next result would be −10 → OVERFLOW, restart.
+### 2 – Countdown
+
+Counts down from 100 to 0 in steps of ten; one round takes almost two minutes. New compared with the powers of two: a start value from memory, subtraction and an overflow below zero.
+
 ```
 0  ADD 14    ; A = 0 + 100
 1  OUT       ; output
@@ -285,7 +293,34 @@ E  100       ; data cell
 F  10        ; data cell
 ```
 
-**3 – Zigzag +4/−2:** OUT shows 4, 2, 6, 4, 8, 6, … The ALU alternates between + and −.
+#### 01 Start value from memory
+
+Register A starts at 0. `LDA 100` is not possible: the instruction only has room for a 4-bit operand, i.e. 15 at most. That is why 100 sits in data cell E (hexadecimal for 14), and the program starts with `ADD 14` (add the value at address 14).
+
+Watch the **memory address register** (MAR): it receives the address 14, then 100 travels over the data bus into register B, and the **arithmetic logic unit** (ALU) calculates 0 + 100. From now on A holds 100.
+
+> **Key point:** Numbers above 15 always come from memory – the instruction itself only has 4 bits to spare.
+
+#### 02 Subtract
+
+`SUB 15` (subtract the value at address 15) fetches the 10 from cell F into register B. In the third execute step (T6) the arithmetic logic unit (ALU) calculates A − B and now shows “−” instead of “+”.
+
+Then `JMP 1` jumps back to `OUT`: the output shows 100, 90, 80 … 10, 0. The loop consists of just three instructions; `ADD 14` only runs once at the start.
+
+> **Key point:** Which calculation the ALU performs is decided by the **control unit** (CU) from the opcode: `0111` means add, `1000` subtract.
+
+#### 03 Below zero
+
+After 0 the next result would be −10. The mini CPU knows no negative numbers; its range is 0 to 255: the arithmetic logic unit (ALU) reports **OVERFLOW**, and the program starts over.
+
+Register A then holds 246. The 8 bits “wrap around backwards”, like an odometer turned back below 000: 256 − 10 = 246.
+
+> **Key point:** Real processors use exactly this wrap-around for negative numbers (two’s complement): there the bit pattern of 246 stands for −10.
+
+### 3 – Zigzag +4/−2
+
+Alternately plus 4 and minus 2: the output shows 4, 2, 6, 4, 8, 6 … and so rises by 2 per round. Only after about 36 minutes does it reach 255 and overflow.
+
 ```
 0  ADD 14    ; A = A + 4
 1  OUT       ; output
@@ -296,14 +331,57 @@ E  4         ; data cell
 F  2         ; data cell
 ```
 
-**4 – The program from the reel:** the output counts in steps of 3: 8, 11, 14, …
+#### 01 Two data cells
+
+`ADD 14` reads the 4 from cell E, `SUB 15` the 2 from cell F. So the **memory address register** (MAR) switches between 14 and 15 every round, and in memory (RAM) one data cell or the other lights up in turn.
+
+In the **arithmetic logic unit** (ALU) “+” and “−” alternate. Register B always holds the value last fetched from memory: sometimes 4, sometimes 2.
+
+> **Key point:** With every memory access, the memory address register shows which cell is meant – for instructions as well as for data.
+
+#### 02 Back to the start
+
+The loop has two `OUT` instructions, one after the plus and one after the minus. That way both intermediate results appear in the output.
+
+`JMP 0` (jump to address 0) sets the **program counter** (PC) to 0. Unlike the countdown, the first instruction is part of the loop here: every round starts again with `ADD 14`.
+
+> **Key point:** Where a jump points decides which instructions repeat – and which run only once at the start.
+
+### 4 – The program from the reel
+
+Line by line the program from the Instagram video: the output counts in steps of three, 8, 11, 14 … 254. It needs no data cells at all.
+
 ```
-0  LDA 5
-1  LDB 3
-2  ADD
-3  OUT
+0  LDA 5     ; A = 5
+1  LDB 3     ; B = 3
+2  ADD       ; A = A + B
+3  OUT       ; output = A
 4  JMP 2
 ```
+
+#### 01 Load two registers
+
+`LDA 5` and `LDB 3` (load A, load B) load their number straight from the operand into register A or B. The value travels from the **instruction register** (IR) over the internal bus, without a detour through memory.
+
+This only works with small numbers from 0 to 15, because the operand has 4 bits. In return each load needs just one execute step.
+
+> **Key point:** A value that sits in the instruction itself is called an **immediate** value. It saves the memory access.
+
+#### 02 Add without an address
+
+`ADD` (opcode `0011`) has no operand: it calculates with whatever is already in A and B. That is why there is only one execute step (T4), and the **memory address register** (MAR) is not involved.
+
+B keeps the 3 forever, A grows by 3 every round. `JMP 2` jumps back to `ADD`; the two loads only run once.
+
+> **Key point:** Compare with `ADD 15` from the powers of two: three execute steps instead of one, because there the value first has to be fetched from memory.
+
+#### 03 Overflow at 257
+
+After 254 would come 257, which does not fit into 8 bits. The **arithmetic logic unit** (ALU) reports **OVERFLOW**, A becomes 257 − 256 = 1, and the program starts over.
+
+It takes more than 80 rounds to get there, a good twelve minutes. The play button fast-forwards straight to it.
+
+> **Key point:** An overflow is not a calculation error but a limit of the width: with 16 bits it would go up to 65,535.
 
 ## Background
 The mini CPU is based on the **SAP-1** (“Simple-As-Possible”) from Malvino & Brown’s
