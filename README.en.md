@@ -188,7 +188,7 @@ Follow the program “powers of two” instruction by instruction: how the CPU f
 
 *Try it:* on the [web page](https://h0lzh0lz.github.io/esp32-mini-cpu/?lang=en#kap6) the “Try it” button jumps to exactly this point in the running emulation. On the board via serial: `1` loads the program, `T` turns on single step, `N` moves one step on.
 
-### 01 The clock sets the pace
+### 01 Clock
 
 The CPU does nothing on its own. Only a rising clock edge (**TICK**) starts the next step. The clock wave rolls along the top, and a small white arrow marks the current edge.
 
@@ -196,7 +196,7 @@ To its left, **T1–T6** show which clock step of the instruction the CPU is in.
 
 > **Key point:** Normally one step takes 500 ms, so one instruction takes about 3 seconds – four times as long in slow motion. A real processor manages billions of ticks per second – the sequence is the same.
 
-### 02 Fetch the instruction
+### 02 Fetch
 
 The **PC** (cyan) holds 00. It sends this address over the ADDR bus into the **MAR**. As soon as it arrives, RAM marks cell 0.
 
@@ -204,7 +204,7 @@ Next step – **FETCH**: the content of the cell, `LDA 1`, travels over the DATA
 
 > **Key point:** RAM does not tell instructions and numbers apart. Whatever lands in the IR is read as an instruction.
 
-### 03 Decode the instruction
+### 03 Decode
 
 **DECODE**: the **CU** (orange) reads the upper four bits, the opcode `0001`. From it, it knows: `LDA`, “load a number into A”.
 
@@ -212,7 +212,7 @@ The lower four bits, the operand `0001`, say with what: with the number 1. The C
 
 > **Key point:** The CU does not calculate anything itself. It only decides which building blocks work together in the next steps.
 
-### 04 Execute and count on
+### 04 Execute
 
 **EXECUTE**: the operand 1 goes from the IR over the internal bus into register **A**. A now shows 1.
 
@@ -220,7 +220,7 @@ Next step – **PC + 1**: the program counter moves from 00 to 01. The first ins
 
 > **Key point:** Here the PC counts up at the very end, as in the Instagram original. In the real SAP-1 (on the board: serial `M`) this already happens in T2, right after the address.
 
-### 05 Write to memory
+### 05 Store
 
 The third instruction, `STA 15`, needs two execute steps. First the address 15 goes from the IR into the **MAR** – up along the inner edge of the chip.
 
@@ -228,7 +228,7 @@ Next step: the value from A travels into RAM, into cell F. Afterwards the light-
 
 > **Key point:** An address instruction uses the MAR twice: first to fetch the instruction, then for the data.
 
-### 06 Calculate in the ALU
+### 06 Calculate
 
 `ADD 15` first fetches the value from cell F: address into the MAR, then `RAM[15] → B`. Now A and B both hold 1.
 

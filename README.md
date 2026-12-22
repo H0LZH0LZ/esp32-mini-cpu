@@ -187,7 +187,7 @@ Verfolge das Programm „Zweierpotenzen“ Befehl für Befehl: wie die CPU einen
 
 *Ausprobieren:* Auf der [Webseite](https://h0lzh0lz.github.io/esp32-mini-cpu/?lang=de#kap6) springt der Knopf „Ausprobieren“ in der laufenden Emulation genau an diese Stelle. Am Board über Serial: `1` lädt das Programm, `T` schaltet den Einzelschritt ein, `N` geht einen Schritt weiter.
 
-### 01 Der Takt gibt den Schritt vor
+### 01 Takt
 
 Die CPU tut nichts von selbst. Erst eine steigende Taktflanke (**TICK**) startet den nächsten Schritt. Oben rollt die Taktwelle, ein kleiner weißer Pfeil markiert die aktuelle Flanke.
 
@@ -195,7 +195,7 @@ Links daneben zeigen **T1–T6**, in welchem Takt des Befehls die CPU gerade ist
 
 > **Merke:** Normal dauert ein Schritt 500 ms, ein Befehl also rund 3 Sekunden – in der Zeitlupe viermal so lang. Ein echter Prozessor schafft Milliarden Takte pro Sekunde – der Ablauf ist derselbe.
 
-### 02 Den Befehl holen
+### 02 Holen
 
 Der **PC** (cyan) steht auf 00. Er schickt diese Adresse über den ADDR-Bus in den **MAR**. Sobald sie ankommt, markiert der RAM die Zelle 0.
 
@@ -203,7 +203,7 @@ Nächster Schritt – **FETCH**: Der Inhalt der Zelle, `LDA 1`, wandert über de
 
 > **Merke:** Der RAM unterscheidet nicht zwischen Befehl und Zahl. Was im IR landet, wird als Befehl gelesen.
 
-### 03 Den Befehl entschlüsseln
+### 03 Entschlüsseln
 
 **DECODE**: Die **CU** (orange) liest die oberen vier Bits, den Opcode `0001`. Daraus weiß sie: `LDA`, also „lade eine Zahl in A“.
 
@@ -211,7 +211,7 @@ Die unteren vier Bits, der Operand `0001`, sagen, womit: mit der Zahl 1. In der 
 
 > **Merke:** Die CU rechnet nicht selbst. Sie entscheidet nur, welche Bausteine in den nächsten Schritten zusammenarbeiten.
 
-### 04 Ausführen und weiterzählen
+### 04 Ausführen
 
 **EXECUTE**: Der Operand 1 geht vom IR über den internen Bus in Register **A**. A zeigt jetzt 1.
 
@@ -219,7 +219,7 @@ Nächster Schritt – **PC + 1**: Der Befehlszähler springt von 00 auf 01. Dami
 
 > **Merke:** Hier zählt der PC wie im Instagram-Vorbild erst am Ende hoch. Im echten SAP-1 (am Board: Serial `M`) passiert das schon in T2, direkt nach der Adresse.
 
-### 05 In den Speicher schreiben
+### 05 Speichern
 
 Der dritte Befehl, `STA 15`, braucht zwei Ausführungsschritte. Zuerst geht die Adresse 15 vom IR in den **MAR** – an der inneren Chipkante hoch.
 
@@ -227,7 +227,7 @@ Nächster Schritt: Der Wert aus A wandert in den RAM, in Zelle F. Die hellblaue 
 
 > **Merke:** Ein Adressbefehl nutzt den MAR zweimal: erst um den Befehl zu holen, dann für die Daten.
 
-### 06 Rechnen in der ALU
+### 06 Rechnen
 
 `ADD 15` holt zuerst den Wert aus Zelle F: Adresse in den MAR, dann `RAM[15] → B`. Jetzt steht in A und in B je eine 1.
 
