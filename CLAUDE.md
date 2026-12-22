@@ -94,6 +94,9 @@ Jede Phase dauert `PHASE_MS` = 500 ms.
 **SAP-1-Modus:** T1 PC → MAR, T2 PC + 1, T3 RAM → IR, T4–T6 Ausführung (leere T
 grau als IDLE). Kein TICK/DECODE.
 
+Bei Einzelschritt oder Pause steht rechts oben das Schild STEP / PAUSE (`MODE_BOX_*`); die Taktwelle endet dann samt
+Pfeil `MODE_BOX_GAP` links davor (gleicher Zeitmaßstab), sonst verdeckt das Schild genau die aktuelle Flanke.
+
 T-Anzeige T1…T6 in der CLOCK-Zeile in **beiden** Modi (links T1–T6, dann „CLOCK“ direkt vor der Taktwelle; die Welle rollt, „jetzt“ ist rechts, dort markiert ein kleiner weißer Pfeil die Flanke, `CLK_EDGE_ARROW_GAP`). Reel-Modus: `Cpu::reelTState()`
 ordnet die Phase dem SAP-1-T-Zustand zu (PC = T1, PC + 1 = T2, FETCH = T3, Execute-
 Teilschritte = T4–T6 (JMP: EXECUTE = T4); TICK/DECODE/JUMP/CU-only = 0 → kein Kästchen).
@@ -288,6 +291,8 @@ Danach die Zeitlupe mit `Z` wieder ausschalten.
   Startbildschirm überspringen, im Einzelschritt bis zum n-ten Schritt vorspulen (`data-go="1,17"`). Die Schrittnummern
   stammen aus der seriellen Ausgabe (Reel-Modus): 1 TICK, 2 PC, 4 DECODE, 5 EXECUTE `A = 1`, 17 `STA 15` IR → MAR,
   24 `ADD 15` IR → MAR, 32 `JMP 1`, 215 OVERFLOW. **Ändert sich der Ablauf in `cpu.cpp`, die Nummern neu prüfen.**
+  „Ausprobieren“ schaltet die Zeitlupe ein (sonst zu schnell zum Zusehen); die Leiste unter dem Spiegel hat dafür
+  einen eigenen Knopf „Zeitlupe“. Titel und Knopf der Lektionen stehen im Raster (`h3` als Grid, Knopf feste Spalte rechts).
 
 ## Arbeitsweise
 - Kleine Schritte, nach jedem lauffähigen Stand committen und pushen (Commit-Messages auf Deutsch).

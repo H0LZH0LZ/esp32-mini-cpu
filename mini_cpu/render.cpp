@@ -304,15 +304,20 @@ void Renderer::drawClock(const CpuState& s, float progress, uint32_t simNow,
     g_.setTextDatum(textdatum_t::top_left);
   }
 
-  // Die Welle zeigt die letzten CLK_VISIBLE_STEPS Takte; rechts ist "jetzt".
+  // Betriebsart (STEP / PAUSE) rechts oben: dann endet die Welle samt Pfeil links vor dem Schild,
+  // sonst verdeckt es genau das "Jetzt"-Ende der Welle
+  const char* mode = ui.singleStep ? "STEP" : (ui.paused ? "PAUSE" : nullptr);
+  const int waveX1 = mode ? MODE_BOX_X - MODE_BOX_GAP : CLK_WAVE_X1;
+
+  // Die Welle zeigt die letzten Takte; rechts ist "jetzt". Gleicher Zeitmaßstab mit und ohne Schild.
   // Wie im Original immer hellgrün.
   const int waveX0 = CLK_WAVE_X0_SAP;   // Welle beginnt rechts neben "CLOCK"
   const float msPerPx = float(STEP_MS * CLK_VISIBLE_STEPS) / (CLK_WAVE_X1 - CLK_WAVE_X0);
   const int32_t highMs = STEP_MS / 2;
 
   int prevY = -1;
-  for (int x = waveX0; x <= CLK_WAVE_X1; x++) {
-    const int32_t t = int32_t(simNow) - int32_t((CLK_WAVE_X1 - x) * msPerPx);
+  for (int x = waveX0; x <= waveX1; x++) {
+    const int32_t t = int32_t(simNow) - int32_t((waveX1 - x) * msPerPx);
     bool high = false;
     for (int i = 0; i < clock.count(); i++) {
       const int32_t tick = int32_t(clock.tick(i));
@@ -327,14 +332,13 @@ void Renderer::drawClock(const CpuState& s, float progress, uint32_t simNow,
   // Kleiner weißer Pfeil unter dem rechten Ende: Hier ("jetzt") entsteht jede
   // steigende Flanke und wird verarbeitet (wie das Flanken-Symbol in Datenblättern)
   {
-    const int ax = CLK_WAVE_X1, tip = CLK_WAVE_LO + CLK_EDGE_ARROW_GAP;
+    const int ax = waveX1, tip = CLK_WAVE_LO + CLK_EDGE_ARROW_GAP;
     g_.fillTriangle(ax, tip, ax - 2, tip + 3, ax + 2, tip + 3, C::VALUE);
   }
 
   // Betriebsart rechts oben einblenden
-  const char* mode = ui.singleStep ? "STEP" : (ui.paused ? "PAUSE" : nullptr);
   if (mode) {
-    constexpr int BOX_W = 46, BOX_H = 14, BOX_X = SCREEN_W - CORNER_INSET - BOX_W;
+    constexpr int BOX_W = MODE_BOX_W, BOX_H = 14, BOX_X = MODE_BOX_X;
     g_.fillRoundRect(BOX_X, MODE_BOX_Y, BOX_W, BOX_H, ROW_RADIUS, C::BG);
     g_.drawRoundRect(BOX_X, MODE_BOX_Y, BOX_W, BOX_H, ROW_RADIUS, C::RED);
     g_.setFont(FONT_S);

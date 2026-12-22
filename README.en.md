@@ -194,7 +194,7 @@ The CPU does nothing on its own. Only a rising clock edge (**TICK**) starts the 
 
 To its left, **T1–T6** show which clock step of the instruction the CPU is in. During TICK the display stays empty. Press “Next step” (on the board: `N`): every press is exactly one step.
 
-> **Key point:** At 500 ms per step, one instruction takes about 3 seconds here. A real processor manages billions of ticks per second – the sequence is the same.
+> **Key point:** Normally one step takes 500 ms, so one instruction takes about 3 seconds – four times as long in slow motion. A real processor manages billions of ticks per second – the sequence is the same.
 
 ### 02 Fetch the instruction
 

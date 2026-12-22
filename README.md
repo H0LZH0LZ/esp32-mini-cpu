@@ -193,7 +193,7 @@ Die CPU tut nichts von selbst. Erst eine steigende Taktflanke (**TICK**) startet
 
 Links daneben zeigen **T1–T6**, in welchem Takt des Befehls die CPU gerade ist. Bei TICK bleibt die Anzeige leer. Drücke „Nächster Schritt“ (am Board `N`): Jeder Druck ist genau ein Schritt.
 
-> **Merke:** Bei 500 ms pro Schritt braucht ein Befehl hier rund 3 Sekunden. Ein echter Prozessor schafft Milliarden Takte pro Sekunde – der Ablauf ist derselbe.
+> **Merke:** Normal dauert ein Schritt 500 ms, ein Befehl also rund 3 Sekunden – in der Zeitlupe viermal so lang. Ein echter Prozessor schafft Milliarden Takte pro Sekunde – der Ablauf ist derselbe.
 
 ### 02 Den Befehl holen
 

@@ -45,6 +45,9 @@ constexpr int CLK_WAVE_HI  = 9;    // y der High-Linie
 constexpr int CLK_WAVE_LO  = 18;   // y der Low-Linie
 constexpr int CLK_VISIBLE_STEPS = 8;
 constexpr int MODE_BOX_Y   = 6;    // Einblendung PAUSE / STEP rechts
+constexpr int MODE_BOX_W   = 46;
+constexpr int MODE_BOX_X   = SCREEN_W - CORNER_INSET - MODE_BOX_W;
+constexpr int MODE_BOX_GAP = 6;    // Abstand Wellenende/Pfeil zum Schild
 constexpr int CLK_EDGE_ARROW_GAP = 2;   // weißer Pfeil 2 px unter der Low-Linie am rechten Wellenende
 constexpr int CLK_WAVE_X0_SAP = CLK_LABEL_X + CLK_LABEL_W + 6;          // Welle beginnt rechts von "CLOCK"
 

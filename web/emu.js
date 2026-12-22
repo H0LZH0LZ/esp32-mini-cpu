@@ -32,7 +32,7 @@
     lastBits = bits;
     state.pause = !!(bits & 2); state.step = !!(bits & 4); state.slow = !!(bits & 8);
     state.p1 = (bits >> 8) === 0; state.p2 = (bits >> 8) === 1; state.p3 = (bits >> 8) === 2; state.p4 = (bits >> 8) === 3;
-    document.querySelectorAll('#emuBar [data-s]').forEach(b => b.setAttribute('aria-pressed', String(!!state[b.dataset.s])));
+    document.querySelectorAll('#emuBar [data-s], #lab [data-s]').forEach(b => b.setAttribute('aria-pressed', String(!!state[b.dataset.s])));
     // Im Einzelschritt gibt es keine Pause, außerhalb keinen nächsten Schritt
     $('nextBtn').disabled = !state.step;
     document.querySelector('#emuBar [data-s="pause"]').disabled = state.step;
@@ -80,6 +80,7 @@
     // Lektionen (Kapitel „Schritt für Schritt“): Programm neu laden und im Einzelschritt bis zum
     // n-ten Schritt vorspulen. Die Schritte davor laufen sofort durch, der letzte wird normal animiert.
     window.emuGoto = (prog, n) => {
+      if (!(ex.emu_state() & 8)) ex.emu_key(90);   // Z: Zeitlupe an, sonst ist ein Schritt (500 ms) zu schnell zum Zusehen
       simMs += 2001; ex.emu_frame();               // ein laufender Startbildschirm nimmt keine Tasten an
       ex.emu_key(48 + prog);                       // Programm neu laden → Startbildschirm
       simMs += 2001; ex.emu_frame();               // Startbildschirm (SPLASH_MS) überspringen → Schritt 1
@@ -106,6 +107,7 @@
       }));
       $('labNext').addEventListener('click', () => window.emuNext());
       $('labRun').addEventListener('click', () => window.emuAutoRun());
+      $('labSlow').addEventListener('click', () => ex.emu_key(90));
     }
     const mirrors = [...document.querySelectorAll('canvas.emumirror')].map(c => ({ c, ctx: c.getContext('2d'), on: false }));
     if (window.IntersectionObserver)
