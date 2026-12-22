@@ -281,16 +281,15 @@ Danach die Zeitlupe mit `Z` wieder ausschalten.
   dann `site/` z. B. mit `python -m http.server` auf localhost ausliefern.
 - Die Teile + Offsets wurden am C6 per esptool (erase + write) geprüft: Board startet.
 - Abschnitte der Seite: 1 Boards, 2 Firmware installieren, 3 Bedienung, 4 Die Bausteine der CPU
-  (Hardware-Begriffe mit Farbkästchen), 5 Die Befehle (Befehlsformat, Opcodes, Ablauf), 6 Programme Schritt für Schritt
-  (6.1–6.4, je Programm ein Unterabschnitt), 7 Herkunft und Lizenzen (Nummern nur in den
-  Überschriften, nicht im Seitenmenü). Die Abschnitte 4–6 stehen gleich auch in README/README.en (dort ohne Kapitelnummern);
+  (Hardware-Begriffe mit Farbkästchen), 5 Die Befehle (Befehlsformat, Opcodes, Ablauf), 6–9 je ein Kapitel pro Programm
+  („Programm 1: Zweierpotenzen“ …, damit man sie im Seitenmenü findet), 10 Herkunft und Lizenzen. Nummern nur in den
+  Überschriften; im Seitenmenü auch keine Zählung („Zweierpotenzen“, nicht „Programm 1: Zweierpotenzen“). Die Abschnitte 4–9 stehen gleich auch in README/README.en (dort ohne Kapitelnummern);
   bei Änderungen am Befehlssatz oder Ablauf mitpflegen.
-- Kapitel 6 „Programme Schritt für Schritt“ (Aufbau wie die Lektionen auf os-visualized.app): Einleitung, Sprungleiste
-  `.progjump` zu 6.1–6.4, ein einziger mitlaufender Spiegel oben (`.lab`, `canvas.emumirror`, `position: sticky`, Knöpfe
-  „Nächster Schritt“ / „Automatisch weiter“ / „Zeitlupe“ als Klassen `.labNext/.labRun/.labSlow`). Je Programm `h3.prog`
-  (`#kap6-1` … `#kap6-4`), Einleitung, Kernsatz, Listing, Lektionen als `h4` (`#kap6-<programm>-<nr>`) mit je drei Absätzen
+- Kapitel 6–9, ein Kapitel je Programm (Aufbau wie die Lektionen auf os-visualized.app), jedes mit eigenem mitlaufendem
+  Spiegel oben (`.lab`, `canvas.emumirror`, `position: sticky`, Knöpfe
+  „Nächster Schritt“ / „Automatisch weiter“ / „Zeitlupe“ als Klassen `.labNext/.labRun/.labSlow`). Je Kapitel Einleitung, Kernsatz, Listing, Lektionen als `h3` (`#kap<kapitel>-<nr>`) mit je drei Absätzen
   (was passiert, nächster Schritt, Hintergrund), „Merke“-Kasten und Play-Knopf ▶ (nur Symbol mit `aria-label`/`title`,
-  44 × 44 px), am Ende eine häufige Frage (`h4.faqh`). **Jedes Programm ist für sich verständlich:** keine Verweise auf
+  44 × 44 px), am Ende eine häufige Frage (`h3.faqh`). **Jedes Programm ist für sich verständlich:** keine Verweise auf
   andere Programme; Programm 2–4 beginnen mit der Lektion „Takt und Adresse“ (Schritt 1).
   ▶ ruft `emuGoto(programm, n)` in `web/emu.js`: Programm neu laden, Zeitlupe an,
   Startbildschirm überspringen, im Einzelschritt bis zum n-ten Schritt vorspulen (`data-go="1,17"`). Die Schrittnummern
