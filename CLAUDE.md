@@ -285,7 +285,7 @@ Danach die Zeitlupe mit `Z` wieder ausschalten.
   7 Programme, 8 Herkunft und Lizenzen (Nummern nur in den Überschriften, nicht im Seitenmenü). Die Abschnitte 4–6 stehen gleich auch in README/README.en vor „Programme“;
   bei Änderungen am Befehlssatz oder Ablauf mitpflegen.
 - Kapitel 6 „Schritt für Schritt“ (Aufbau wie die Lektionen auf os-visualized.app): Kernsatz, Lektionen 01–07 am
-  Programm „Zweierpotenzen“ mit je zwei kurzen Absätzen, „Merke“-Kasten und Knopf „Ausprobieren“, am Ende eine häufige Frage.
+  Programm „Zweierpotenzen“ mit je zwei kurzen Absätzen, „Merke“-Kasten und Play-Knopf ▶ („Ausprobieren“, nur Symbol mit `aria-label`/`title`, 44 × 44 px), am Ende eine häufige Frage.
   Oben im Kapitel läuft dieselbe Emulation als Spiegel mit (`canvas.emumirror`, `position: sticky`, Knöpfe „Nächster
   Schritt“ / „Automatisch weiter“). „Ausprobieren“ ruft `emuGoto(programm, n)` in `web/emu.js`: Programm neu laden,
   Startbildschirm überspringen, im Einzelschritt bis zum n-ten Schritt vorspulen (`data-go="1,17"`). Die Schrittnummern

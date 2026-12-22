@@ -186,7 +186,7 @@ How this differs from the real SAP-1: [docs/SAP-1.en.md](docs/SAP-1.en.md).
 Follow the program “powers of two” instruction by instruction: how the CPU fetches, decodes and executes an instruction.
 **Every instruction runs through the same round: clock, address, fetch, decode, execute, count on. Only the execute part depends on the instruction.**
 
-*Try it:* on the [web page](https://h0lzh0lz.github.io/esp32-mini-cpu/?lang=en#kap6) the “Try it” button jumps to exactly this point in the running emulation. On the board via serial: `1` loads the program, `T` turns on single step, `N` moves one step on.
+*Try it:* on the [web page](https://h0lzh0lz.github.io/esp32-mini-cpu/?lang=en#kap6) the play button ▶ (“Try it”) jumps to exactly this point in the running emulation. On the board via serial: `1` loads the program, `T` turns on single step, `N` moves one step on.
 
 ### 01 Clock
 
