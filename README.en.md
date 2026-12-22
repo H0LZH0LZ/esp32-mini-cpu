@@ -183,7 +183,7 @@ How this differs from the real SAP-1: [docs/SAP-1.en.md](docs/SAP-1.en.md).
 
 ## Step by step
 
-Follow the program “powers of two” instruction by instruction: how the CPU fetches, decodes and executes an instruction.
+A processor does not run a program all at once but in many small steps that always repeat. Here you follow the program “powers of two” instruction by instruction: how the CPU fetches, decodes and executes an instruction. The program sits in memory on the left (`LDA 1`, `OUT`, `STA 15`, `ADD 15`, `JMP 1`). It calculates 1, 2, 4, 8 … and shows every number in the output on the right.
 **Every instruction runs through the same round: clock, address, fetch, decode, execute, count on. Only the execute part depends on the instruction.**
 
 *Try it:* on the [web page](https://h0lzh0lz.github.io/esp32-mini-cpu/?lang=en#kap6) the play button ▶ (“Try it”) jumps to exactly this point in the running emulation. On the board via serial: `1` loads the program, `T` turns on single step, `N` moves one step on.
@@ -194,6 +194,8 @@ The CPU does nothing on its own. Only a rising clock edge (**TICK**) starts the 
 
 To its left, **T1–T6** show the timing steps of an instruction (T-states): which clock step of the instruction the CPU is in. During TICK the display stays empty. Press “Next step”: every press is exactly one step.
 
+Why a clock at all? Many building blocks in the CPU work at the same time, and their signals take different amounts of time to travel along the lines. The clock makes them all switch at the same moment: only once the signals are stable does every register take its new value on the next edge. That way nothing gets mixed up.
+
 > **Key point:** Normally one step takes 500 ms, so one instruction takes about 3 seconds – four times as long in slow motion. A real processor manages billions of ticks per second – the sequence is the same.
 
 ### 02 Fetch
@@ -201,6 +203,8 @@ To its left, **T1–T6** show the timing steps of an instruction (T-states): whi
 The **program counter** (PC, cyan) holds 00: the next instruction sits in **memory** (RAM) at address 0. The PC sends this address over the **address bus** (ADDR) into the **memory address register** (MAR). As soon as it arrives, RAM marks cell 0.
 
 Next step – **FETCH**: the content of the cell, `LDA 1`, travels over the **data bus** (DATA) into the **instruction register** (IR). There it also appears as the bit pattern `0001 0001`.
+
+Watch the colors: the line something is currently travelling along lights up in the color of the phase. The small box on it is the data packet carrying the value. Building blocks with nothing to do are dimmed. During fetch the instruction register stays empty until the packet arrives.
 
 > **Key point:** Memory does not tell instructions and numbers apart. Whatever lands in the instruction register is read as an instruction.
 
@@ -210,6 +214,8 @@ Next step – **FETCH**: the content of the cell, `LDA 1`, travels over the **da
 
 The lower four bits, the **operand** `0001`, say with what: with the number 1. The control unit shows the operation `A = 1`.
 
+With 4 bits for the opcode, the mini CPU knows up to 16 instructions; nine of them are used (chapter 5). The other 4 bits cover numbers and addresses from 0 to 15 – which is why memory has exactly 16 cells.
+
 > **Key point:** The control unit does not calculate anything itself. It only decides which building blocks work together in the next steps.
 
 ### 04 Execute
@@ -217,6 +223,8 @@ The lower four bits, the **operand** `0001`, say with what: with the number 1. T
 **EXECUTE**: the operand 1 goes from the instruction register (IR) over the internal bus into **register A** (the accumulator, which holds values for calculating). A now shows 1.
 
 Next step – **PC + 1**: the program counter (PC) moves from 00 to 01. The first instruction is complete, and the round starts again with `OUT` (output).
+
+`LDA` needs just one execute step (T4). Other instructions need two or three, as `STA` and `ADD` will show. The next instruction, `OUT`, copies A into the **output register** (OUT): the large digit on the right then shows 1, with the bit pattern `0000 0001` below it.
 
 > **Key point:** Here the program counter counts up at the very end, as in the Instagram original. In the real SAP-1 (on the board: serial `M`) this already happens in T2, right after the address.
 
@@ -226,6 +234,8 @@ The third instruction, `STA 15` (store A at address 15), needs two execute steps
 
 Next step: the value from register A travels into memory (RAM), into cell F (hexadecimal for 15). Afterwards the light-blue data cell shows `F = 1`.
 
+Until now, memory only held the program. With `STA` the CPU stores a value of its own there, which it can read back later. Registers are fast, but there are only a few; memory has many cells. Real programs therefore constantly move values back and forth between the two.
+
 > **Key point:** An address instruction uses the memory address register twice: first to fetch the instruction, then for the data.
 
 ### 06 Calculate
@@ -233,6 +243,8 @@ Next step: the value from register A travels into memory (RAM), into cell F (hex
 `ADD 15` (add the value at address 15) first fetches the value from cell F: address into the memory address register (MAR), then `RAM[15] → B`, from memory into register B. Now A and B both hold 1.
 
 In the third execute step (T6), A and B send their values into the **arithmetic logic unit** (ALU). It shows “+”, and the result 2 goes back to A in green.
+
+The arithmetic logic unit has no memory of its own: it always calculates with whatever is in A and B at that moment, and the result goes back into A. That is why A is also called the accumulator – the result accumulates there round after round.
 
 > **Key point:** The trick of the program: A is stored in F and then added to itself. So A doubles every round: 1, 2, 4, 8 …
 
@@ -242,11 +254,13 @@ In the third execute step (T6), A and B send their values into the **arithmetic 
 
 Next step: the clock now fetches `OUT` from cell 1 again instead of an instruction from cell 5. The program runs as a loop.
 
+Without a jump, the program counter would simply keep counting and continue at address 5, where there is no instruction any more (an empty cell counts as `NOP`, “do nothing”). `JMP 1` creates a loop of `OUT`, `STA`, `ADD` and `JMP`: every round doubles A and outputs the result – 1, 2, 4, 8 … up to 128.
+
 > **Key point:** A jump is nothing more than a new value in the program counter. That is all a loop needs.
 
 ### Common question: why does the output (OUT) show 1 again after 128?
 
-128 + 128 = 256 does not fit into 8 bits; the largest value is 255. The arithmetic logic unit (ALU) reports **OVERFLOW**, register A becomes 0, and the program starts over.
+An 8-bit register can hold 2⁸ = 256 different values, i.e. 0 to 255. 128 + 128 = 256 no longer fits. The arithmetic logic unit (ALU) reports **OVERFLOW**, register A becomes 0, and the program starts over. Real processors record the overflow in a carry bit and keep calculating; the mini CPU restarts to make it visible.
 
 
 ## Programs

@@ -182,7 +182,7 @@ neu. Wie sich das vom echten SAP-1 unterscheidet: [docs/SAP-1.md](docs/SAP-1.md)
 
 ## Schritt für Schritt
 
-Verfolge das Programm „Zweierpotenzen“ Befehl für Befehl: wie die CPU einen Befehl holt, entschlüsselt und ausführt.
+Ein Prozessor arbeitet ein Programm nicht auf einmal ab, sondern in vielen kleinen, immer gleichen Schritten. Hier verfolgst du das Programm „Zweierpotenzen“ Befehl für Befehl: wie die CPU einen Befehl holt, entschlüsselt und ausführt. Das Programm steht links im Arbeitsspeicher (`LDA 1`, `OUT`, `STA 15`, `ADD 15`, `JMP 1`). Es rechnet 1, 2, 4, 8 … und zeigt jede Zahl rechts in der Ausgabe an.
 **Jeder Befehl durchläuft dieselbe Runde: Takt, Adresse, Holen, Entschlüsseln, Ausführen, Weiterzählen. Nur das Ausführen hängt vom Befehl ab.**
 
 *Ausprobieren:* Auf der [Webseite](https://h0lzh0lz.github.io/esp32-mini-cpu/?lang=de#kap6) springt der Play-Knopf ▶ („Ausprobieren“) in der laufenden Emulation genau an diese Stelle. Am Board über Serial: `1` lädt das Programm, `T` schaltet den Einzelschritt ein, `N` geht einen Schritt weiter.
@@ -193,6 +193,8 @@ Die CPU tut nichts von selbst. Erst eine steigende Taktflanke (**TICK**) startet
 
 Links daneben zeigen **T1–T6** die Taktschritte eines Befehls (T-Zustände): In welchem Takt des Befehls die CPU gerade ist. Bei TICK bleibt die Anzeige leer. Drücke „Nächster Schritt“: Jeder Druck ist genau ein Schritt.
 
+Warum überhaupt ein Takt? In der CPU arbeiten viele Bausteine gleichzeitig, und ihre Signale brauchen unterschiedlich lange über die Leitungen. Der Takt sorgt dafür, dass alle im selben Moment umschalten: Erst wenn die Signale stabil sind, übernimmt jedes Register mit der nächsten Flanke seinen neuen Wert. So kommt nichts durcheinander.
+
 > **Merke:** Normal dauert ein Schritt 500 ms, ein Befehl also rund 3 Sekunden – in der Zeitlupe viermal so lang. Ein echter Prozessor schafft Milliarden Takte pro Sekunde – der Ablauf ist derselbe.
 
 ### 02 Holen
@@ -200,6 +202,8 @@ Links daneben zeigen **T1–T6** die Taktschritte eines Befehls (T-Zustände): I
 Der **Befehlszähler** (PC, Program Counter, cyan) steht auf 00: Der nächste Befehl liegt im **Arbeitsspeicher** (RAM) an Adresse 0. Der PC schickt diese Adresse über den **Adressbus** (ADDR) in das **Adressregister** (MAR, Memory Address Register). Sobald sie ankommt, markiert der RAM die Zelle 0.
 
 Nächster Schritt – **FETCH** (holen): Der Inhalt der Zelle, `LDA 1`, wandert über den **Datenbus** (DATA) in das **Befehlsregister** (IR, Instruction Register). Dort steht er auch als Bitmuster `0001 0001`.
+
+Achte auf die Farben: Die Leitung, über die gerade etwas wandert, leuchtet in der Farbe der Phase. Das kleine Kästchen darauf ist das Datenpaket, es trägt den Wert. Bausteine, die gerade nichts zu tun haben, sind abgedunkelt. Beim Holen bleibt das Befehlsregister leer, bis das Paket ankommt.
 
 > **Merke:** Der Arbeitsspeicher unterscheidet nicht zwischen Befehl und Zahl. Was im Befehlsregister landet, wird als Befehl gelesen.
 
@@ -209,6 +213,8 @@ Nächster Schritt – **FETCH** (holen): Der Inhalt der Zelle, `LDA 1`, wandert 
 
 Die unteren vier Bits, der **Operand** `0001`, sagen, womit: mit der Zahl 1. Im Steuerwerk erscheint die Operation `A = 1`.
 
+Mit 4 Bit für den Opcode kennt die Mini-CPU bis zu 16 Befehle, neun davon sind belegt (Kapitel 5). Die anderen 4 Bit reichen für Zahlen und Adressen von 0 bis 15 – deshalb hat der Arbeitsspeicher genau 16 Zellen.
+
 > **Merke:** Das Steuerwerk rechnet nicht selbst. Es entscheidet nur, welche Bausteine in den nächsten Schritten zusammenarbeiten.
 
 ### 04 Ausführen
@@ -216,6 +222,8 @@ Die unteren vier Bits, der **Operand** `0001`, sagen, womit: mit der Zahl 1. Im 
 **EXECUTE** (ausführen): Der Operand 1 geht vom Befehlsregister (IR) über den internen Bus in **Register A** (Akkumulator, Zwischenspeicher fürs Rechnen). A zeigt jetzt 1.
 
 Nächster Schritt – **PC + 1**: Der Befehlszähler (PC) springt von 00 auf 01. Damit ist der erste Befehl fertig, und die Runde beginnt mit `OUT` (Ausgabe) von vorn.
+
+Bei `LDA` reicht ein einziger Ausführungsschritt (T4). Andere Befehle brauchen zwei oder drei, das zeigen gleich `STA` und `ADD`. Der nächste Befehl, `OUT`, kopiert A in die **Ausgabe** (OUT): Die große Ziffer rechts zeigt dann 1, darunter das Bitmuster `0000 0001`.
 
 > **Merke:** Hier zählt der Befehlszähler wie im Instagram-Vorbild erst am Ende hoch. Im echten SAP-1 (am Board: Serial `M`) passiert das schon in T2, direkt nach der Adresse.
 
@@ -225,6 +233,8 @@ Der dritte Befehl, `STA 15` (Store A: speichere A an Adresse 15), braucht zwei A
 
 Nächster Schritt: Der Wert aus Register A wandert in den Arbeitsspeicher (RAM), in Zelle F (hexadezimal für 15). Die hellblaue Datenzelle zeigt danach `F = 1`.
 
+Bisher stand im Arbeitsspeicher nur das Programm. Mit `STA` legt die CPU dort einen eigenen Wert ab, den sie später wieder lesen kann. Register sind schnell, aber es gibt nur wenige; der Arbeitsspeicher hat viele Zellen. Echte Programme schieben deshalb ständig Werte zwischen beiden hin und her.
+
 > **Merke:** Ein Adressbefehl nutzt das Adressregister zweimal: erst um den Befehl zu holen, dann für die Daten.
 
 ### 06 Rechnen
@@ -232,6 +242,8 @@ Nächster Schritt: Der Wert aus Register A wandert in den Arbeitsspeicher (RAM),
 `ADD 15` (addiere den Wert an Adresse 15) holt zuerst den Wert aus Zelle F: Adresse ins Adressregister (MAR), dann `RAM[15] → B`, also vom Arbeitsspeicher in Register B. Jetzt steht in A und in B je eine 1.
 
 Im dritten Ausführungsschritt (T6) schicken A und B ihre Werte in das **Rechenwerk** (ALU, Arithmetic Logic Unit). Es zeigt „+“, und das Ergebnis 2 geht grün zurück nach A.
+
+Das Rechenwerk hat keinen eigenen Speicher: Es rechnet immer mit dem, was gerade in A und B steht, und das Ergebnis landet wieder in A. Darum heißt A auch Akkumulator („Sammler“) – dort sammelt sich das Ergebnis Runde für Runde.
 
 > **Merke:** Der Trick des Programms: A wird in F abgelegt und dann zu sich selbst addiert. So verdoppelt sich A in jeder Runde: 1, 2, 4, 8 …
 
@@ -241,11 +253,13 @@ Im dritten Ausführungsschritt (T6) schicken A und B ihre Werte in das **Rechenw
 
 Nächster Schritt: Der Takt holt jetzt wieder `OUT` aus Zelle 1 statt eines Befehls aus Zelle 5. Das Programm läuft als Schleife.
 
+Ohne Sprung würde der Befehlszähler einfach weiterzählen und an Adresse 5 weitermachen, wo kein Befehl mehr steht (eine leere Zelle gilt als `NOP`, „tu nichts“). Mit `JMP 1` entsteht eine Schleife aus `OUT`, `STA`, `ADD` und `JMP`: Jede Runde verdoppelt A und gibt das Ergebnis aus – 1, 2, 4, 8 … bis 128.
+
 > **Merke:** Ein Sprung ist nichts anderes als ein neuer Wert im Befehlszähler. Mehr braucht eine Schleife nicht.
 
 ### Häufige Frage: Warum zeigt die Ausgabe (OUT) nach 128 wieder 1?
 
-128 + 128 = 256 passt nicht in 8 Bit, der größte Wert ist 255. Das Rechenwerk (ALU) meldet **OVERFLOW** (Überlauf), Register A wird 0, und das Programm beginnt von vorn.
+Ein Register mit 8 Bit kann 2⁸ = 256 verschiedene Werte speichern, also 0 bis 255. 128 + 128 = 256 passt nicht mehr hinein. Das Rechenwerk (ALU) meldet **OVERFLOW** (Überlauf), Register A wird 0, und das Programm beginnt von vorn. Echte Prozessoren merken sich den Überlauf in einem Übertrags-Bit (Carry) und rechnen weiter; die Mini-CPU startet zur Anschauung neu.
 
 
 ## Programme der Mini-CPU
