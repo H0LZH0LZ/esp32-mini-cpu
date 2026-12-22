@@ -180,6 +180,74 @@ aus (EXECUTE). Dann zeigt der PC auf den nächsten Befehl (PC + 1) oder auf das 
 Alle Werte haben 8 Bit (0–255); wird ein Ergebnis größer oder kleiner als 0, zeigt das Display OVERFLOW und startet
 neu. Wie sich das vom echten SAP-1 unterscheidet: [docs/SAP-1.md](docs/SAP-1.md).
 
+## Schritt für Schritt
+
+Verfolge das Programm „Zweierpotenzen“ Befehl für Befehl: wie die CPU einen Befehl holt, entschlüsselt und ausführt.
+**Jeder Befehl durchläuft dieselbe Runde: Takt, Adresse, Holen, Entschlüsseln, Ausführen, Weiterzählen. Nur das Ausführen hängt vom Befehl ab.**
+
+*Ausprobieren:* Auf der [Webseite](https://h0lzh0lz.github.io/esp32-mini-cpu/?lang=de#kap6) springt der Knopf „Ausprobieren“ in der laufenden Emulation genau an diese Stelle. Am Board über Serial: `1` lädt das Programm, `T` schaltet den Einzelschritt ein, `N` geht einen Schritt weiter.
+
+### 01 Der Takt gibt den Schritt vor
+
+Die CPU tut nichts von selbst. Erst eine steigende Taktflanke (**TICK**) startet den nächsten Schritt. Oben rollt die Taktwelle, ein kleiner weißer Pfeil markiert die aktuelle Flanke.
+
+Links daneben zeigen **T1–T6**, in welchem Takt des Befehls die CPU gerade ist. Bei TICK bleibt die Anzeige leer. Drücke „Nächster Schritt“ (am Board `N`): Jeder Druck ist genau ein Schritt.
+
+> **Merke:** Bei 500 ms pro Schritt braucht ein Befehl hier rund 3 Sekunden. Ein echter Prozessor schafft Milliarden Takte pro Sekunde – der Ablauf ist derselbe.
+
+### 02 Den Befehl holen
+
+Der **PC** (cyan) steht auf 00. Er schickt diese Adresse über den ADDR-Bus in den **MAR**. Sobald sie ankommt, markiert der RAM die Zelle 0.
+
+Nächster Schritt – **FETCH**: Der Inhalt der Zelle, `LDA 1`, wandert über den DATA-Bus ins **IR**. Dort steht er auch als Bitmuster `0001 0001`.
+
+> **Merke:** Der RAM unterscheidet nicht zwischen Befehl und Zahl. Was im IR landet, wird als Befehl gelesen.
+
+### 03 Den Befehl entschlüsseln
+
+**DECODE**: Die **CU** (orange) liest die oberen vier Bits, den Opcode `0001`. Daraus weiß sie: `LDA`, also „lade eine Zahl in A“.
+
+Die unteren vier Bits, der Operand `0001`, sagen, womit: mit der Zahl 1. In der CU erscheint die Operation `A = 1`.
+
+> **Merke:** Die CU rechnet nicht selbst. Sie entscheidet nur, welche Bausteine in den nächsten Schritten zusammenarbeiten.
+
+### 04 Ausführen und weiterzählen
+
+**EXECUTE**: Der Operand 1 geht vom IR über den internen Bus in Register **A**. A zeigt jetzt 1.
+
+Nächster Schritt – **PC + 1**: Der Befehlszähler springt von 00 auf 01. Damit ist der erste Befehl fertig, und die Runde beginnt mit `OUT` von vorn.
+
+> **Merke:** Hier zählt der PC wie im Instagram-Vorbild erst am Ende hoch. Im echten SAP-1 (am Board: Serial `M`) passiert das schon in T2, direkt nach der Adresse.
+
+### 05 In den Speicher schreiben
+
+Der dritte Befehl, `STA 15`, braucht zwei Ausführungsschritte. Zuerst geht die Adresse 15 vom IR in den **MAR** – an der inneren Chipkante hoch.
+
+Nächster Schritt: Der Wert aus A wandert in den RAM, in Zelle F. Die hellblaue Datenzelle zeigt danach `F = 1`.
+
+> **Merke:** Ein Adressbefehl nutzt den MAR zweimal: erst um den Befehl zu holen, dann für die Daten.
+
+### 06 Rechnen in der ALU
+
+`ADD 15` holt zuerst den Wert aus Zelle F: Adresse in den MAR, dann `RAM[15] → B`. Jetzt steht in A und in B je eine 1.
+
+Im dritten Ausführungsschritt (T6) schicken A und B ihre Werte in die **ALU**. Sie zeigt „+“, und das Ergebnis 2 geht grün zurück nach A.
+
+> **Merke:** Der Trick des Programms: A wird in F abgelegt und dann zu sich selbst addiert. So verdoppelt sich A in jeder Runde: 1, 2, 4, 8 …
+
+### 07 Springen
+
+`JMP 1` schreibt den Operanden 1 direkt in den PC (Paket cyan). Statt PC + 1 folgt **JUMP**, mit einem Schild über dem PC.
+
+Nächster Schritt: Der Takt holt jetzt wieder `OUT` aus Zelle 1 statt eines Befehls aus Zelle 5. Das Programm läuft als Schleife.
+
+> **Merke:** Ein Sprung ist nichts anderes als ein neuer Wert im PC. Mehr braucht eine Schleife nicht.
+
+### Häufige Frage: Warum zeigt OUT nach 128 wieder 1?
+
+128 + 128 = 256 passt nicht in 8 Bit, der größte Wert ist 255. Die ALU meldet **OVERFLOW**, A wird 0, und das Programm beginnt von vorn.
+
+
 ## Programme der Mini-CPU
 **1 – Zweierpotenzen (Standard):** OUT zeigt 1, 2, 4, … 128, im Binärwert wandert eine 1
 nach links. 128 + 128 passt nicht mehr in 8 Bit → OVERFLOW, Neustart.

@@ -77,6 +77,41 @@
       else if (state.pause) ex.emu_key(80);  // P: weiter
     };
 
+    // Lektionen (Kapitel „Schritt für Schritt“): Programm neu laden und im Einzelschritt bis zum
+    // n-ten Schritt vorspulen. Die Schritte davor laufen sofort durch, der letzte wird normal animiert.
+    window.emuGoto = (prog, n) => {
+      simMs += 2001; ex.emu_frame();               // ein laufender Startbildschirm nimmt keine Tasten an
+      ex.emu_key(48 + prog);                       // Programm neu laden → Startbildschirm
+      simMs += 2001; ex.emu_frame();               // Startbildschirm (SPLASH_MS) überspringen → Schritt 1
+      if (!(ex.emu_state() & 4)) ex.emu_key(84);   // T: Einzelschritt an
+      for (let i = 1; i < n; i++) {
+        simMs += 2000; ex.emu_frame();             // Schritt zu Ende laufen lassen (auch in Zeitlupe)
+        ex.emu_key(78); ex.emu_frame();            // N: nächster Schritt
+      }
+      lastReal = 0;
+      syncButtons();
+    };
+    // „Nächster Schritt“ in den Lektionen: schaltet bei Bedarf erst den Einzelschritt ein
+    window.emuNext = () => {
+      if (!(ex.emu_state() & 4)) ex.emu_key(84);
+      ex.emu_key(78);
+    };
+    document.documentElement.classList.add('emu-ok');
+    // Kapitel 6: Lektionen steuern die Emulation, die oben im Kapitel mitläuft
+    if ($('lab')) {
+      $('lab').hidden = false;
+      document.querySelectorAll('.steps .try').forEach(b => b.addEventListener('click', () => {
+        const [prog, n] = b.dataset.go.split(',').map(Number);
+        window.emuGoto(prog, n);
+      }));
+      $('labNext').addEventListener('click', () => window.emuNext());
+      $('labRun').addEventListener('click', () => window.emuAutoRun());
+    }
+    const mirrors = [...document.querySelectorAll('canvas.emumirror')].map(c => ({ c, ctx: c.getContext('2d'), on: false }));
+    if (window.IntersectionObserver)
+      mirrors.forEach(m => new IntersectionObserver(e => { m.on = e[0].isIntersecting; }).observe(m.c));
+    else mirrors.forEach(m => { m.on = true; });
+
     let shownLines = 0, lastLed = -1;
     const ledMax = ex.emu_led_max();
     function frame(t) {
@@ -86,6 +121,7 @@
       const p = ex.emu_frame();
       img.data.set(new Uint8ClampedArray(ex.memory.buffer, p, W * H * 4));
       ctx.putImageData(img, 0, 0);
+      mirrors.forEach(m => { if (m.on) { m.ctx.putImageData(img, 0, 0); m.c.style.boxShadow = cv.style.boxShadow; } });
 
       // Rahmen um das Display in Farbe und Helligkeit der RGB-LED (wie die LED am Board):
       // blitzt bei jedem Takt in der Phasenfarbe, dazwischen glimmt er schwach

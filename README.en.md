@@ -181,6 +181,74 @@ steps (EXECUTE). Then the PC points to the next instruction (PC + 1) or to the j
 All values have 8 bits (0–255); if a result gets larger or drops below 0, the display shows OVERFLOW and restarts.
 How this differs from the real SAP-1: [docs/SAP-1.en.md](docs/SAP-1.en.md).
 
+## Step by step
+
+Follow the program “powers of two” instruction by instruction: how the CPU fetches, decodes and executes an instruction.
+**Every instruction runs through the same round: clock, address, fetch, decode, execute, count on. Only the execute part depends on the instruction.**
+
+*Try it:* on the [web page](https://h0lzh0lz.github.io/esp32-mini-cpu/?lang=en#kap6) the “Try it” button jumps to exactly this point in the running emulation. On the board via serial: `1` loads the program, `T` turns on single step, `N` moves one step on.
+
+### 01 The clock sets the pace
+
+The CPU does nothing on its own. Only a rising clock edge (**TICK**) starts the next step. The clock wave rolls along the top, and a small white arrow marks the current edge.
+
+To its left, **T1–T6** show which clock step of the instruction the CPU is in. During TICK the display stays empty. Press “Next step” (on the board: `N`): every press is exactly one step.
+
+> **Key point:** At 500 ms per step, one instruction takes about 3 seconds here. A real processor manages billions of ticks per second – the sequence is the same.
+
+### 02 Fetch the instruction
+
+The **PC** (cyan) holds 00. It sends this address over the ADDR bus into the **MAR**. As soon as it arrives, RAM marks cell 0.
+
+Next step – **FETCH**: the content of the cell, `LDA 1`, travels over the DATA bus into the **IR**. There it also appears as the bit pattern `0001 0001`.
+
+> **Key point:** RAM does not tell instructions and numbers apart. Whatever lands in the IR is read as an instruction.
+
+### 03 Decode the instruction
+
+**DECODE**: the **CU** (orange) reads the upper four bits, the opcode `0001`. From it, it knows: `LDA`, “load a number into A”.
+
+The lower four bits, the operand `0001`, say with what: with the number 1. The CU shows the operation `A = 1`.
+
+> **Key point:** The CU does not calculate anything itself. It only decides which building blocks work together in the next steps.
+
+### 04 Execute and count on
+
+**EXECUTE**: the operand 1 goes from the IR over the internal bus into register **A**. A now shows 1.
+
+Next step – **PC + 1**: the program counter moves from 00 to 01. The first instruction is complete, and the round starts again with `OUT`.
+
+> **Key point:** Here the PC counts up at the very end, as in the Instagram original. In the real SAP-1 (on the board: serial `M`) this already happens in T2, right after the address.
+
+### 05 Write to memory
+
+The third instruction, `STA 15`, needs two execute steps. First the address 15 goes from the IR into the **MAR** – up along the inner edge of the chip.
+
+Next step: the value from A travels into RAM, into cell F. Afterwards the light-blue data cell shows `F = 1`.
+
+> **Key point:** An address instruction uses the MAR twice: first to fetch the instruction, then for the data.
+
+### 06 Calculate in the ALU
+
+`ADD 15` first fetches the value from cell F: address into the MAR, then `RAM[15] → B`. Now A and B both hold 1.
+
+In the third execute step (T6), A and B send their values into the **ALU**. It shows “+”, and the result 2 goes back to A in green.
+
+> **Key point:** The trick of the program: A is stored in F and then added to itself. So A doubles every round: 1, 2, 4, 8 …
+
+### 07 Jump
+
+`JMP 1` writes the operand 1 straight into the PC (cyan packet). Instead of PC + 1 comes **JUMP**, with a sign above the PC.
+
+Next step: the clock now fetches `OUT` from cell 1 again instead of an instruction from cell 5. The program runs as a loop.
+
+> **Key point:** A jump is nothing more than a new value in the PC. That is all a loop needs.
+
+### Common question: why does OUT show 1 again after 128?
+
+128 + 128 = 256 does not fit into 8 bits; the largest value is 255. The ALU reports **OVERFLOW**, A becomes 0, and the program starts over.
+
+
 ## Programs
 **1 – Powers of two (default):** OUT shows 1, 2, 4, … 128, and a single 1 moves to the
 left in the binary value. 128 + 128 no longer fits into 8 bits → OVERFLOW, restart.

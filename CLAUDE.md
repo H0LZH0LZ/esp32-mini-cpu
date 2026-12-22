@@ -278,9 +278,16 @@ Danach die Zeitlupe mit `Z` wieder ausschalten.
   dann `site/` z. B. mit `python -m http.server` auf localhost ausliefern.
 - Die Teile + Offsets wurden am C6 per esptool (erase + write) geprüft: Board startet.
 - Abschnitte der Seite: 1 Boards, 2 Firmware installieren, 3 Bedienung, 4 Die Bausteine der CPU
-  (Hardware-Begriffe mit Farbkästchen), 5 Die Befehle (Befehlsformat, Opcodes, Ablauf), 6 Programme,
-  7 Herkunft und Lizenzen (Nummern nur in den Überschriften, nicht im Seitenmenü). Die Abschnitte 4/5 stehen gleich auch in README/README.en vor „Programme“;
-  bei Änderungen am Befehlssatz mitpflegen.
+  (Hardware-Begriffe mit Farbkästchen), 5 Die Befehle (Befehlsformat, Opcodes, Ablauf), 6 Schritt für Schritt,
+  7 Programme, 8 Herkunft und Lizenzen (Nummern nur in den Überschriften, nicht im Seitenmenü). Die Abschnitte 4–6 stehen gleich auch in README/README.en vor „Programme“;
+  bei Änderungen am Befehlssatz oder Ablauf mitpflegen.
+- Kapitel 6 „Schritt für Schritt“ (Aufbau wie die Lektionen auf os-visualized.app): Kernsatz, Lektionen 01–07 am
+  Programm „Zweierpotenzen“ mit je zwei kurzen Absätzen, „Merke“-Kasten und Knopf „Ausprobieren“, am Ende eine häufige Frage.
+  Oben im Kapitel läuft dieselbe Emulation als Spiegel mit (`canvas.emumirror`, `position: sticky`, Knöpfe „Nächster
+  Schritt“ / „Automatisch weiter“). „Ausprobieren“ ruft `emuGoto(programm, n)` in `web/emu.js`: Programm neu laden,
+  Startbildschirm überspringen, im Einzelschritt bis zum n-ten Schritt vorspulen (`data-go="1,17"`). Die Schrittnummern
+  stammen aus der seriellen Ausgabe (Reel-Modus): 1 TICK, 2 PC, 4 DECODE, 5 EXECUTE `A = 1`, 17 `STA 15` IR → MAR,
+  24 `ADD 15` IR → MAR, 32 `JMP 1`, 215 OVERFLOW. **Ändert sich der Ablauf in `cpu.cpp`, die Nummern neu prüfen.**
 
 ## Arbeitsweise
 - Kleine Schritte, nach jedem lauffähigen Stand committen und pushen (Commit-Messages auf Deutsch).
