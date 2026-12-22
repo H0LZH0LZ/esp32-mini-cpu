@@ -190,63 +190,63 @@ Follow the program “powers of two” instruction by instruction: how the CPU f
 
 ### 01 Clock
 
-The CPU does nothing on its own. Only a rising clock edge (**TICK**) starts the next step. The clock wave rolls along the top, and a small white arrow marks the current edge.
+The CPU does nothing on its own. Only a rising clock edge (**TICK**) starts the next step. The clock wave (CLOCK) rolls along the top, and a small white arrow marks the current edge.
 
-To its left, **T1–T6** show which clock step of the instruction the CPU is in. During TICK the display stays empty. Press “Next step” (on the board: `N`): every press is exactly one step.
+To its left, **T1–T6** show the timing steps of an instruction (T-states): which clock step of the instruction the CPU is in. During TICK the display stays empty. Press “Next step”: every press is exactly one step.
 
 > **Key point:** Normally one step takes 500 ms, so one instruction takes about 3 seconds – four times as long in slow motion. A real processor manages billions of ticks per second – the sequence is the same.
 
 ### 02 Fetch
 
-The **PC** (cyan) holds 00. It sends this address over the ADDR bus into the **MAR**. As soon as it arrives, RAM marks cell 0.
+The **program counter** (PC, cyan) holds 00: the next instruction sits in **memory** (RAM) at address 0. The PC sends this address over the **address bus** (ADDR) into the **memory address register** (MAR). As soon as it arrives, RAM marks cell 0.
 
-Next step – **FETCH**: the content of the cell, `LDA 1`, travels over the DATA bus into the **IR**. There it also appears as the bit pattern `0001 0001`.
+Next step – **FETCH**: the content of the cell, `LDA 1`, travels over the **data bus** (DATA) into the **instruction register** (IR). There it also appears as the bit pattern `0001 0001`.
 
-> **Key point:** RAM does not tell instructions and numbers apart. Whatever lands in the IR is read as an instruction.
+> **Key point:** Memory does not tell instructions and numbers apart. Whatever lands in the instruction register is read as an instruction.
 
 ### 03 Decode
 
-**DECODE**: the **CU** (orange) reads the upper four bits, the opcode `0001`. From it, it knows: `LDA`, “load a number into A”.
+**DECODE**: the **control unit** (CU, orange) reads the upper four bits in the instruction register (IR), the **opcode** (operation code) `0001`. From it, it knows: `LDA` (load A), “load a number into register A”.
 
-The lower four bits, the operand `0001`, say with what: with the number 1. The CU shows the operation `A = 1`.
+The lower four bits, the **operand** `0001`, say with what: with the number 1. The control unit shows the operation `A = 1`.
 
-> **Key point:** The CU does not calculate anything itself. It only decides which building blocks work together in the next steps.
+> **Key point:** The control unit does not calculate anything itself. It only decides which building blocks work together in the next steps.
 
 ### 04 Execute
 
-**EXECUTE**: the operand 1 goes from the IR over the internal bus into register **A**. A now shows 1.
+**EXECUTE**: the operand 1 goes from the instruction register (IR) over the internal bus into **register A** (the accumulator, which holds values for calculating). A now shows 1.
 
-Next step – **PC + 1**: the program counter moves from 00 to 01. The first instruction is complete, and the round starts again with `OUT`.
+Next step – **PC + 1**: the program counter (PC) moves from 00 to 01. The first instruction is complete, and the round starts again with `OUT` (output).
 
-> **Key point:** Here the PC counts up at the very end, as in the Instagram original. In the real SAP-1 (on the board: serial `M`) this already happens in T2, right after the address.
+> **Key point:** Here the program counter counts up at the very end, as in the Instagram original. In the real SAP-1 (on the board: serial `M`) this already happens in T2, right after the address.
 
 ### 05 Store
 
-The third instruction, `STA 15`, needs two execute steps. First the address 15 goes from the IR into the **MAR** – up along the inner edge of the chip.
+The third instruction, `STA 15` (store A at address 15), needs two execute steps. First the address 15 goes from the instruction register (IR) into the **memory address register** (MAR) – up along the inner edge of the chip.
 
-Next step: the value from A travels into RAM, into cell F. Afterwards the light-blue data cell shows `F = 1`.
+Next step: the value from register A travels into memory (RAM), into cell F (hexadecimal for 15). Afterwards the light-blue data cell shows `F = 1`.
 
-> **Key point:** An address instruction uses the MAR twice: first to fetch the instruction, then for the data.
+> **Key point:** An address instruction uses the memory address register twice: first to fetch the instruction, then for the data.
 
 ### 06 Calculate
 
-`ADD 15` first fetches the value from cell F: address into the MAR, then `RAM[15] → B`. Now A and B both hold 1.
+`ADD 15` (add the value at address 15) first fetches the value from cell F: address into the memory address register (MAR), then `RAM[15] → B`, from memory into register B. Now A and B both hold 1.
 
-In the third execute step (T6), A and B send their values into the **ALU**. It shows “+”, and the result 2 goes back to A in green.
+In the third execute step (T6), A and B send their values into the **arithmetic logic unit** (ALU). It shows “+”, and the result 2 goes back to A in green.
 
 > **Key point:** The trick of the program: A is stored in F and then added to itself. So A doubles every round: 1, 2, 4, 8 …
 
 ### 07 Jump
 
-`JMP 1` writes the operand 1 straight into the PC (cyan packet). Instead of PC + 1 comes **JUMP**, with a sign above the PC.
+`JMP 1` (jump to address 1) writes the operand 1 straight into the **program counter** (PC) (cyan packet). Instead of PC + 1 comes **JUMP**, with a sign above the PC.
 
 Next step: the clock now fetches `OUT` from cell 1 again instead of an instruction from cell 5. The program runs as a loop.
 
-> **Key point:** A jump is nothing more than a new value in the PC. That is all a loop needs.
+> **Key point:** A jump is nothing more than a new value in the program counter. That is all a loop needs.
 
-### Common question: why does OUT show 1 again after 128?
+### Common question: why does the output (OUT) show 1 again after 128?
 
-128 + 128 = 256 does not fit into 8 bits; the largest value is 255. The ALU reports **OVERFLOW**, A becomes 0, and the program starts over.
+128 + 128 = 256 does not fit into 8 bits; the largest value is 255. The arithmetic logic unit (ALU) reports **OVERFLOW**, register A becomes 0, and the program starts over.
 
 
 ## Programs
