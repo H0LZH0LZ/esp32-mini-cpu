@@ -181,11 +181,16 @@ steps (EXECUTE). Then the PC points to the next instruction (PC + 1) or to the j
 All values have 8 bits (0–255); if a result gets larger or drops below 0, the display shows OVERFLOW and restarts.
 How this differs from the real SAP-1: [docs/SAP-1.en.md](docs/SAP-1.en.md).
 
-## Program 1: Powers of two
+## Programs step by step
 
-Four programs are ready in memory, and each has its own chapter here. This first one explains the basics; the others build on it. Switching on the board: double-click BOOT or serial `1`–`4`.
+Four programs are ready in memory. Each one is explained on its own here, from the first clock edge to the overflow – you can start with any of them. On the [web page](https://h0lzh0lz.github.io/esp32-mini-cpu/?lang=en#kap6) the play button ▶ jumps to the matching point in the running emulation; on the board, a double-click on BOOT or serial `1`–`4` switches the program.
+
+Single step on the board: `T` turns it on, `N` moves one step on.
+
+### 1 – Powers of two
 
 A processor does not run a program all at once but in many small steps that always repeat. Here you follow the program “powers of two” instruction by instruction: how the CPU fetches, decodes and executes an instruction. The program sits in memory on the left (`LDA 1`, `OUT`, `STA 15`, `ADD 15`, `JMP 1`). It calculates 1, 2, 4, 8 … and shows every number in the output on the right.
+
 **Every instruction runs through the same round: clock, address, fetch, decode, execute, count on. Only the execute part depends on the instruction.**
 
 ```
@@ -197,9 +202,7 @@ A processor does not run a program all at once but in many small steps that alwa
 F  0         ; data cell
 ```
 
-*Try it:* on the [web page](https://h0lzh0lz.github.io/esp32-mini-cpu/?lang=en#kap6) the play button ▶ (“Try it”) jumps to exactly this point in the running emulation. On the board via serial: `1` loads the program, `T` turns on single step, `N` moves one step on.
-
-### 01 Clock
+#### 01 Clock
 
 The CPU does nothing on its own. Only a rising clock edge (**TICK**) starts the next step. The clock wave (CLOCK) rolls along the top, and a small white arrow marks the current edge.
 
@@ -209,7 +212,7 @@ Why a clock at all? Many building blocks in the CPU work at the same time, and t
 
 > **Key point:** Normally one step takes 500 ms, so one instruction takes about 3 seconds – four times as long in slow motion. A real processor manages billions of ticks per second – the sequence is the same.
 
-### 02 Fetch
+#### 02 Fetch
 
 The **program counter** (PC, cyan) holds 00: the next instruction sits in **memory** (RAM) at address 0. The PC sends this address over the **address bus** (ADDR) into the **memory address register** (MAR). As soon as it arrives, RAM marks cell 0.
 
@@ -219,17 +222,17 @@ Watch the colors: the line something is currently travelling along lights up in 
 
 > **Key point:** Memory does not tell instructions and numbers apart. Whatever lands in the instruction register is read as an instruction.
 
-### 03 Decode
+#### 03 Decode
 
 **DECODE**: the **control unit** (CU, orange) reads the upper four bits in the instruction register (IR), the **opcode** (operation code) `0001`. From it, it knows: `LDA` (load A), “load a number into register A”.
 
 The lower four bits, the **operand** `0001`, say with what: with the number 1. The control unit shows the operation `A = 1`.
 
-With 4 bits for the opcode, the mini CPU knows up to 16 instructions; nine of them are used (see “The instructions”). The other 4 bits cover numbers and addresses from 0 to 15 – which is why memory has exactly 16 cells.
+With 4 bits for the opcode, the mini CPU knows up to 16 instructions; nine of them are used (chapter 5). The other 4 bits cover numbers and addresses from 0 to 15 – which is why memory has exactly 16 cells.
 
 > **Key point:** The control unit does not calculate anything itself. It only decides which building blocks work together in the next steps.
 
-### 04 Execute
+#### 04 Execute
 
 **EXECUTE**: the operand 1 goes from the instruction register (IR) over the internal bus into **register A** (the accumulator, which holds values for calculating). A now shows 1.
 
@@ -239,7 +242,7 @@ Next step – **PC + 1**: the program counter (PC) moves from 00 to 01. The firs
 
 > **Key point:** Here the program counter counts up at the very end, as in the Instagram original. In the real SAP-1 (on the board: serial `M`) this already happens in T2, right after the address.
 
-### 05 Store
+#### 05 Store
 
 The third instruction, `STA 15` (store A at address 15), needs two execute steps. First the address 15 goes from the instruction register (IR) into the **memory address register** (MAR) – up along the inner edge of the chip.
 
@@ -249,7 +252,7 @@ Until now, memory only held the program. With `STA` the CPU stores a value of it
 
 > **Key point:** An address instruction uses the memory address register twice: first to fetch the instruction, then for the data.
 
-### 06 Calculate
+#### 06 Calculate
 
 `ADD 15` (add the value at address 15) first fetches the value from cell F: address into the memory address register (MAR), then `RAM[15] → B`, from memory into register B. Now A and B both hold 1.
 
@@ -259,7 +262,7 @@ The arithmetic logic unit has no memory of its own: it always calculates with wh
 
 > **Key point:** The trick of the program: A is stored in F and then added to itself. So A doubles every round: 1, 2, 4, 8 …
 
-### 07 Jump
+#### 07 Jump
 
 `JMP 1` (jump to address 1) writes the operand 1 straight into the **program counter** (PC) (cyan packet). Instead of PC + 1 comes **JUMP**, with a sign above the PC.
 
@@ -269,14 +272,14 @@ Without a jump, the program counter would simply keep counting and continue at a
 
 > **Key point:** A jump is nothing more than a new value in the program counter. That is all a loop needs.
 
-### Common question: why does the output (OUT) show 1 again after 128?
+#### Common question: why does the output (OUT) show 1 again after 128?
 
 An 8-bit register can hold 2⁸ = 256 different values, i.e. 0 to 255. 128 + 128 = 256 no longer fits. The arithmetic logic unit (ALU) reports **OVERFLOW**, register A becomes 0, and the program starts over. Real processors record the overflow in a carry bit and keep calculating; the mini CPU restarts to make it visible.
 
+### 2 – Countdown
 
-## Program 2: Countdown
+The countdown counts down from 100 to 0 in steps of ten; one round takes almost two minutes. Along the way it shows how the CPU fetches numbers from memory that are too big for an instruction, how it subtracts and what happens when a result drops below zero.
 
-The countdown counts down from 100 to 0 in steps of ten; one round takes almost two minutes. It builds on the powers of two (program 1) and shows three new things: a start value too big for the instruction, subtraction and an overflow below zero.
 **Large numbers live in memory, not in the instruction – the CPU fetches them via the memory address register.**
 
 ```
@@ -288,9 +291,17 @@ E  100       ; data cell
 F  10        ; data cell
 ```
 
-*Try it:* on the [web page](https://h0lzh0lz.github.io/esp32-mini-cpu/?lang=en#kap7) the play button ▶ jumps to the point of each lesson in the running emulation. On the board via serial: `2` loads the program, `T` turns on single step, `N` moves one step on.
+#### 01 Clock and address
 
-### 01 Large start value
+The CPU works to a clock: every rising clock edge (**TICK**) starts the next step, and the clock wave (CLOCK) rolls along the top. To its left, **T1–T6** show the timing steps of an instruction (T-states). Press “Next step”: every press is exactly one step.
+
+In the next step the **program counter** (PC, cyan) sends the address 00 over the **address bus** (ADDR) into the **memory address register** (MAR). **Memory** (RAM) then marks cell 0, which holds the first instruction: `ADD 14`.
+
+Every instruction goes through the same round: clock, address, fetch into the **instruction register** (IR), decode by the **control unit** (CU), execute and count on (PC + 1). Only the execute part depends on the instruction – and that is what the following lessons are about.
+
+> **Key point:** Normally a step takes 500 ms, four times as long in slow motion. A real processor manages billions of clock cycles per second – the sequence is the same.
+
+#### 02 Large start value
 
 The first instruction is `ADD 14` (add the value at address 14). During fetch it travels from **memory** (RAM) over the **data bus** (DATA) into the **instruction register** (IR). There it appears as the bit pattern `0111 1110`: opcode `0111` for “add from memory”, operand `1110` = 14.
 
@@ -300,7 +311,7 @@ Register A starts at 0. Adding 100 to it leaves 100 in A – the same effect as 
 
 > **Key point:** Numbers above 15 always come from memory – the instruction itself only has 4 bits to spare.
 
-### 02 Address for the data
+#### 03 Address for the data
 
 After decoding in the **control unit** (CU), execution begins. First sub-step (T4): the operand 14 goes from the **instruction register** (IR) into the **memory address register** (MAR) – on the display, up along the inner edge of the chip.
 
@@ -310,7 +321,7 @@ The memory address register is the gateway to memory: only the cell whose addres
 
 > **Key point:** An address instruction uses the memory address register twice: first to fetch the instruction, then for the data.
 
-### 03 Fetch and calculate
+#### 04 Fetch and calculate
 
 T5: 100 travels from cell E over the **data bus** (DATA) into **register B**. Here B is only a buffer: the **arithmetic logic unit** (ALU) can only calculate with A and B, not directly with memory.
 
@@ -320,7 +331,7 @@ Watch the registers: until the data packet arrives they still show the old value
 
 > **Key point:** Three execute steps for one addition: set the address, fetch the value, calculate. With an immediate value it would be just one.
 
-### 04 Output
+#### 05 Output
 
 After **PC + 1** the **program counter** (PC) is at 01; the next instruction is `OUT`. It copies the value from register A into the **output register** (OUT); the packet is yellow.
 
@@ -330,7 +341,7 @@ The large digit on the right now shows 100, with the bit pattern `0110 0100` bel
 
 > **Key point:** The output register is the link to the outside world. In a real computer a screen or an interface might be attached there.
 
-### 05 Subtract
+#### 06 Subtract
 
 The third instruction, `SUB 15` (subtract the value at address 15), starts exactly like `ADD 14`: address 15 into the **memory address register** (MAR), then the 10 from cell F into register B.
 
@@ -340,7 +351,7 @@ How does the arithmetic logic unit know whether to add or subtract? The **contro
 
 > **Key point:** An arithmetic logic unit can do several kinds of calculation. Which one applies is decided by the control unit from the opcode.
 
-### 06 The loop
+#### 07 The loop
 
 `JMP 1` (jump to address 1) writes 1 into the **program counter** (PC); the packet is cyan. Instead of PC + 1 comes **JUMP**, with a sign above the PC.
 
@@ -350,7 +361,7 @@ So the next instruction is `OUT` at address 1 again, not `ADD 14` at address 0. 
 
 > **Key point:** The jump target decides what belongs to the loop. Everything before it runs only once.
 
-### 07 Below zero
+#### 08 Below zero
 
 After the output 0, `SUB 15` subtracts 10 once more. The result would be −10, but the mini CPU knows no negative numbers – its range is 0 to 255. The **arithmetic logic unit** (ALU) reports **OVERFLOW**.
 
@@ -360,14 +371,14 @@ Next step: the mini CPU resets everything – program counter, registers and out
 
 > **Key point:** Real processors use exactly this wrap-around for negative numbers (two’s complement): there the bit pattern of 246 stands for −10.
 
-### Common question: why doesn’t the countdown simply stop at 0?
+#### Common question: why doesn’t the countdown simply stop at 0?
 
 That would need a conditional jump, such as “jump if A is zero”. The mini CPU only knows the unconditional `JMP`, which always jumps. The SAP-1 it is modelled on has no conditional jump either; only its successor SAP-2 adds instructions like `JZ` (jump if zero). Here the overflow plays the role of the end.
 
+### 3 – Zigzag +4/−2
 
-## Program 3: Zigzag +4/−2
+Alternately plus 4 and minus 2: the output shows 4, 2, 6, 4, 8, 6 … and so rises by 2 per round. Along the way it shows two data cells, two outputs per round and a jump right back to the start.
 
-Alternately plus 4 and minus 2: the output shows 4, 2, 6, 4, 8, 6 … and so rises by 2 per round. New compared with the countdown: two data cells, two outputs per round and a jump right back to the start.
 **A loop can contain several calculations – the CPU simply works through them in order.**
 
 ```
@@ -380,19 +391,27 @@ E  4         ; data cell
 F  2         ; data cell
 ```
 
-*Try it:* on the [web page](https://h0lzh0lz.github.io/esp32-mini-cpu/?lang=en#kap8) the play button ▶ jumps to the point of each lesson in the running emulation. On the board via serial: `3` loads the program, `T` turns on single step, `N` moves one step on.
+#### 01 Clock and address
 
-### 01 Plus four
+The CPU works to a clock: every rising clock edge (**TICK**) starts the next step, and the clock wave (CLOCK) rolls along the top. To its left, **T1–T6** show the timing steps of an instruction (T-states). Press “Next step”: every press is exactly one step.
+
+In the next step the **program counter** (PC, cyan) sends the address 00 over the **address bus** (ADDR) into the **memory address register** (MAR). **Memory** (RAM) then marks cell 0, which holds the first instruction: `ADD 14`.
+
+Every instruction goes through the same round: clock, address, fetch into the **instruction register** (IR), decode by the **control unit** (CU), execute and count on (PC + 1). Only the execute part depends on the instruction – and that is what the following lessons are about.
+
+> **Key point:** Normally a step takes 500 ms, four times as long in slow motion. A real processor manages billions of clock cycles per second – the sequence is the same.
+
+#### 02 Plus four
 
 The first instruction is `ADD 14` (add the value at address 14). After fetch and decode, the operand 14 goes from the **instruction register** (IR) into the **memory address register** (MAR); in **memory** (RAM) data cell E lights up.
 
 It holds the 4. It travels over the data bus into register B, and the **arithmetic logic unit** (ALU) calculates 0 + 4. Register A now shows 4.
 
-The sequence is the same as in the countdown: three execute steps (T4–T6) for address, value and calculation. Only the number in the data cell differs – almost the same program, completely different behaviour.
+Every calculation with memory needs three execute steps (T4–T6): set the address, fetch the value, calculate. That it is 4 being added comes only from the number in the data cell – with a different number the program would behave completely differently.
 
 > **Key point:** Data and program are separate: change only the number in cell E and the step size changes without touching a single instruction.
 
-### 02 First output
+#### 03 First output
 
 `OUT` copies register A into the **output register** (OUT): the large digit shows 4, with `0000 0100` below.
 
@@ -402,7 +421,7 @@ Look at the bit pattern: every number has exactly one representation in zeros an
 
 > **Key point:** Every place in the bit pattern is a power of two: 1, 2, 4, 8, 16, 32, 64, 128. Add up the places holding a 1 and you get the number.
 
-### 03 Minus two
+#### 04 Minus two
 
 `SUB 15` (subtract the value at address 15) sends address 15 into the **memory address register** (MAR). This time cell F lights up in **memory** (RAM), not E.
 
@@ -412,7 +431,7 @@ Register B always holds the value last fetched from memory: sometimes 4, sometim
 
 > **Key point:** With every memory access, the memory address register shows which cell is meant – for instructions as well as for data.
 
-### 04 Second output
+#### 05 Second output
 
 The fourth instruction is `OUT` once more: the **output register** (OUT) now shows 2.
 
@@ -422,17 +441,17 @@ Without the second output you would only see 4, 6, 8 … – the subtraction wou
 
 > **Key point:** Calculating and displaying are separate steps. The CPU only shows what an OUT instruction explicitly outputs.
 
-### 05 Back to the start
+#### 06 Back to the start
 
 `JMP 0` (jump to address 0) sets the **program counter** (PC) to 0; the packet is cyan. Instead of PC + 1 comes **JUMP**.
 
-Unlike the countdown, the first instruction belongs to the loop here: every round starts again with `ADD 14`. There is no initialisation – A simply starts at 0.
+So the first instruction belongs to the loop too: every round starts again with `ADD 14`. No start values need to be set, because register A starts at 0 anyway.
 
 A round has five instructions and 34 steps, i.e. 17 seconds. The two address instructions take 8 steps each, `OUT` and `JMP` 6 each.
 
 > **Key point:** Where a jump points decides which instructions repeat – and which run only once at the start.
 
-### 06 Second round
+#### 07 Second round
 
 `ADD 14` again: address 14 into the **memory address register** (MAR), the 4 into register B. But this time register A already holds 2, from the end of the first round.
 
@@ -442,7 +461,7 @@ Per round +4 − 2 = +2: the output jumps back and forth but slowly rises overal
 
 > **Key point:** A loop repeats the same instructions, but not the same values: whatever changes lives in the registers.
 
-### 07 Overflow after 36 minutes
+#### 08 Overflow after 36 minutes
 
 In round 127, A holds 252. `ADD 14` gives 256, which does not fit into 8 bits. The **arithmetic logic unit** (ALU) reports **OVERFLOW**, and A becomes 256 − 256 = 0.
 
@@ -452,14 +471,14 @@ The overflow happens at the plus, not the minus. The highest output is 254 in ro
 
 > **Key point:** The smaller the gain per round, the longer it takes until the overflow – the limit of 255 stays the same.
 
-### Common question: why are 4 and 2 stored in memory rather than in the instruction?
+#### Common question: why are 4 and 2 stored in memory rather than in the instruction?
 
 The mini CPU only has immediate values for loading (`LDA`, `LDB`), not for calculating: `ADD` and `SUB` with an operand always fetch the value from memory. `LDB 4` plus `ADD` would work too, but costs one more instruction per calculation. The instruction set is deliberately small, because every new instruction needs its own opcode and its own steps in the control unit.
 
-
-## Program 4: The program from the reel
+### 4 – The program from the reel
 
 Line by line the program from the Instagram video that inspired this project: the output counts in steps of three, 8, 11, 14 … 254. It needs no data cells at all; every number sits directly in the instructions.
+
 **Small numbers may sit in the instruction itself – which saves the trip through memory.**
 
 ```
@@ -470,9 +489,17 @@ Line by line the program from the Instagram video that inspired this project: th
 4  JMP 2
 ```
 
-*Try it:* on the [web page](https://h0lzh0lz.github.io/esp32-mini-cpu/?lang=en#kap9) the play button ▶ jumps to the point of each lesson in the running emulation. On the board via serial: `4` loads the program, `T` turns on single step, `N` moves one step on.
+#### 01 Clock and address
 
-### 01 Load an immediate
+The CPU works to a clock: every rising clock edge (**TICK**) starts the next step, and the clock wave (CLOCK) rolls along the top. To its left, **T1–T6** show the timing steps of an instruction (T-states). Press “Next step”: every press is exactly one step.
+
+In the next step the **program counter** (PC, cyan) sends the address 00 over the **address bus** (ADDR) into the **memory address register** (MAR). **Memory** (RAM) then marks cell 0, which holds the first instruction: `LDA 5`.
+
+Every instruction goes through the same round: clock, address, fetch into the **instruction register** (IR), decode by the **control unit** (CU), execute and count on (PC + 1). Only the execute part depends on the instruction – and that is what the following lessons are about.
+
+> **Key point:** Normally a step takes 500 ms, four times as long in slow motion. A real processor manages billions of clock cycles per second – the sequence is the same.
+
+#### 02 Load an immediate
 
 The first instruction is `LDA 5` (load 5 into register A). During fetch it travels over the **data bus** (DATA) into the **instruction register** (IR) and appears there as `0001 0101`: opcode `0001` for LDA, operand `0101` = 5.
 
@@ -482,27 +509,27 @@ The **memory address register** (MAR) is only needed to fetch the instruction, n
 
 > **Key point:** A value that sits in the instruction itself is called an immediate. It saves the memory access.
 
-### 02 Second register
+#### 03 Second register
 
 `LDB 3` (load B) works the same way, just with register B as the target: opcode `0010`, operand `0011`. B now shows 3.
 
-In the other programs, B only served as a buffer for values from **memory** (RAM). Here it is loaded on purpose and keeps the 3 until the end.
+B often serves only as a buffer for values from **memory** (RAM). Here it is loaded on purpose and keeps the 3 until the end.
 
-Immediates have a limit: the operand has 4 bits, so only numbers from 0 to 15 are possible. That is not enough for the 100 in the countdown.
+Immediates have a limit: the operand has 4 bits, so only numbers from 0 to 15 are possible. Larger numbers have to come from memory.
 
 > **Key point:** Two loads, two registers: now both numbers the arithmetic logic unit works with are ready.
 
-### 03 Add without an address
+#### 04 Add without an address
 
 `ADD` (opcode `0011`) has no operand; the **instruction register** (IR) holds `0011 0000`. While decoding, the **control unit** (CU) types the operation `A = A + B`.
 
 Next step – T4: A and B send their values into the **arithmetic logic unit** (ALU). It shows “+”, and the result 8 goes back to A in green.
 
-Just one execute step instead of three as with `ADD 15` in the powers of two: the value need not be fetched from memory first, it is already in B.
+Just one execute step: the value need not be fetched from memory first, it is already in B. An addition with a memory address such as `ADD 15` needs three – set the address, fetch the value, calculate.
 
 > **Key point:** Calculating with registers is faster than calculating with memory. That is why real processors keep frequently used values in registers.
 
-### 04 Output
+#### 05 Output
 
 `OUT` copies register A into the **output register** (OUT): the large digit shows 8, with `0000 1000` below.
 
@@ -512,17 +539,17 @@ Then the **program counter** (PC) moves on to 04 with PC + 1. That is where the 
 
 > **Key point:** The output register keeps its value until the next OUT instruction.
 
-### 05 Jump to ADD
+#### 06 Jump to ADD
 
 `JMP 2` (jump to address 2) writes 2 into the **program counter** (PC). Instead of PC + 1 comes **JUMP**, with a sign above the PC.
 
 So the two loads at addresses 0 and 1 run only once. The loop consists of `ADD`, `OUT` and `JMP 2` – three instructions, 18 steps, 9 seconds per round.
 
-It is the same idea as in the countdown: initialisation before the loop. Here two instructions give registers A and B their start values.
+This is called initialisation: setting start values before the actual work in the loop begins. Here two instructions give registers A and B their start values.
 
 > **Key point:** A jump is nothing more than a new value in the program counter.
 
-### 06 Second round
+#### 07 Second round
 
 `ADD` again: register A now holds 8, register B still 3. The **arithmetic logic unit** (ALU) calculates 8 + 3 = 11.
 
@@ -532,7 +559,7 @@ To understand the program, it is enough to follow the registers: A is the counte
 
 > **Key point:** Same instructions, different start values – different behaviour. The instructions define how to calculate, the values what with.
 
-### 07 Overflow at 257
+#### 08 Overflow at 257
 
 After 254 would come 257, which does not fit into 8 bits. The **arithmetic logic unit** (ALU) reports **OVERFLOW**, and A becomes 257 − 256 = 1.
 
@@ -542,7 +569,7 @@ An overflow is not a calculation error but a limit of the width: with 16 bits it
 
 > **Key point:** Every register has a fixed width. Whatever goes beyond it is lost – or, as here, reported as an overflow.
 
-### Common question: why does the program counter only count up at the end?
+#### Common question: why does the program counter only count up at the end?
 
 That is how the Instagram video shows it, and that is the default here (reel mode). In the real SAP-1 the program counter already counts up in T2, right after handing over its address – while the instruction is still being fetched. A jump then simply overwrites the increased value. On the board, serial `M` switches between the two sequences; the web page only shows reel mode.
 

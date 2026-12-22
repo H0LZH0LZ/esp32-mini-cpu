@@ -281,23 +281,24 @@ Danach die Zeitlupe mit `Z` wieder ausschalten.
   dann `site/` z. B. mit `python -m http.server` auf localhost ausliefern.
 - Die Teile + Offsets wurden am C6 per esptool (erase + write) geprüft: Board startet.
 - Abschnitte der Seite: 1 Boards, 2 Firmware installieren, 3 Bedienung, 4 Die Bausteine der CPU
-  (Hardware-Begriffe mit Farbkästchen), 5 Die Befehle (Befehlsformat, Opcodes, Ablauf), 6–9 je ein Kapitel pro Programm
-  („Programm 1: Zweierpotenzen“ … „Programm 4: Das Programm aus dem Reel“), 10 Herkunft und Lizenzen (Nummern nur in den
-  Überschriften, nicht im Seitenmenü). Die Abschnitte 4–9 stehen gleich auch in README/README.en (dort ohne Kapitelnummern);
+  (Hardware-Begriffe mit Farbkästchen), 5 Die Befehle (Befehlsformat, Opcodes, Ablauf), 6 Programme Schritt für Schritt
+  (6.1–6.4, je Programm ein Unterabschnitt), 7 Herkunft und Lizenzen (Nummern nur in den
+  Überschriften, nicht im Seitenmenü). Die Abschnitte 4–6 stehen gleich auch in README/README.en (dort ohne Kapitelnummern);
   bei Änderungen am Befehlssatz oder Ablauf mitpflegen.
-- Kapitel 6–9, ein Kapitel je Programm (Aufbau wie die Lektionen auf os-visualized.app): Einleitung, Kernsatz, Listing, Lektionen 01–07
-  mit je drei Absätzen (Was passiert, Nächster Schritt, Hintergrund), „Merke“-Kasten und Play-Knopf ▶ („Ausprobieren“, nur Symbol mit `aria-label`/`title`, 44 × 44 px), am Ende eine häufige Frage (`h3.faqh`).
-  Kapitel 6 erklärt die Grundlagen, 7–9 bauen darauf auf und betonen, was neu ist. Oben in jedem Kapitel läuft dieselbe Emulation als Spiegel mit (`canvas.emumirror`, `position: sticky`, Knöpfe „Nächster
-  Schritt“ / „Automatisch weiter“). „Ausprobieren“ ruft `emuGoto(programm, n)` in `web/emu.js`: Programm neu laden,
+- Kapitel 6 „Programme Schritt für Schritt“ (Aufbau wie die Lektionen auf os-visualized.app): Einleitung, Sprungleiste
+  `.progjump` zu 6.1–6.4, ein einziger mitlaufender Spiegel oben (`.lab`, `canvas.emumirror`, `position: sticky`, Knöpfe
+  „Nächster Schritt“ / „Automatisch weiter“ / „Zeitlupe“ als Klassen `.labNext/.labRun/.labSlow`). Je Programm `h3.prog`
+  (`#kap6-1` … `#kap6-4`), Einleitung, Kernsatz, Listing, Lektionen als `h4` (`#kap6-<programm>-<nr>`) mit je drei Absätzen
+  (was passiert, nächster Schritt, Hintergrund), „Merke“-Kasten und Play-Knopf ▶ (nur Symbol mit `aria-label`/`title`,
+  44 × 44 px), am Ende eine häufige Frage (`h4.faqh`). **Jedes Programm ist für sich verständlich:** keine Verweise auf
+  andere Programme; Programm 2–4 beginnen mit der Lektion „Takt und Adresse“ (Schritt 1).
+  ▶ ruft `emuGoto(programm, n)` in `web/emu.js`: Programm neu laden, Zeitlupe an,
   Startbildschirm überspringen, im Einzelschritt bis zum n-ten Schritt vorspulen (`data-go="1,17"`). Die Schrittnummern
   stammen aus der seriellen Ausgabe (Reel-Modus). Programm 1: 1 TICK, 2 PC, 4 DECODE, 5 EXECUTE `A = 1`, 17 `STA 15` IR → MAR,
   24 `ADD 15` IR → MAR, 32 `JMP 1`, 215 OVERFLOW. **Ändert sich der Ablauf in `cpu.cpp`, die Nummern neu prüfen.**
-  „Ausprobieren“ schaltet die Zeitlupe ein (sonst zu schnell zum Zusehen); die Leiste unter dem Spiegel hat dafür
-  einen eigenen Knopf „Zeitlupe“. Titel und Knopf der Lektionen stehen im Raster (`h3` als Grid, Knopf feste Spalte rechts).
-- Weitere Schrittnummern: Countdown 3 FETCH, 5 `ADD 14` IR → MAR, 6 RAM → B, 13 OUT, 19 `SUB 15` IR → MAR, 27 `JMP 1`,
+- Weitere Schrittnummern (alle Programme zusätzlich 1 TICK): Countdown 3 FETCH, 5 `ADD 14` IR → MAR, 6 RAM → B, 13 OUT, 19 `SUB 15` IR → MAR, 27 `JMP 1`,
   213 OUT 0, 221 OVERFLOW; Zickzack 5, 6, 13, 19, 27 (zweites OUT), 33 `JMP 0`, 39 (zweite Runde), 4291 OVERFLOW;
   Reel 3 FETCH, 11 `B = 3`, 16 DECODE `ADD`, 18 PC + 1, 23 OUT, 29 `JMP 2`, 35 (zweite Runde), 1511 OVERFLOW.
-  Jedes Kapitel hat einen eigenen Spiegel `.lab`; die Lab-Knöpfe sind Klassen `.labNext/.labRun/.labSlow`, nicht IDs.
 - Fachbegriffe in den Lektionen beim ersten Vorkommen je Lektion ausschreiben, Begriff fett, Abkürzung wie auf dem
   Display dahinter: **Befehlszähler** (PC), **Steuerwerk** (CU) …
 
