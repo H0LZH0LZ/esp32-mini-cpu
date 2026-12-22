@@ -12,6 +12,9 @@
   const out = $('emuOut'), MAX_LOG = 300;
   let logLines = [], totalLines = 0;
 
+  // Laufender Schritt im aktuellen Programm, aus der seriellen Ausgabe mitgezählt
+  // (jede Zeile „[…“ ist ein Schritt; Programmwechsel, Reset und Neustart nach OVERFLOW beginnen bei 0)
+  let stepNo = 0, overflow = false;
   const onSerial = text => {
     serialBuf += text;
     let i;
@@ -19,6 +22,8 @@
       const line = serialBuf.slice(0, i); serialBuf = serialBuf.slice(i + 1);
       logLines.push(line);
       totalLines++;
+      if (line.startsWith('--- Programm') || line.startsWith('--- RESET') || line.startsWith('--- Neustart')) stepNo = 0;
+      else if (line.startsWith('[')) { stepNo++; overflow = line.includes('OVERFLOW'); }
     }
     if (logLines.length > MAX_LOG) logLines = logLines.slice(-MAX_LOG);
   };
@@ -32,10 +37,61 @@
     lastBits = bits;
     state.pause = !!(bits & 2); state.step = !!(bits & 4); state.slow = !!(bits & 8);
     state.p1 = (bits >> 8) === 0; state.p2 = (bits >> 8) === 1; state.p3 = (bits >> 8) === 2; state.p4 = (bits >> 8) === 3;
+    state.prog = (bits >> 8) + 1; state.run = !state.pause && !state.step;
     document.querySelectorAll('#emuBar [data-s], .lab [data-s]').forEach(b => b.setAttribute('aria-pressed', String(!!state[b.dataset.s])));
     // Im Einzelschritt gibt es keine Pause, außerhalb keinen nächsten Schritt
     $('nextBtn').disabled = !state.step;
     document.querySelector('#emuBar [data-s="pause"]').disabled = state.step;
+  }
+
+  // Welche Lektion erklärt den laufenden Schritt? Je Programm: Beginn jeder Lektion im ersten
+  // Durchlauf (Schritt → Lektion), danach wiederholt sich die Schleife (Beginn, Länge in Schritten);
+  // „later“ gilt nur ab der zweiten Runde, „ov“ ist die Lektion zum Überlauf. Schrittnummern aus der
+  // seriellen Ausgabe (Reel-Modus) – ändert sich der Ablauf in cpu.cpp, hier mitpflegen.
+  const LESSONS = {
+    1: { s: [[1, '1'], [2, '2'], [4, '3'], [5, '4'], [13, '5'], [20, '6'], [28, '7']], loop: [7, 27], ov: 'faq' },
+    2: { s: [[1, '1'], [3, '2'], [5, '3'], [6, '4'], [9, '5'], [15, '6'], [23, '7']], loop: [9, 20], ov: '8' },
+    3: { s: [[1, '1'], [5, '2'], [9, '3'], [15, '4'], [23, '5'], [29, '6']], loop: [1, 34], later: [[1, 8, '7']], ov: '8' },
+    4: { s: [[1, '1'], [3, '2'], [7, '3'], [13, '4'], [19, '5'], [25, '6']], loop: [13, 18], later: [[13, 18, '7']], ov: '8' },
+  };
+  function lessonOf(prog, step) {
+    const m = LESSONS[prog];
+    if (!m || step < 1) return null;
+    if (overflow) return m.ov;
+    let t = step;
+    const [a, len] = m.loop;
+    if (step >= a + len) {
+      t = a + (step - a) % len;
+      for (const [x, y, id] of m.later || []) if (t >= x && t <= y) return id;
+    }
+    let id = null;
+    for (const [x, l] of m.s) if (t >= x) id = l;
+    return id;
+  }
+  // Lektion hervorheben: Überschrift und alles bis zur nächsten Lektion. Nach „Nächster Schritt“
+  // unter dem Display des Kapitels (follow) wird eine neue Lektion außerdem ins Bild geholt.
+  let shownLesson = '', follow = '', followUntil = 0;
+  function syncLesson() {
+    if (!ex) return;
+    const prog = (ex.emu_state() >> 8) + 1;
+    const id = lessonOf(prog, stepNo);
+    const key = id ? 'kap' + (prog + 5) + '-' + id : '';
+    if (key === shownLesson) return;
+    shownLesson = key;
+    document.querySelectorAll('.steps .now').forEach(e => e.classList.remove('now'));
+    if (!key) return;
+    let target = null;
+    for (const suf of ['', '-en']) {
+      const h = document.getElementById(key + suf);
+      if (!h) continue;
+      for (let e = h; e && (e === h || e.tagName !== 'H3'); e = e.nextElementSibling) e.classList.add('now');
+      if (h.offsetParent) target = h;   // sichtbare Sprache
+    }
+    // Der Schritt startet erst im nächsten Frame: „Nächster Schritt“ gilt deshalb eine Sekunde lang
+    if (target && follow === 'kap' + (prog + 5) && performance.now() < followUntil) {
+      target.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      follow = '';
+    }
   }
 
   const imports = { env: {
@@ -98,16 +154,25 @@
       ex.emu_key(78);
     };
     document.documentElement.classList.add('emu-ok');
-    // Kapitel 6 und 7: Lektionen steuern die Emulation, die oben im Kapitel mitläuft
+    // Programm-Kapitel (6–9): Lektionen steuern die Emulation, die oben im Kapitel mitläuft.
+    // Dort ist die Zeitlupe Standard – die Knöpfe schalten sie bei Bedarf wieder ein.
+    const slowOn = () => { if (!(ex.emu_state() & 8)) ex.emu_key(90); };
     document.querySelectorAll('.lab').forEach(l => {
       l.hidden = false;
-      l.querySelector('.labNext').addEventListener('click', () => window.emuNext());
-      l.querySelector('.labRun').addEventListener('click', () => window.emuAutoRun());
-      l.querySelector('.labSlow').addEventListener('click', () => ex.emu_key(90));
+      const ch = l.closest('.grp').querySelector('h2').id;
+      l.querySelector('.labNext').addEventListener('click', () => {
+        slowOn(); follow = ch; followUntil = performance.now() + 1000; window.emuNext(); syncButtons();
+      });
+      l.querySelector('.labRun').addEventListener('click', () => {
+        if (state.run) ex.emu_key(84);         // läuft: Einzelschritt an = anhalten
+        else { slowOn(); window.emuAutoRun(); }
+        syncButtons();
+      });
     });
     document.querySelectorAll('.steps .try').forEach(b => b.addEventListener('click', () => {
       const [prog, n] = b.dataset.go.split(',').map(Number);
       window.emuGoto(prog, n);
+      syncLesson();
     }));
     const mirrors = [...document.querySelectorAll('canvas.emumirror')].map(c => ({ c, ctx: c.getContext('2d'), on: false }));
     if (window.IntersectionObserver)
@@ -145,6 +210,7 @@
         shownLines = totalLines;
       }
       syncButtons();
+      syncLesson();
       requestAnimationFrame(frame);
     }
     syncButtons();

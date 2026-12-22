@@ -286,15 +286,19 @@ Danach die Zeitlupe mit `Z` wieder ausschalten.
   Überschriften; im Seitenmenü auch keine Zählung („Zweierpotenzen“, nicht „Programm 1: Zweierpotenzen“). Die Abschnitte 4–9 stehen gleich auch in README/README.en (dort ohne Kapitelnummern);
   bei Änderungen am Befehlssatz oder Ablauf mitpflegen.
 - Kapitel 6–9, ein Kapitel je Programm (Aufbau wie die Lektionen auf os-visualized.app), jedes mit eigenem mitlaufendem
-  Spiegel oben (`.lab`, `canvas.emumirror`, `position: sticky`, Knöpfe
-  „Nächster Schritt“ / „Automatisch weiter“ / „Zeitlupe“ als Klassen `.labNext/.labRun/.labSlow`). Je Kapitel Einleitung, Kernsatz, Listing, Lektionen als `h3` (`#kap<kapitel>-<nr>`) mit je drei Absätzen
+  Spiegel oben (`.lab`, `canvas.emumirror`, `position: sticky` genau unter der 64 px hohen Titelleiste, zwei Knöpfe
+  „Nächster Schritt“ `.labNext` und Umschalter „Automatisch weiter / Anhalten“ `.labRun`). In den Programm-Kapiteln ist die
+  Zeitlupe Standard (beide Knöpfe und ▶ schalten sie ein, eigener Zeitlupe-Knopf entfällt); die Emulation oben bleibt
+  unverändert. Die Lektion zum laufenden Schritt wird hervorgehoben (`.now`, Überschrift bis zur nächsten Lektion);
+  nach „Nächster Schritt“ unter dem Display wird sie ins Bild geholt, im Automatikbetrieb nur markiert. Zuordnung
+  Schritt → Lektion in `LESSONS` (`web/emu.js`), der Schritt wird aus der seriellen Ausgabe mitgezählt. Je Kapitel Einleitung, Kernsatz, Listing, Lektionen als `h3` (`#kap<kapitel>-<nr>`) mit je drei Absätzen
   (was passiert, nächster Schritt, Hintergrund), „Merke“-Kasten und Play-Knopf ▶ (nur Symbol mit `aria-label`/`title`,
   44 × 44 px), am Ende eine häufige Frage (`h3.faqh`). **Jedes Programm ist für sich verständlich:** keine Verweise auf
   andere Programme; Programm 2–4 beginnen mit der Lektion „Takt und Adresse“ (Schritt 1).
   ▶ ruft `emuGoto(programm, n)` in `web/emu.js`: Programm neu laden, Zeitlupe an,
   Startbildschirm überspringen, im Einzelschritt bis zum n-ten Schritt vorspulen (`data-go="1,17"`). Die Schrittnummern
   stammen aus der seriellen Ausgabe (Reel-Modus). Programm 1: 1 TICK, 2 PC, 4 DECODE, 5 EXECUTE `A = 1`, 17 `STA 15` IR → MAR,
-  24 `ADD 15` IR → MAR, 32 `JMP 1`, 215 OVERFLOW. **Ändert sich der Ablauf in `cpu.cpp`, die Nummern neu prüfen.**
+  24 `ADD 15` IR → MAR, 32 `JMP 1`, 215 OVERFLOW. **Ändert sich der Ablauf in `cpu.cpp`, die Nummern und `LESSONS` neu prüfen.**
 - Weitere Schrittnummern (alle Programme zusätzlich 1 TICK): Countdown 3 FETCH, 5 `ADD 14` IR → MAR, 6 RAM → B, 13 OUT, 19 `SUB 15` IR → MAR, 27 `JMP 1`,
   213 OUT 0, 221 OVERFLOW; Zickzack 5, 6, 13, 19, 27 (zweites OUT), 33 `JMP 0`, 39 (zweite Runde), 4291 OVERFLOW;
   Reel 3 FETCH, 11 `B = 3`, 16 DECODE `ADD`, 18 PC + 1, 23 OUT, 29 `JMP 2`, 35 (zweite Runde), 1511 OVERFLOW.

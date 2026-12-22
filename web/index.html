@@ -151,13 +151,16 @@ html.fslock,html.fslock body{overflow:hidden}
    je Schritt „Ausprobieren“ (lädt das Programm neu und hält an der passenden Stelle), Merksatz und häufige Frage */
 .steps .lab{position:sticky;top:calc(env(safe-area-inset-top) + 64px);z-index:5;background:var(--card);padding:10px 0 8px;margin:0 0 4px;border-bottom:1px solid var(--line)}
 .steps .lab canvas{display:block;width:100%;max-width:480px;height:auto;aspect-ratio:320/172;border-radius:var(--rad);background:#000;image-rendering:pixelated}
-.steps .labbar{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:480px;margin-top:8px}
+.steps .labbar{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;max-width:480px;margin-top:8px}
 .steps .labbar button,.steps .try{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:4px 10px;text-align:center;line-height:1.15;border:1px solid var(--line);border-radius:var(--rad);
  background:var(--card2);color:var(--fg);font:600 13px/1 var(--sans);cursor:pointer;touch-action:manipulation}
 .steps .labbar button:hover,.steps .try:hover{background:var(--hov)}
 .steps .labbar button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--accfg)}
 .steps .labbar button:focus-visible,.steps .try:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 .steps .lead{font-weight:600}
+.steps .labRun .on,.steps .labRun[aria-pressed="true"] .off{display:none}.steps .labRun[aria-pressed="true"] .on{display:inline}
+/* Lektion zum laufenden Schritt: Überschrift und Absätze bis zur nächsten Lektion */
+.steps .now{background:var(--hov);box-shadow:0 0 0 12px var(--hov);transition:background .4s,box-shadow .4s}
 .steps h3{display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:10px;scroll-margin-top:calc(env(safe-area-inset-top) + 360px)}
 .steps h3 .no{color:var(--mute);font-weight:600;font-variant-numeric:tabular-nums lining-nums}
 .steps .try{width:44px;padding:0}
@@ -508,7 +511,7 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
 <section class="doc steps">
  <div class="lab" hidden>
   <canvas class="emumirror" width="320" height="172" aria-label="Mini-CPU (dieselbe Emulation wie oben) / Mini CPU (the same emulation as above)"></canvas>
-  <div class="labbar"><button type="button" class="labNext"><span data-l="de">Nächster Schritt</span><span data-l="en">Next step</span></button><button type="button" class="labRun"><span data-l="de">Automatisch weiter</span><span data-l="en">Run on</span></button><button type="button" class="labSlow" data-s="slow" aria-pressed="false"><span data-l="de">Zeitlupe</span><span data-l="en">Slow motion</span></button></div>
+  <div class="labbar"><button type="button" class="labNext"><span data-l="de">Nächster Schritt</span><span data-l="en">Next step</span></button><button type="button" class="labRun" data-s="run" aria-pressed="false"><span data-l="de"><span class="off">Automatisch weiter</span><span class="on">Anhalten</span></span><span data-l="en"><span class="off">Run on</span><span class="on">Stop</span></span></button></div>
  </div>
  <div data-l="de">
   <p>Ein Prozessor arbeitet ein Programm nicht auf einmal ab, sondern in vielen kleinen, immer gleichen Schritten. Hier verfolgst du das Programm „Zweierpotenzen“ Befehl für Befehl: wie die CPU einen Befehl holt, entschlüsselt und ausführt. Das Programm steht links im Arbeitsspeicher (<code>LDA 1</code>, <code>OUT</code>, <code>STA 15</code>, <code>ADD 15</code>, <code>JMP 1</code>). Es rechnet 1, 2, 4, 8 … und zeigt jede Zahl rechts in der Ausgabe an.</p>
@@ -611,7 +614,7 @@ F  0         ; data cell</pre>
 <section class="doc steps">
  <div class="lab" hidden>
   <canvas class="emumirror" width="320" height="172" aria-label="Mini-CPU (dieselbe Emulation wie oben) / Mini CPU (the same emulation as above)"></canvas>
-  <div class="labbar"><button type="button" class="labNext"><span data-l="de">Nächster Schritt</span><span data-l="en">Next step</span></button><button type="button" class="labRun"><span data-l="de">Automatisch weiter</span><span data-l="en">Run on</span></button><button type="button" class="labSlow" data-s="slow" aria-pressed="false"><span data-l="de">Zeitlupe</span><span data-l="en">Slow motion</span></button></div>
+  <div class="labbar"><button type="button" class="labNext"><span data-l="de">Nächster Schritt</span><span data-l="en">Next step</span></button><button type="button" class="labRun" data-s="run" aria-pressed="false"><span data-l="de"><span class="off">Automatisch weiter</span><span class="on">Anhalten</span></span><span data-l="en"><span class="off">Run on</span><span class="on">Stop</span></span></button></div>
  </div>
  <div data-l="de">
   <p>Der Countdown zählt von 100 in Zehnerschritten bis 0 herunter, eine Runde dauert knapp zwei Minuten. Dabei zeigt er, wie die CPU Zahlen aus dem Speicher holt, die zu groß für einen Befehl sind, wie sie subtrahiert und was passiert, wenn ein Ergebnis unter null fällt.</p>
@@ -724,7 +727,7 @@ F  10        ; data cell</pre>
 <section class="doc steps">
  <div class="lab" hidden>
   <canvas class="emumirror" width="320" height="172" aria-label="Mini-CPU (dieselbe Emulation wie oben) / Mini CPU (the same emulation as above)"></canvas>
-  <div class="labbar"><button type="button" class="labNext"><span data-l="de">Nächster Schritt</span><span data-l="en">Next step</span></button><button type="button" class="labRun"><span data-l="de">Automatisch weiter</span><span data-l="en">Run on</span></button><button type="button" class="labSlow" data-s="slow" aria-pressed="false"><span data-l="de">Zeitlupe</span><span data-l="en">Slow motion</span></button></div>
+  <div class="labbar"><button type="button" class="labNext"><span data-l="de">Nächster Schritt</span><span data-l="en">Next step</span></button><button type="button" class="labRun" data-s="run" aria-pressed="false"><span data-l="de"><span class="off">Automatisch weiter</span><span class="on">Anhalten</span></span><span data-l="en"><span class="off">Run on</span><span class="on">Stop</span></span></button></div>
  </div>
  <div data-l="de">
   <p>Abwechselnd plus 4 und minus 2: Die Ausgabe zeigt 4, 2, 6, 4, 8, 6 … und steigt so pro Runde um 2. Dabei zeigt es zwei Datenzellen, zwei Ausgaben pro Runde und einen Sprung ganz an den Anfang.</p>
@@ -839,7 +842,7 @@ F  2         ; data cell</pre>
 <section class="doc steps">
  <div class="lab" hidden>
   <canvas class="emumirror" width="320" height="172" aria-label="Mini-CPU (dieselbe Emulation wie oben) / Mini CPU (the same emulation as above)"></canvas>
-  <div class="labbar"><button type="button" class="labNext"><span data-l="de">Nächster Schritt</span><span data-l="en">Next step</span></button><button type="button" class="labRun"><span data-l="de">Automatisch weiter</span><span data-l="en">Run on</span></button><button type="button" class="labSlow" data-s="slow" aria-pressed="false"><span data-l="de">Zeitlupe</span><span data-l="en">Slow motion</span></button></div>
+  <div class="labbar"><button type="button" class="labNext"><span data-l="de">Nächster Schritt</span><span data-l="en">Next step</span></button><button type="button" class="labRun" data-s="run" aria-pressed="false"><span data-l="de"><span class="off">Automatisch weiter</span><span class="on">Anhalten</span></span><span data-l="en"><span class="off">Run on</span><span class="on">Stop</span></span></button></div>
  </div>
  <div data-l="de">
   <p>Zeile für Zeile das Programm aus dem Instagram-Video, das die Idee zu diesem Projekt gab: Die Ausgabe zählt in Dreierschritten 8, 11, 14 … 254. Es kommt ganz ohne Datenzellen aus, alle Zahlen stehen direkt in den Befehlen.</p>
