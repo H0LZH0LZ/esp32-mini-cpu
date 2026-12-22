@@ -180,10 +180,21 @@ aus (EXECUTE). Dann zeigt der PC auf den nächsten Befehl (PC + 1) oder auf das 
 Alle Werte haben 8 Bit (0–255); wird ein Ergebnis größer oder kleiner als 0, zeigt das Display OVERFLOW und startet
 neu. Wie sich das vom echten SAP-1 unterscheidet: [docs/SAP-1.md](docs/SAP-1.md).
 
-## Schritt für Schritt
+## Programm 1: Zweierpotenzen
+
+Vier Programme liegen fertig im Speicher, jedes hat hier ein eigenes Kapitel. Dieses erste erklärt die Grundlagen, die anderen bauen darauf auf. Umschalten am Board: Doppelklick auf BOOT oder Serial `1`–`4`.
 
 Ein Prozessor arbeitet ein Programm nicht auf einmal ab, sondern in vielen kleinen, immer gleichen Schritten. Hier verfolgst du das Programm „Zweierpotenzen“ Befehl für Befehl: wie die CPU einen Befehl holt, entschlüsselt und ausführt. Das Programm steht links im Arbeitsspeicher (`LDA 1`, `OUT`, `STA 15`, `ADD 15`, `JMP 1`). Es rechnet 1, 2, 4, 8 … und zeigt jede Zahl rechts in der Ausgabe an.
 **Jeder Befehl durchläuft dieselbe Runde: Takt, Adresse, Holen, Entschlüsseln, Ausführen, Weiterzählen. Nur das Ausführen hängt vom Befehl ab.**
+
+```
+0  LDA 1     ; A = 1
+1  OUT       ; Ausgabe
+2  STA 15    ; RAM[15] = A
+3  ADD 15    ; B = RAM[15], A = A + B  → A verdoppelt sich
+4  JMP 1
+F  0         ; Datenzelle
+```
 
 *Ausprobieren:* Auf der [Webseite](https://h0lzh0lz.github.io/esp32-mini-cpu/?lang=de#kap6) springt der Play-Knopf ▶ („Ausprobieren“) in der laufenden Emulation genau an diese Stelle. Am Board über Serial: `1` lädt das Programm, `T` schaltet den Einzelschritt ein, `N` geht einen Schritt weiter.
 
@@ -213,7 +224,7 @@ Achte auf die Farben: Die Leitung, über die gerade etwas wandert, leuchtet in d
 
 Die unteren vier Bits, der **Operand** `0001`, sagen, womit: mit der Zahl 1. Im Steuerwerk erscheint die Operation `A = 1`.
 
-Mit 4 Bit für den Opcode kennt die Mini-CPU bis zu 16 Befehle, neun davon sind belegt (Kapitel 5). Die anderen 4 Bit reichen für Zahlen und Adressen von 0 bis 15 – deshalb hat der Arbeitsspeicher genau 16 Zellen.
+Mit 4 Bit für den Opcode kennt die Mini-CPU bis zu 16 Befehle, neun davon sind belegt (siehe „Die Befehle“). Die anderen 4 Bit reichen für Zahlen und Adressen von 0 bis 15 – deshalb hat der Arbeitsspeicher genau 16 Zellen.
 
 > **Merke:** Das Steuerwerk rechnet nicht selbst. Es entscheidet nur, welche Bausteine in den nächsten Schritten zusammenarbeiten.
 
@@ -262,26 +273,10 @@ Ohne Sprung würde der Befehlszähler einfach weiterzählen und an Adresse 5 wei
 Ein Register mit 8 Bit kann 2⁸ = 256 verschiedene Werte speichern, also 0 bis 255. 128 + 128 = 256 passt nicht mehr hinein. Das Rechenwerk (ALU) meldet **OVERFLOW** (Überlauf), Register A wird 0, und das Programm beginnt von vorn. Echte Prozessoren merken sich den Überlauf in einem Übertrags-Bit (Carry) und rechnen weiter; die Mini-CPU startet zur Anschauung neu.
 
 
-## Programme der Mini-CPU
+## Programm 2: Countdown
 
-Vier Programme liegen fertig im Speicher, jedes zeigt etwas anderes. Umschalten am Board: Doppelklick auf BOOT oder Serial `1`–`4`. Auf der [Webseite](https://h0lzh0lz.github.io/esp32-mini-cpu/?lang=de#kap7) springen Play-Knöpfe ▶ in der laufenden Emulation an die Stellen der Lektionen.
-
-### 1 – Zweierpotenzen (Standard)
-
-Das Standardprogramm verdoppelt A in jeder Runde und gibt das Ergebnis aus: 1, 2, 4 … 128. Im Bitmuster der Ausgabe wandert dabei eine einzelne 1 nach links (`0000 0001`, `0000 0010`, `0000 0100` …) – Verdoppeln heißt im Binärsystem, alle Bits eine Stelle nach links zu schieben. 128 + 128 passt nicht mehr in 8 Bit, dann folgt OVERFLOW (Überlauf) und ein Neustart. Jeder Befehl dieses Programms ist in Kapitel 6 Schritt für Schritt erklärt.
-
-```
-0  LDA 1     ; A = 1
-1  OUT       ; Ausgabe
-2  STA 15    ; RAM[15] = A
-3  ADD 15    ; B = RAM[15], A = A + B  → A verdoppelt sich
-4  JMP 1
-F  0         ; Datenzelle
-```
-
-### 2 – Countdown
-
-Zählt von 100 in Zehnerschritten bis 0 herunter, eine Runde dauert knapp zwei Minuten. Neu gegenüber den Zweierpotenzen: ein Startwert aus dem Arbeitsspeicher, Subtraktion und ein Überlauf nach unten.
+Der Countdown zählt von 100 in Zehnerschritten bis 0 herunter, eine Runde dauert knapp zwei Minuten. Er baut auf den Zweierpotenzen (Programm 1) auf und zeigt drei neue Dinge: einen Startwert, der zu groß für den Befehl ist, das Subtrahieren und einen Überlauf nach unten.
+**Große Zahlen liegen im Speicher, nicht im Befehl – die CPU holt sie über das Adressregister.**
 
 ```
 0  ADD 14    ; A = 0 + 100
@@ -292,33 +287,87 @@ E  100       ; Datenzelle
 F  10        ; Datenzelle
 ```
 
-#### 01 Startwert aus dem Speicher
+*Ausprobieren:* Auf der [Webseite](https://h0lzh0lz.github.io/esp32-mini-cpu/?lang=de#kap7) springt der Play-Knopf ▶ in der laufenden Emulation an die Stelle jeder Lektion. Am Board über Serial: `2` lädt das Programm, `T` schaltet den Einzelschritt ein, `N` geht einen Schritt weiter.
 
-Register A beginnt bei 0. `LDA 100` geht nicht: Im Befehl ist nur Platz für einen 4-Bit-Operanden, also höchstens 15. Deshalb steht die 100 in der Datenzelle E (hexadezimal für 14), und das Programm beginnt mit `ADD 14` (addiere den Wert an Adresse 14).
+### 01 Großer Startwert
 
-Achte auf das **Adressregister** (MAR): Es bekommt die Adresse 14, dann wandert die 100 über den Datenbus in Register B, und das **Rechenwerk** (ALU) rechnet 0 + 100. Ab jetzt steht 100 in A.
+Der erste Befehl ist `ADD 14` (addiere den Wert an Adresse 14). Beim Holen (FETCH) wandert er aus dem **Arbeitsspeicher** (RAM) über den **Datenbus** (DATA) in das **Befehlsregister** (IR). Dort steht er als Bitmuster `0111 1110`: Opcode `0111` für „addiere aus dem Speicher“, Operand `1110` = 14.
+
+Warum nicht einfach `LDA 100`? Der Operand hat nur 4 Bit, also höchstens 15. Die 100 passt nicht in den Befehl. Deshalb steht sie in der Datenzelle E (hexadezimal für 14), unten in der Speicherliste.
+
+Register A ist zu Beginn 0. Addiert man die 100 dazu, steht danach 100 in A – derselbe Effekt wie ein Ladebefehl, nur über den Umweg Speicher. Solche Kniffe sind typisch, wenn ein Befehlssatz klein ist.
 
 > **Merke:** Zahlen über 15 kommen immer aus dem Arbeitsspeicher – im Befehl selbst sind nur 4 Bit frei.
 
-#### 02 Subtrahieren
+### 02 Adresse für die Daten
 
-`SUB 15` (subtrahiere den Wert an Adresse 15) holt die 10 aus Zelle F in Register B. Im dritten Ausführungsschritt (T6) rechnet das Rechenwerk (ALU) A − B, dort steht jetzt „−“ statt „+“.
+Nach dem Entschlüsseln (DECODE) im **Steuerwerk** (CU) beginnt die Ausführung. Erster Teilschritt (T4): Der Operand 14 geht vom **Befehlsregister** (IR) in das **Adressregister** (MAR) – auf dem Display an der inneren Chipkante hoch.
 
-Danach springt `JMP 1` zurück zu `OUT`: Die Ausgabe zeigt 100, 90, 80 … 10, 0. Die Schleife besteht nur aus drei Befehlen, `ADD 14` läuft nur einmal am Anfang.
+Sobald die Adresse ankommt, markiert der **Arbeitsspeicher** (RAM) die Zelle E. Eben zeigte das Adressregister noch auf den Befehl an Adresse 00, jetzt zeigt es auf die Daten.
 
-> **Merke:** Welche Rechnung das Rechenwerk ausführt, entscheidet das **Steuerwerk** (CU) anhand des Opcodes: `0111` heißt addieren, `1000` subtrahieren.
+Das Adressregister ist das Nadelöhr zum Speicher: Nur die Zelle, deren Adresse darin steht, kann gelesen oder beschrieben werden. Darum braucht jeder Zugriff auf Daten zuerst einen eigenen Schritt, der die Adresse dorthin bringt.
 
-#### 03 Unter null
+> **Merke:** Ein Adressbefehl nutzt das Adressregister zweimal: erst um den Befehl zu holen, dann für die Daten.
 
-Nach 0 wäre das nächste Ergebnis −10. Negative Zahlen kennt die Mini-CPU nicht, ihr Bereich ist 0 bis 255: Das Rechenwerk (ALU) meldet **OVERFLOW** (Überlauf), und das Programm beginnt von vorn.
+### 03 Holen und rechnen
+
+T5: Die 100 wandert aus Zelle E über den **Datenbus** (DATA) in **Register B**. B ist hier nur ein Zwischenspeicher: Das **Rechenwerk** (ALU) kann ausschließlich mit A und B rechnen, nicht direkt mit dem Speicher.
+
+Nächster Schritt – T6: A und B schicken ihre Werte in das Rechenwerk. Es zeigt „+“ und rechnet 0 + 100, das Ergebnis geht grün zurück in Register A.
+
+Achte auf die Register: Bis das Datenpaket ankommt, zeigen sie noch den alten Wert, danach blitzt der neue kurz auf. So siehst du genau, in welchem Moment sich ein Wert ändert.
+
+> **Merke:** Drei Ausführungsschritte für eine Addition: Adresse setzen, Wert holen, rechnen. Mit einem Direktwert wäre es nur einer.
+
+### 04 Ausgabe
+
+Nach **PC + 1** steht der **Befehlszähler** (PC) auf 01, der nächste Befehl ist `OUT`. Er kopiert den Wert aus Register A in das **Ausgaberegister** (OUT), das Paket ist gelb.
+
+Die große Ziffer rechts zeigt jetzt 100, darunter das Bitmuster `0110 0100`. 100 = 64 + 32 + 4: Genau an diesen Stellen stehen die Einsen.
+
+`OUT` braucht keinen Operanden und nur einen Ausführungsschritt (T4). Das Ausgaberegister behält seinen Wert, bis der nächste `OUT` kommt – auch wenn A sich inzwischen ändert. So rechnet die CPU weiter, während die Anzeige stehen bleibt.
+
+> **Merke:** Das Ausgaberegister ist die Verbindung zur Außenwelt. Bei einem echten Computer hängt dort zum Beispiel ein Bildschirm oder eine Schnittstelle.
+
+### 05 Subtrahieren
+
+Der dritte Befehl, `SUB 15` (subtrahiere den Wert an Adresse 15), läuft zuerst genauso ab wie `ADD 14`: Adresse 15 in das **Adressregister** (MAR), dann die 10 aus Zelle F in Register B.
+
+Nur im dritten Ausführungsschritt (T6) ist etwas anders: Das **Rechenwerk** (ALU) zeigt „−“ und rechnet A − B = 100 − 10 = 90.
+
+Woher weiß das Rechenwerk, ob es addieren oder subtrahieren soll? Das **Steuerwerk** (CU) hat es beim Entschlüsseln am Opcode erkannt: `0111` heißt addieren, `1000` subtrahieren. Es schaltet das Rechenwerk entsprechend um.
+
+> **Merke:** Ein Rechenwerk beherrscht mehrere Rechenarten. Welche gerade gilt, bestimmt das Steuerwerk anhand des Opcodes.
+
+### 06 Die Schleife
+
+`JMP 1` (springe zu Adresse 1) schreibt die 1 in den **Befehlszähler** (PC), das Paket ist cyan. Statt PC + 1 folgt **JUMP**, mit einem Schild über dem PC.
+
+Der nächste Befehl ist damit wieder `OUT` an Adresse 1, nicht `ADD 14` an Adresse 0. Die Schleife besteht nur aus `OUT`, `SUB 15` und `JMP 1`: ausgeben, 10 abziehen, zurück.
+
+`ADD 14` läuft deshalb nur ein einziges Mal, ganz am Anfang. Man nennt das Initialisierung: Startwerte setzen, bevor die eigentliche Arbeit in der Schleife beginnt. Eine Runde dauert 20 Schritte, also 10 Sekunden; nach zehn Runden ist die 0 erreicht.
+
+> **Merke:** Das Sprungziel entscheidet, was zur Schleife gehört. Alles davor läuft nur einmal.
+
+### 07 Unter null
+
+Nach der Ausgabe 0 zieht `SUB 15` noch einmal 10 ab. Das Ergebnis wäre −10, aber negative Zahlen kennt die Mini-CPU nicht – ihr Bereich ist 0 bis 255. Das **Rechenwerk** (ALU) meldet **OVERFLOW** (Überlauf).
 
 In Register A steht dabei 246. Die 8 Bit „laufen rückwärts über“ wie ein Kilometerzähler, der unter 000 zurückgedreht wird: 256 − 10 = 246.
 
+Nächster Schritt: Die Mini-CPU setzt alles zurück – Befehlszähler, Register und Ausgabe stehen wieder auf 0 –, und der Countdown beginnt von vorn mit `ADD 14`.
+
 > **Merke:** Echte Prozessoren nutzen genau diesen Umlauf für negative Zahlen (Zweierkomplement): Das Bitmuster von 246 steht dort für −10.
 
-### 3 – Zickzack +4/−2
+### Häufige Frage: Warum hält der Countdown nicht einfach bei 0 an?
 
-Abwechselnd plus 4 und minus 2: Die Ausgabe zeigt 4, 2, 6, 4, 8, 6 … und steigt so pro Runde um 2. Erst nach rund 36 Minuten erreicht sie 255 und läuft über.
+Dafür bräuchte die CPU einen bedingten Sprung, etwa „springe, wenn A null ist“. Die Mini-CPU kennt nur den unbedingten `JMP`, der immer springt. Auch das Vorbild SAP-1 hat keinen bedingten Sprung; erst sein Nachfolger SAP-2 bringt Befehle wie `JZ` (jump if zero) mit. Hier übernimmt der Überlauf die Rolle des Endes.
+
+
+## Programm 3: Zickzack +4/−2
+
+Abwechselnd plus 4 und minus 2: Die Ausgabe zeigt 4, 2, 6, 4, 8, 6 … und steigt so pro Runde um 2. Neu gegenüber dem Countdown: zwei Datenzellen, zwei Ausgaben pro Runde und ein Sprung ganz an den Anfang.
+**Eine Schleife kann mehrere Rechnungen enthalten – die CPU arbeitet sie einfach der Reihe nach ab.**
 
 ```
 0  ADD 14    ; A = A + 4
@@ -330,25 +379,87 @@ E  4         ; Datenzelle
 F  2         ; Datenzelle
 ```
 
-#### 01 Zwei Datenzellen
+*Ausprobieren:* Auf der [Webseite](https://h0lzh0lz.github.io/esp32-mini-cpu/?lang=de#kap8) springt der Play-Knopf ▶ in der laufenden Emulation an die Stelle jeder Lektion. Am Board über Serial: `3` lädt das Programm, `T` schaltet den Einzelschritt ein, `N` geht einen Schritt weiter.
 
-`ADD 14` liest die 4 aus Zelle E, `SUB 15` die 2 aus Zelle F. Das **Adressregister** (MAR) springt also in jeder Runde zwischen 14 und 15 hin und her, und im Arbeitsspeicher (RAM) leuchtet abwechselnd die eine oder die andere Datenzelle.
+### 01 Plus vier
 
-Im **Rechenwerk** (ALU) wechseln sich „+“ und „−“ ab. Register B hält immer den Wert, der zuletzt aus dem Speicher geholt wurde: mal 4, mal 2.
+Der erste Befehl ist `ADD 14` (addiere den Wert an Adresse 14). Nach Holen und Entschlüsseln geht der Operand 14 vom **Befehlsregister** (IR) in das **Adressregister** (MAR); im **Arbeitsspeicher** (RAM) leuchtet die Datenzelle E.
+
+Dort steht die 4. Sie wandert über den Datenbus in Register B, und das **Rechenwerk** (ALU) rechnet 0 + 4. Register A zeigt jetzt 4.
+
+Der Ablauf ist derselbe wie beim Countdown: drei Ausführungsschritte (T4–T6) für Adresse, Wert und Rechnung. Nur die Zahl in der Datenzelle ist eine andere – fast dasselbe Programm, ganz anderes Verhalten.
+
+> **Merke:** Daten und Programm sind getrennt: Ändert man nur die Zahl in Zelle E, ändert sich die Schrittweite, ohne einen Befehl anzufassen.
+
+### 02 Erste Ausgabe
+
+`OUT` kopiert Register A in das **Ausgaberegister** (OUT): Die große Ziffer zeigt 4, darunter `0000 0100`.
+
+Vorher hat der **Befehlszähler** (PC) mit PC + 1 auf 01 weitergezählt. Danach zählt er auf 02 – dort wartet schon die Subtraktion.
+
+Achte auf das Bitmuster: Jede Zahl hat genau eine Darstellung aus Nullen und Einsen. In `0000 0100` steht die 1 an der dritten Stelle von rechts, und die steht für 2² = 4.
+
+> **Merke:** Jede Stelle im Bitmuster ist eine Zweierpotenz: 1, 2, 4, 8, 16, 32, 64, 128. Zählt man die Stellen mit einer 1 zusammen, erhält man die Zahl.
+
+### 03 Minus zwei
+
+`SUB 15` (subtrahiere den Wert an Adresse 15) schickt die Adresse 15 in das **Adressregister** (MAR). Diesmal leuchtet im **Arbeitsspeicher** (RAM) die Zelle F, nicht E.
+
+Die 2 wandert in Register B, das **Rechenwerk** (ALU) zeigt „−“ und rechnet 4 − 2 = 2.
+
+Register B hält immer den Wert, der zuletzt aus dem Speicher geholt wurde: mal 4, mal 2. Es wird bei jedem Adressbefehl überschrieben – ein Arbeitsregister, das nichts dauerhaft aufbewahrt.
 
 > **Merke:** Das Adressregister zeigt bei jedem Speicherzugriff, welche Zelle gerade gemeint ist – für Befehle wie für Daten.
 
-#### 02 Zurück zum Anfang
+### 04 Zweite Ausgabe
 
-Die Schleife hat zwei `OUT`-Befehle, einen nach dem Plus und einen nach dem Minus. So erscheinen beide Zwischenergebnisse in der Ausgabe.
+Der vierte Befehl ist noch einmal `OUT`: Das **Ausgaberegister** (OUT) zeigt jetzt 2.
 
-`JMP 0` (springe zu Adresse 0) setzt den **Befehlszähler** (PC) auf 0. Anders als beim Countdown gehört der erste Befehl hier zur Schleife: Jede Runde beginnt wieder mit `ADD 14`.
+Ein Programm darf denselben Befehl mehrmals enthalten. Hier steht `OUT` an Adresse 1 und an Adresse 3, damit beide Zwischenergebnisse sichtbar werden – nach dem Plus und nach dem Minus.
+
+Ohne die zweite Ausgabe sähe man nur 4, 6, 8 … – die Subtraktion fände zwar statt, bliebe aber unsichtbar. Was ein Programm nach außen zeigt, hängt allein davon ab, wo `OUT` steht.
+
+> **Merke:** Rechnen und Anzeigen sind getrennte Schritte. Die CPU zeigt nur, was ein OUT-Befehl ausdrücklich ausgibt.
+
+### 05 Zurück zum Anfang
+
+`JMP 0` (springe zu Adresse 0) setzt den **Befehlszähler** (PC) auf 0, das Paket ist cyan. Statt PC + 1 folgt **JUMP**.
+
+Anders als beim Countdown gehört hier der erste Befehl zur Schleife: Jede Runde beginnt wieder mit `ADD 14`. Eine Initialisierung gibt es nicht – A startet einfach bei 0.
+
+Eine Runde hat fünf Befehle und 34 Schritte, das sind 17 Sekunden. Die beiden Adressbefehle brauchen je 8 Schritte, `OUT` und `JMP` je 6.
 
 > **Merke:** Wohin ein Sprung zeigt, bestimmt, welche Befehle sich wiederholen – und welche nur einmal am Anfang laufen.
 
-### 4 – Das Programm aus dem Reel
+### 06 Zweite Runde
 
-Zeile für Zeile das Programm aus dem Instagram-Video: Die Ausgabe zählt in Dreierschritten 8, 11, 14 … 254. Es kommt ganz ohne Datenzellen aus.
+Wieder `ADD 14`: Adresse 14 in das **Adressregister** (MAR), die 4 in Register B. Aber diesmal steht in Register A schon 2, vom Ende der ersten Runde.
+
+Das **Rechenwerk** (ALU) rechnet 2 + 4 = 6. Danach folgen die Ausgaben 6 und 4, in der dritten Runde 8 und 6.
+
+Pro Runde +4 − 2 = +2: Die Ausgabe springt hin und her, steigt aber insgesamt langsam an. Register A ist das Gedächtnis des Programms – es trägt das Ergebnis von einer Runde in die nächste.
+
+> **Merke:** Eine Schleife wiederholt dieselben Befehle, aber nicht dieselben Werte: Was sich ändert, steckt in den Registern.
+
+### 07 Überlauf nach 36 Minuten
+
+In Runde 127 steht 252 in A. `ADD 14` ergibt 256, das passt nicht in 8 Bit. Das **Rechenwerk** (ALU) meldet **OVERFLOW** (Überlauf), A wird 256 − 256 = 0.
+
+Danach setzt die Mini-CPU alles zurück und beginnt von vorn. Bei 34 Schritten zu je 500 ms pro Runde dauert das rund 36 Minuten – der Play-Knopf spult direkt dorthin.
+
+Der Überlauf passiert beim Plus, nicht beim Minus. Die höchste Ausgabe ist 254 in Runde 126; danach zieht `SUB 15` noch 2 ab, und erst das nächste Plus läuft über.
+
+> **Merke:** Je kleiner der Zuwachs pro Runde, desto länger dauert es bis zum Überlauf – die Grenze von 255 bleibt dieselbe.
+
+### Häufige Frage: Warum stehen 4 und 2 im Speicher und nicht direkt im Befehl?
+
+Die Mini-CPU kennt Direktwerte nur beim Laden (`LDA`, `LDB`), nicht beim Rechnen: `ADD` und `SUB` mit Operand holen den Wert immer aus dem Speicher. Mit `LDB 4` und `ADD` ginge es auch, kostet aber einen Befehl mehr pro Rechnung. Der Befehlssatz ist bewusst klein, denn jeder neue Befehl braucht einen eigenen Opcode und eigene Schritte im Steuerwerk.
+
+
+## Programm 4: Das Programm aus dem Reel
+
+Zeile für Zeile das Programm aus dem Instagram-Video, das die Idee zu diesem Projekt gab: Die Ausgabe zählt in Dreierschritten 8, 11, 14 … 254. Es kommt ganz ohne Datenzellen aus, alle Zahlen stehen direkt in den Befehlen.
+**Kleine Zahlen dürfen im Befehl selbst stehen – das spart den Weg über den Speicher.**
 
 ```
 0  LDA 5     ; A = 5
@@ -358,29 +469,81 @@ Zeile für Zeile das Programm aus dem Instagram-Video: Die Ausgabe zählt in Dre
 4  JMP 2
 ```
 
-#### 01 Zwei Register laden
+*Ausprobieren:* Auf der [Webseite](https://h0lzh0lz.github.io/esp32-mini-cpu/?lang=de#kap9) springt der Play-Knopf ▶ in der laufenden Emulation an die Stelle jeder Lektion. Am Board über Serial: `4` lädt das Programm, `T` schaltet den Einzelschritt ein, `N` geht einen Schritt weiter.
 
-`LDA 5` und `LDB 3` (Load A, Load B) laden ihre Zahl direkt aus dem Operanden in Register A bzw. B. Der Wert wandert dabei vom **Befehlsregister** (IR) über den internen Bus, ohne Umweg über den Arbeitsspeicher.
+### 01 Direktwert laden
 
-Das geht nur mit kleinen Zahlen von 0 bis 15, weil der Operand 4 Bit hat. Dafür braucht jeder Ladebefehl nur einen Ausführungsschritt.
+Der erste Befehl ist `LDA 5` (Load A: lade 5 in Register A). Beim Holen (FETCH) wandert er über den **Datenbus** (DATA) in das **Befehlsregister** (IR) und steht dort als `0001 0101`: Opcode `0001` für LDA, Operand `0101` = 5.
 
-> **Merke:** Ein Wert, der im Befehl selbst steht, heißt **Direktwert** (englisch immediate). Er spart den Speicherzugriff.
+Nach dem Entschlüsseln im **Steuerwerk** (CU) folgt ein einziger Ausführungsschritt (T4): Die 5 geht vom Befehlsregister über den internen Bus direkt in **Register A**.
 
-#### 02 Addieren ohne Adresse
+Das **Adressregister** (MAR) wird dabei nur zum Holen des Befehls gebraucht, nicht für die Daten. Die Zahl reist im Befehl mit.
 
-`ADD` (Opcode `0011`) hat keinen Operanden: Es rechnet mit dem, was schon in A und B steht. Darum gibt es nur einen Ausführungsschritt (T4), und das **Adressregister** (MAR) bleibt unbeteiligt.
+> **Merke:** Ein Wert, der im Befehl selbst steht, heißt Direktwert (englisch immediate). Er spart den Speicherzugriff.
 
-B behält die 3 für immer, A wächst in jeder Runde um 3. `JMP 2` springt zurück zu `ADD`, die beiden Ladebefehle laufen nur einmal.
+### 02 Zweites Register
 
-> **Merke:** Vergleiche mit `ADD 15` aus den Zweierpotenzen: drei Ausführungsschritte statt einem, weil der Wert dort erst aus dem Speicher geholt werden muss.
+`LDB 3` (Load B) funktioniert genauso, nur mit Register B als Ziel: Opcode `0010`, Operand `0011`. B zeigt jetzt 3.
 
-#### 03 Überlauf bei 257
+In den anderen Programmen diente B nur als Zwischenspeicher für Werte aus dem **Arbeitsspeicher** (RAM). Hier wird es gezielt geladen und behält die 3 bis zum Ende.
 
-Nach 254 wäre 257 dran, das passt nicht in 8 Bit. Das **Rechenwerk** (ALU) meldet **OVERFLOW** (Überlauf), A wird zu 257 − 256 = 1, und das Programm beginnt von vorn.
+Direktwerte haben eine Grenze: Der Operand hat 4 Bit, also gehen nur Zahlen von 0 bis 15. Für die 100 im Countdown reicht das nicht.
 
-Bis dahin vergehen über 80 Runden, gut zwölf Minuten. Der Play-Knopf spult direkt dorthin.
+> **Merke:** Zwei Ladebefehle, zwei Register: Jetzt liegen beide Zahlen bereit, mit denen das Rechenwerk arbeitet.
 
-> **Merke:** Ein Überlauf ist kein Rechenfehler, sondern eine Grenze der Breite: Mit 16 Bit ginge es bis 65 535.
+### 03 Addieren ohne Adresse
+
+`ADD` (Opcode `0011`) hat keinen Operanden, im **Befehlsregister** (IR) steht `0011 0000`. Beim Entschlüsseln (DECODE) tippt das **Steuerwerk** (CU) die Operation `A = A + B`.
+
+Nächster Schritt – T4: A und B schicken ihre Werte in das **Rechenwerk** (ALU). Es zeigt „+“, und das Ergebnis 8 geht grün zurück nach A.
+
+Nur ein Ausführungsschritt statt drei wie bei `ADD 15` in den Zweierpotenzen: Der Wert muss nicht erst aus dem Speicher geholt werden, er liegt schon in B.
+
+> **Merke:** Rechnen mit Registern ist schneller als Rechnen mit dem Speicher. Darum halten echte Prozessoren häufig benutzte Werte in Registern.
+
+### 04 Ausgabe
+
+`OUT` kopiert Register A in das **Ausgaberegister** (OUT): Die große Ziffer zeigt 8, darunter `0000 1000`.
+
+Das Paket ist gelb, in der Farbe des Ausgaberegisters. Jeder Baustein hat seine feste Farbe – Speicher, Adressregister und Ausgabe gelb, Befehlszähler cyan, Register violett –, und wer gerade nichts tut, ist abgedunkelt.
+
+Danach zählt der **Befehlszähler** (PC) mit PC + 1 auf 04 weiter. Dort steht der Sprung.
+
+> **Merke:** Das Ausgaberegister behält seinen Wert, bis der nächste OUT-Befehl kommt.
+
+### 05 Sprung zu ADD
+
+`JMP 2` (springe zu Adresse 2) schreibt die 2 in den **Befehlszähler** (PC). Statt PC + 1 folgt **JUMP**, mit einem Schild über dem PC.
+
+Die beiden Ladebefehle an Adresse 0 und 1 laufen also nur einmal. Die Schleife besteht aus `ADD`, `OUT` und `JMP 2` – drei Befehle, 18 Schritte, 9 Sekunden pro Runde.
+
+Das ist dieselbe Idee wie beim Countdown: Initialisierung vor der Schleife. Hier geben zwei Befehle den Registern A und B ihre Startwerte.
+
+> **Merke:** Ein Sprung ist nichts anderes als ein neuer Wert im Befehlszähler.
+
+### 06 Zweite Runde
+
+Wieder `ADD`: Register A hat jetzt 8, Register B noch immer 3. Das **Rechenwerk** (ALU) rechnet 8 + 3 = 11.
+
+B wird nie überschrieben, also kommt in jeder Runde genau 3 dazu: 8, 11, 14, 17 … Die Ausgabe zählt in Dreierschritten.
+
+Um das Programm zu verstehen, reicht es, die Register zu verfolgen: A ist der Zähler, B die Schrittweite. Mit `LDB 1` würde das Programm in Einerschritten zählen.
+
+> **Merke:** Gleiche Befehle, andere Startwerte – anderes Verhalten. Die Befehle legen fest, wie gerechnet wird, die Werte, womit.
+
+### 07 Überlauf bei 257
+
+Nach 254 wäre 257 dran, das passt nicht in 8 Bit. Das **Rechenwerk** (ALU) meldet **OVERFLOW** (Überlauf), A wird zu 257 − 256 = 1.
+
+Danach setzt die Mini-CPU alles zurück und beginnt mit `LDA 5` von vorn. Bis dahin vergehen 83 Runden, gut zwölf Minuten – der Play-Knopf spult direkt dorthin.
+
+Ein Überlauf ist kein Rechenfehler, sondern eine Grenze der Breite: Mit 16 Bit ginge es bis 65 535, mit 32 Bit bis gut vier Milliarden.
+
+> **Merke:** Jedes Register hat eine feste Breite. Was darüber hinausgeht, geht verloren – oder wird, wie hier, als Überlauf gemeldet.
+
+### Häufige Frage: Warum zählt der Befehlszähler erst am Ende hoch?
+
+So zeigt es das Instagram-Video, und so läuft es hier im Standard (Reel-Modus). Im echten SAP-1 zählt der Befehlszähler schon in T2 hoch, direkt nachdem er seine Adresse abgegeben hat – während der Befehl noch geholt wird. Ein Sprung überschreibt den erhöhten Wert dann einfach. Am Board schaltet Serial `M` zwischen beiden Abläufen um; die Webseite zeigt nur den Reel-Modus.
 
 ## Hintergrund
 Die Mini-CPU basiert auf dem **SAP-1** („Simple-As-Possible“) aus Malvino & Browns

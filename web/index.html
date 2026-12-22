@@ -170,7 +170,7 @@ html.fslock,html.fslock body{overflow:hidden}
 .steps .faq b{font-size:14px;letter-spacing:0;text-transform:none;color:var(--fg)}
 .steps .faq .try,.steps h3 .try,.steps h4 .try{display:none}
 html.emu-ok .steps .try{display:inline-flex}
-.steps h3#kap6-faq,.steps h3#kap6-faq-en{display:block}
+.steps h3.faqh{display:block}
 .doc .small{font-size:12.5px;color:var(--mute)}
 .doc .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 kbd{font:600 12px var(--sans);border:1px solid var(--line);border-bottom-width:2px;border-radius:var(--rad);padding:0 5px;background:var(--card2)}
@@ -232,9 +232,11 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
  <a href="#kap3"><span data-l="de">Bedienung</span><span data-l="en">Operation</span></a>
  <a href="#kap4"><span data-l="de">Die Bausteine der CPU</span><span data-l="en">The building blocks of the CPU</span></a>
  <a href="#kap5"><span data-l="de">Die Befehle</span><span data-l="en">The instructions</span></a>
- <a href="#kap6"><span data-l="de">Schritt für Schritt</span><span data-l="en">Step by step</span></a>
- <a href="#kap7"><span data-l="de">Programme</span><span data-l="en">Programs</span></a>
- <a href="#kap8"><span data-l="de">Herkunft und Lizenzen</span><span data-l="en">Origin and licences</span></a>
+ <a href="#kap6"><span data-l="de">Programm 1: Zweierpotenzen</span><span data-l="en">Program 1: Powers of two</span></a>
+ <a href="#kap7"><span data-l="de">Programm 2: Countdown</span><span data-l="en">Program 2: Countdown</span></a>
+ <a href="#kap8"><span data-l="de">Programm 3: Zickzack +4/−2</span><span data-l="en">Program 3: Zigzag +4/−2</span></a>
+ <a href="#kap9"><span data-l="de">Programm 4: Das Programm aus dem Reel</span><span data-l="en">Program 4: The program from the reel</span></a>
+ <a href="#kap10"><span data-l="de">Herkunft und Lizenzen</span><span data-l="en">Origin and licences</span></a>
 </nav>
 <div id="shade"></div>
 
@@ -502,15 +504,22 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
  </div>
 </section></div>
 
-<div class="grp"><h2 id="kap6" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">6 Schritt für Schritt</span><span data-l="en">6 Step by step</span></h2>
+<div class="grp"><h2 id="kap6" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">6 Programm 1: Zweierpotenzen</span><span data-l="en">6 Program 1: Powers of two</span></h2>
 <section class="doc steps">
  <div class="lab" hidden>
   <canvas class="emumirror" width="320" height="172" aria-label="Mini-CPU (dieselbe Emulation wie oben) / Mini CPU (the same emulation as above)"></canvas>
   <div class="labbar"><button type="button" class="labNext"><span data-l="de">Nächster Schritt</span><span data-l="en">Next step</span></button><button type="button" class="labRun"><span data-l="de">Automatisch weiter</span><span data-l="en">Run on</span></button><button type="button" class="labSlow" data-s="slow" aria-pressed="false"><span data-l="de">Zeitlupe</span><span data-l="en">Slow motion</span></button></div>
  </div>
  <div data-l="de">
+  <p>Vier Programme liegen fertig im Speicher, jedes hat hier ein eigenes Kapitel. Dieses erste erklärt die Grundlagen, die anderen bauen darauf auf. Umschalten am Board: Doppelklick auf BOOT oder Serial <kbd>1</kbd>–<kbd>4</kbd>.</p>
   <p>Ein Prozessor arbeitet ein Programm nicht auf einmal ab, sondern in vielen kleinen, immer gleichen Schritten. Hier verfolgst du das Programm „Zweierpotenzen“ Befehl für Befehl: wie die CPU einen Befehl holt, entschlüsselt und ausführt. Das Programm steht links im Arbeitsspeicher (<code>LDA 1</code>, <code>OUT</code>, <code>STA 15</code>, <code>ADD 15</code>, <code>JMP 1</code>). Es rechnet 1, 2, 4, 8 … und zeigt jede Zahl rechts in der Ausgabe an.</p>
   <p class="lead">Jeder Befehl durchläuft dieselbe Runde: Takt, Adresse, Holen, Entschlüsseln, Ausführen, Weiterzählen. Nur das Ausführen hängt vom Befehl ab.</p>
+  <pre>0  LDA 1     ; A = 1
+1  OUT       ; Ausgabe
+2  STA 15    ; RAM[15] = A
+3  ADD 15    ; B = RAM[15], A = A + B  → A verdoppelt sich
+4  JMP 1
+F  0         ; Datenzelle</pre>
   <h3 id="kap6-1"><span class="no">01</span><span class="tt">Takt</span><button type="button" class="try" data-go="1,1" aria-label="Ausprobieren" title="Ausprobieren"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
   <p>Die CPU tut nichts von selbst. Erst eine steigende Taktflanke (<b>TICK</b>) startet den nächsten Schritt. Oben rollt die Taktwelle (CLOCK), ein kleiner weißer Pfeil markiert die aktuelle Flanke.</p>
   <p>Links daneben zeigen <b>T1–T6</b> die Taktschritte eines Befehls (T-Zustände): In welchem Takt des Befehls die CPU gerade ist. Bei TICK bleibt die Anzeige leer. Drücke „Nächster Schritt“: Jeder Druck ist genau ein Schritt.</p>
@@ -546,12 +555,19 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
   <p>Nächster Schritt: Der Takt holt jetzt wieder <code>OUT</code> aus Zelle 1 statt eines Befehls aus Zelle 5. Das Programm läuft als Schleife.</p>
   <p>Ohne Sprung würde der Befehlszähler einfach weiterzählen und an Adresse 5 weitermachen, wo kein Befehl mehr steht (eine leere Zelle gilt als <code>NOP</code>, „tu nichts“). Mit <code>JMP 1</code> entsteht eine Schleife aus <code>OUT</code>, <code>STA</code>, <code>ADD</code> und <code>JMP</code>: Jede Runde verdoppelt A und gibt das Ergebnis aus – 1, 2, 4, 8 … bis 128.</p>
   <p class="insight"><b>Merke</b>Ein Sprung ist nichts anderes als ein neuer Wert im Befehlszähler. Mehr braucht eine Schleife nicht.</p>
-  <h3 id="kap6-faq">Häufige Frage</h3>
+  <h3 id="kap6-faq" class="faqh">Häufige Frage</h3>
   <p class="faq"><b>Warum zeigt die Ausgabe (OUT) nach 128 wieder 1?</b>Ein Register mit 8 Bit kann 2<sup>8</sup> = 256 verschiedene Werte speichern, also 0 bis 255. 128 + 128 = 256 passt nicht mehr hinein. Das Rechenwerk (ALU) meldet <b>OVERFLOW</b> (Überlauf), Register A wird 0, und das Programm beginnt von vorn. Echte Prozessoren merken sich den Überlauf in einem Übertrags-Bit (Carry) und rechnen weiter; die Mini-CPU startet zur Anschauung neu. <button type="button" class="try" data-go="1,215" aria-label="Ausprobieren" title="Ausprobieren"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></p>
  </div>
  <div data-l="en">
+  <p>Four programs are ready in memory, and each has its own chapter here. This first one explains the basics; the others build on it. Switching on the board: double-click BOOT or serial <kbd>1</kbd>–<kbd>4</kbd>.</p>
   <p>A processor does not run a program all at once but in many small steps that always repeat. Here you follow the program “powers of two” instruction by instruction: how the CPU fetches, decodes and executes an instruction. The program sits in memory on the left (<code>LDA 1</code>, <code>OUT</code>, <code>STA 15</code>, <code>ADD 15</code>, <code>JMP 1</code>). It calculates 1, 2, 4, 8 … and shows every number in the output on the right.</p>
   <p class="lead">Every instruction runs through the same round: clock, address, fetch, decode, execute, count on. Only the execute part depends on the instruction.</p>
+  <pre>0  LDA 1     ; A = 1
+1  OUT       ; output
+2  STA 15    ; RAM[15] = A
+3  ADD 15    ; B = RAM[15], A = A + B  → A doubles
+4  JMP 1
+F  0         ; data cell</pre>
   <h3 id="kap6-1-en"><span class="no">01</span><span class="tt">Clock</span><button type="button" class="try" data-go="1,1" aria-label="Try it" title="Try it"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
   <p>The CPU does nothing on its own. Only a rising clock edge (<b>TICK</b>) starts the next step. The clock wave (CLOCK) rolls along the top, and a small white arrow marks the current edge.</p>
   <p>To its left, <b>T1–T6</b> show the timing steps of an instruction (T-states): which clock step of the instruction the CPU is in. During TICK the display stays empty. Press “Next step”: every press is exactly one step.</p>
@@ -587,50 +603,122 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
   <p>Next step: the clock now fetches <code>OUT</code> from cell 1 again instead of an instruction from cell 5. The program runs as a loop.</p>
   <p>Without a jump, the program counter would simply keep counting and continue at address 5, where there is no instruction any more (an empty cell counts as <code>NOP</code>, “do nothing”). <code>JMP 1</code> creates a loop of <code>OUT</code>, <code>STA</code>, <code>ADD</code> and <code>JMP</code>: every round doubles A and outputs the result – 1, 2, 4, 8 … up to 128.</p>
   <p class="insight"><b>Key point</b>A jump is nothing more than a new value in the program counter. That is all a loop needs.</p>
-  <h3 id="kap6-faq-en">Common question</h3>
+  <h3 id="kap6-faq-en" class="faqh">Common question</h3>
   <p class="faq"><b>Why does the output (OUT) show 1 again after 128?</b>An 8-bit register can hold 2<sup>8</sup> = 256 different values, i.e. 0 to 255. 128 + 128 = 256 no longer fits. The arithmetic logic unit (ALU) reports <b>OVERFLOW</b>, register A becomes 0, and the program starts over. Real processors record the overflow in a carry bit and keep calculating; the mini CPU restarts to make it visible. <button type="button" class="try" data-go="1,215" aria-label="Try it" title="Try it"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></p>
  </div>
  <p class="small"><span data-l="de">Die Play-Knöpfe ▶ („Ausprobieren“) brauchen die Emulation oben (WebAssembly). Am Board geht dasselbe über Serial: <kbd>T</kbd> schaltet den Einzelschritt ein, <kbd>N</kbd> geht einen Schritt weiter.</span><span data-l="en">The play buttons ▶ (“Try it”) need the emulation above (WebAssembly). On the board, serial does the same: <kbd>T</kbd> turns on single step, <kbd>N</kbd> moves one step on.</span></p>
 </section></div>
 
-<div class="grp"><h2 id="kap7" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">7 Programme</span><span data-l="en">7 Programs</span></h2>
+<div class="grp"><h2 id="kap7" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">7 Programm 2: Countdown</span><span data-l="en">7 Program 2: Countdown</span></h2>
 <section class="doc steps">
  <div class="lab" hidden>
   <canvas class="emumirror" width="320" height="172" aria-label="Mini-CPU (dieselbe Emulation wie oben) / Mini CPU (the same emulation as above)"></canvas>
   <div class="labbar"><button type="button" class="labNext"><span data-l="de">Nächster Schritt</span><span data-l="en">Next step</span></button><button type="button" class="labRun"><span data-l="de">Automatisch weiter</span><span data-l="en">Run on</span></button><button type="button" class="labSlow" data-s="slow" aria-pressed="false"><span data-l="de">Zeitlupe</span><span data-l="en">Slow motion</span></button></div>
  </div>
  <div data-l="de">
-  <p>Vier Programme liegen fertig im Speicher, jedes zeigt etwas anderes. Der Play-Knopf neben dem Namen startet das Programm im Einzelschritt, die Knöpfe bei den Lektionen springen an die passende Stelle. Auf dem Board wechselt ein Doppelklick auf BOOT oder Serial <kbd>1</kbd>–<kbd>4</kbd> das Programm.</p>
-  <h3 id="kap7-1"><span class="no">7.1</span><span class="tt">Zweierpotenzen (Standard)</span><button type="button" class="try" data-go="1,1" aria-label="Ausprobieren" title="Ausprobieren"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
-  <p>Das Standardprogramm verdoppelt A in jeder Runde und gibt das Ergebnis aus: 1, 2, 4 … 128. Im Bitmuster der Ausgabe wandert dabei eine einzelne 1 nach links (<code>0000 0001</code>, <code>0000 0010</code>, <code>0000 0100</code> …) – Verdoppeln heißt im Binärsystem, alle Bits eine Stelle nach links zu schieben. 128 + 128 passt nicht mehr in 8 Bit, dann folgt OVERFLOW (Überlauf) und ein Neustart. Jeder Befehl dieses Programms ist in Kapitel 6 Schritt für Schritt erklärt.</p>
-  <pre>0  LDA 1     ; A = 1
-1  OUT       ; Ausgabe
-2  STA 15    ; RAM[15] = A
-3  ADD 15    ; B = RAM[15], A = A + B  → A verdoppelt sich
-4  JMP 1
-F  0         ; Datenzelle</pre>
-  <h3 id="kap7-2"><span class="no">7.2</span><span class="tt">Countdown</span><button type="button" class="try" data-go="2,1" aria-label="Ausprobieren" title="Ausprobieren"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
-  <p>Zählt von 100 in Zehnerschritten bis 0 herunter, eine Runde dauert knapp zwei Minuten. Neu gegenüber den Zweierpotenzen: ein Startwert aus dem Arbeitsspeicher, Subtraktion und ein Überlauf nach unten.</p>
+  <p>Der Countdown zählt von 100 in Zehnerschritten bis 0 herunter, eine Runde dauert knapp zwei Minuten. Er baut auf den Zweierpotenzen (Kapitel 6) auf und zeigt drei neue Dinge: einen Startwert, der zu groß für den Befehl ist, das Subtrahieren und einen Überlauf nach unten.</p>
+  <p class="lead">Große Zahlen liegen im Speicher, nicht im Befehl – die CPU holt sie über das Adressregister.</p>
   <pre>0  ADD 14    ; A = 0 + 100
 1  OUT       ; Ausgabe
 2  SUB 15    ; A = A - 10
 3  JMP 1
 E  100       ; Datenzelle
 F  10        ; Datenzelle</pre>
-  <h4 id="kap7-2-1"><span class="no">01</span><span class="tt">Startwert aus dem Speicher</span><button type="button" class="try" data-go="2,5" aria-label="Ausprobieren" title="Ausprobieren"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h4>
-  <p>Register A beginnt bei 0. <code>LDA 100</code> geht nicht: Im Befehl ist nur Platz für einen 4-Bit-Operanden, also höchstens 15. Deshalb steht die 100 in der Datenzelle E (hexadezimal für 14), und das Programm beginnt mit <code>ADD 14</code> (addiere den Wert an Adresse 14).</p>
-  <p>Achte auf das <b>Adressregister</b> (MAR): Es bekommt die Adresse 14, dann wandert die 100 über den Datenbus in Register B, und das <b>Rechenwerk</b> (ALU) rechnet 0 + 100. Ab jetzt steht 100 in A.</p>
+  <h3 id="kap7-1"><span class="no">01</span><span class="tt">Großer Startwert</span><button type="button" class="try" data-go="2,3" aria-label="Ausprobieren" title="Ausprobieren"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
+  <p>Der erste Befehl ist <code>ADD 14</code> (addiere den Wert an Adresse 14). Beim Holen (FETCH) wandert er aus dem <b>Arbeitsspeicher</b> (RAM) über den <b>Datenbus</b> (DATA) in das <b>Befehlsregister</b> (IR). Dort steht er als Bitmuster <code>0111 1110</code>: Opcode <code>0111</code> für „addiere aus dem Speicher“, Operand <code>1110</code> = 14.</p>
+  <p>Warum nicht einfach <code>LDA 100</code>? Der Operand hat nur 4 Bit, also höchstens 15. Die 100 passt nicht in den Befehl. Deshalb steht sie in der Datenzelle E (hexadezimal für 14), unten in der Speicherliste.</p>
+  <p>Register A ist zu Beginn 0. Addiert man die 100 dazu, steht danach 100 in A – derselbe Effekt wie ein Ladebefehl, nur über den Umweg Speicher. Solche Kniffe sind typisch, wenn ein Befehlssatz klein ist.</p>
   <p class="insight"><b>Merke</b>Zahlen über 15 kommen immer aus dem Arbeitsspeicher – im Befehl selbst sind nur 4 Bit frei.</p>
-  <h4 id="kap7-2-2"><span class="no">02</span><span class="tt">Subtrahieren</span><button type="button" class="try" data-go="2,19" aria-label="Ausprobieren" title="Ausprobieren"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h4>
-  <p><code>SUB 15</code> (subtrahiere den Wert an Adresse 15) holt die 10 aus Zelle F in Register B. Im dritten Ausführungsschritt (T6) rechnet das Rechenwerk (ALU) A − B, dort steht jetzt „−“ statt „+“.</p>
-  <p>Danach springt <code>JMP 1</code> zurück zu <code>OUT</code>: Die Ausgabe zeigt 100, 90, 80 … 10, 0. Die Schleife besteht nur aus drei Befehlen, <code>ADD 14</code> läuft nur einmal am Anfang.</p>
-  <p class="insight"><b>Merke</b>Welche Rechnung das Rechenwerk ausführt, entscheidet das <b>Steuerwerk</b> (CU) anhand des Opcodes: <code>0111</code> heißt addieren, <code>1000</code> subtrahieren.</p>
-  <h4 id="kap7-2-3"><span class="no">03</span><span class="tt">Unter null</span><button type="button" class="try" data-go="2,221" aria-label="Ausprobieren" title="Ausprobieren"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h4>
-  <p>Nach 0 wäre das nächste Ergebnis −10. Negative Zahlen kennt die Mini-CPU nicht, ihr Bereich ist 0 bis 255: Das Rechenwerk (ALU) meldet <b>OVERFLOW</b> (Überlauf), und das Programm beginnt von vorn.</p>
+  <h3 id="kap7-2"><span class="no">02</span><span class="tt">Adresse für die Daten</span><button type="button" class="try" data-go="2,5" aria-label="Ausprobieren" title="Ausprobieren"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
+  <p>Nach dem Entschlüsseln (DECODE) im <b>Steuerwerk</b> (CU) beginnt die Ausführung. Erster Teilschritt (T4): Der Operand 14 geht vom <b>Befehlsregister</b> (IR) in das <b>Adressregister</b> (MAR) – auf dem Display an der inneren Chipkante hoch.</p>
+  <p>Sobald die Adresse ankommt, markiert der <b>Arbeitsspeicher</b> (RAM) die Zelle E. Eben zeigte das Adressregister noch auf den Befehl an Adresse 00, jetzt zeigt es auf die Daten.</p>
+  <p>Das Adressregister ist das Nadelöhr zum Speicher: Nur die Zelle, deren Adresse darin steht, kann gelesen oder beschrieben werden. Darum braucht jeder Zugriff auf Daten zuerst einen eigenen Schritt, der die Adresse dorthin bringt.</p>
+  <p class="insight"><b>Merke</b>Ein Adressbefehl nutzt das Adressregister zweimal: erst um den Befehl zu holen, dann für die Daten.</p>
+  <h3 id="kap7-3"><span class="no">03</span><span class="tt">Holen und rechnen</span><button type="button" class="try" data-go="2,6" aria-label="Ausprobieren" title="Ausprobieren"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
+  <p>T5: Die 100 wandert aus Zelle E über den <b>Datenbus</b> (DATA) in <b>Register B</b>. B ist hier nur ein Zwischenspeicher: Das <b>Rechenwerk</b> (ALU) kann ausschließlich mit A und B rechnen, nicht direkt mit dem Speicher.</p>
+  <p>Nächster Schritt – T6: A und B schicken ihre Werte in das Rechenwerk. Es zeigt „+“ und rechnet 0 + 100, das Ergebnis geht grün zurück in Register A.</p>
+  <p>Achte auf die Register: Bis das Datenpaket ankommt, zeigen sie noch den alten Wert, danach blitzt der neue kurz auf. So siehst du genau, in welchem Moment sich ein Wert ändert.</p>
+  <p class="insight"><b>Merke</b>Drei Ausführungsschritte für eine Addition: Adresse setzen, Wert holen, rechnen. Mit einem Direktwert wäre es nur einer.</p>
+  <h3 id="kap7-4"><span class="no">04</span><span class="tt">Ausgabe</span><button type="button" class="try" data-go="2,13" aria-label="Ausprobieren" title="Ausprobieren"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
+  <p>Nach <b>PC + 1</b> steht der <b>Befehlszähler</b> (PC) auf 01, der nächste Befehl ist <code>OUT</code>. Er kopiert den Wert aus Register A in das <b>Ausgaberegister</b> (OUT), das Paket ist gelb.</p>
+  <p>Die große Ziffer rechts zeigt jetzt 100, darunter das Bitmuster <code>0110 0100</code>. 100 = 64 + 32 + 4: Genau an diesen Stellen stehen die Einsen.</p>
+  <p><code>OUT</code> braucht keinen Operanden und nur einen Ausführungsschritt (T4). Das Ausgaberegister behält seinen Wert, bis der nächste <code>OUT</code> kommt – auch wenn A sich inzwischen ändert. So rechnet die CPU weiter, während die Anzeige stehen bleibt.</p>
+  <p class="insight"><b>Merke</b>Das Ausgaberegister ist die Verbindung zur Außenwelt. Bei einem echten Computer hängt dort zum Beispiel ein Bildschirm oder eine Schnittstelle.</p>
+  <h3 id="kap7-5"><span class="no">05</span><span class="tt">Subtrahieren</span><button type="button" class="try" data-go="2,19" aria-label="Ausprobieren" title="Ausprobieren"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
+  <p>Der dritte Befehl, <code>SUB 15</code> (subtrahiere den Wert an Adresse 15), läuft zuerst genauso ab wie <code>ADD 14</code>: Adresse 15 in das <b>Adressregister</b> (MAR), dann die 10 aus Zelle F in Register B.</p>
+  <p>Nur im dritten Ausführungsschritt (T6) ist etwas anders: Das <b>Rechenwerk</b> (ALU) zeigt „−“ und rechnet A − B = 100 − 10 = 90.</p>
+  <p>Woher weiß das Rechenwerk, ob es addieren oder subtrahieren soll? Das <b>Steuerwerk</b> (CU) hat es beim Entschlüsseln am Opcode erkannt: <code>0111</code> heißt addieren, <code>1000</code> subtrahieren. Es schaltet das Rechenwerk entsprechend um.</p>
+  <p class="insight"><b>Merke</b>Ein Rechenwerk beherrscht mehrere Rechenarten. Welche gerade gilt, bestimmt das Steuerwerk anhand des Opcodes.</p>
+  <h3 id="kap7-6"><span class="no">06</span><span class="tt">Die Schleife</span><button type="button" class="try" data-go="2,27" aria-label="Ausprobieren" title="Ausprobieren"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
+  <p><code>JMP 1</code> (springe zu Adresse 1) schreibt die 1 in den <b>Befehlszähler</b> (PC), das Paket ist cyan. Statt PC + 1 folgt <b>JUMP</b>, mit einem Schild über dem PC.</p>
+  <p>Der nächste Befehl ist damit wieder <code>OUT</code> an Adresse 1, nicht <code>ADD 14</code> an Adresse 0. Die Schleife besteht nur aus <code>OUT</code>, <code>SUB 15</code> und <code>JMP 1</code>: ausgeben, 10 abziehen, zurück.</p>
+  <p><code>ADD 14</code> läuft deshalb nur ein einziges Mal, ganz am Anfang. Man nennt das Initialisierung: Startwerte setzen, bevor die eigentliche Arbeit in der Schleife beginnt. Eine Runde dauert 20 Schritte, also 10 Sekunden; nach zehn Runden ist die 0 erreicht.</p>
+  <p class="insight"><b>Merke</b>Das Sprungziel entscheidet, was zur Schleife gehört. Alles davor läuft nur einmal.</p>
+  <h3 id="kap7-7"><span class="no">07</span><span class="tt">Unter null</span><button type="button" class="try" data-go="2,221" aria-label="Ausprobieren" title="Ausprobieren"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
+  <p>Nach der Ausgabe 0 zieht <code>SUB 15</code> noch einmal 10 ab. Das Ergebnis wäre −10, aber negative Zahlen kennt die Mini-CPU nicht – ihr Bereich ist 0 bis 255. Das <b>Rechenwerk</b> (ALU) meldet <b>OVERFLOW</b> (Überlauf).</p>
   <p>In Register A steht dabei 246. Die 8 Bit „laufen rückwärts über“ wie ein Kilometerzähler, der unter 000 zurückgedreht wird: 256 − 10 = 246.</p>
+  <p>Nächster Schritt: Die Mini-CPU setzt alles zurück – Befehlszähler, Register und Ausgabe stehen wieder auf 0 –, und der Countdown beginnt von vorn mit <code>ADD 14</code>.</p>
   <p class="insight"><b>Merke</b>Echte Prozessoren nutzen genau diesen Umlauf für negative Zahlen (Zweierkomplement): Das Bitmuster von 246 steht dort für −10.</p>
-  <h3 id="kap7-3"><span class="no">7.3</span><span class="tt">Zickzack +4/−2</span><button type="button" class="try" data-go="3,1" aria-label="Ausprobieren" title="Ausprobieren"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
-  <p>Abwechselnd plus 4 und minus 2: Die Ausgabe zeigt 4, 2, 6, 4, 8, 6 … und steigt so pro Runde um 2. Erst nach rund 36 Minuten erreicht sie 255 und läuft über.</p>
+  <h3 id="kap7-faq" class="faqh">Häufige Frage</h3>
+  <p class="faq"><b>Warum hält der Countdown nicht einfach bei 0 an?</b>Dafür bräuchte die CPU einen bedingten Sprung, etwa „springe, wenn A null ist“. Die Mini-CPU kennt nur den unbedingten <code>JMP</code>, der immer springt. Auch das Vorbild SAP-1 hat keinen bedingten Sprung; erst sein Nachfolger SAP-2 bringt Befehle wie <code>JZ</code> (jump if zero) mit. Hier übernimmt der Überlauf die Rolle des Endes. <button type="button" class="try" data-go="2,213" aria-label="Ausprobieren" title="Ausprobieren"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></p>
+ </div>
+ <div data-l="en">
+  <p>The countdown counts down from 100 to 0 in steps of ten; one round takes almost two minutes. It builds on the powers of two (chapter 6) and shows three new things: a start value too big for the instruction, subtraction and an overflow below zero.</p>
+  <p class="lead">Large numbers live in memory, not in the instruction – the CPU fetches them via the memory address register.</p>
+  <pre>0  ADD 14    ; A = 0 + 100
+1  OUT       ; output
+2  SUB 15    ; A = A - 10
+3  JMP 1
+E  100       ; data cell
+F  10        ; data cell</pre>
+  <h3 id="kap7-1-en"><span class="no">01</span><span class="tt">Large start value</span><button type="button" class="try" data-go="2,3" aria-label="Try it" title="Try it"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
+  <p>The first instruction is <code>ADD 14</code> (add the value at address 14). During fetch it travels from <b>memory</b> (RAM) over the <b>data bus</b> (DATA) into the <b>instruction register</b> (IR). There it appears as the bit pattern <code>0111 1110</code>: opcode <code>0111</code> for “add from memory”, operand <code>1110</code> = 14.</p>
+  <p>Why not simply <code>LDA 100</code>? The operand has only 4 bits, so 15 at most. 100 does not fit into the instruction. That is why it sits in data cell E (hexadecimal for 14), at the bottom of the memory list.</p>
+  <p>Register A starts at 0. Adding 100 to it leaves 100 in A – the same effect as a load, just via a detour through memory. Tricks like this are typical when an instruction set is small.</p>
+  <p class="insight"><b>Key point</b>Numbers above 15 always come from memory – the instruction itself only has 4 bits to spare.</p>
+  <h3 id="kap7-2-en"><span class="no">02</span><span class="tt">Address for the data</span><button type="button" class="try" data-go="2,5" aria-label="Try it" title="Try it"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
+  <p>After decoding in the <b>control unit</b> (CU), execution begins. First sub-step (T4): the operand 14 goes from the <b>instruction register</b> (IR) into the <b>memory address register</b> (MAR) – on the display, up along the inner edge of the chip.</p>
+  <p>As soon as the address arrives, <b>memory</b> (RAM) marks cell E. A moment ago the memory address register pointed at the instruction at address 00; now it points at the data.</p>
+  <p>The memory address register is the gateway to memory: only the cell whose address it holds can be read or written. That is why every data access first needs a step of its own to bring the address there.</p>
+  <p class="insight"><b>Key point</b>An address instruction uses the memory address register twice: first to fetch the instruction, then for the data.</p>
+  <h3 id="kap7-3-en"><span class="no">03</span><span class="tt">Fetch and calculate</span><button type="button" class="try" data-go="2,6" aria-label="Try it" title="Try it"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
+  <p>T5: 100 travels from cell E over the <b>data bus</b> (DATA) into <b>register B</b>. Here B is only a buffer: the <b>arithmetic logic unit</b> (ALU) can only calculate with A and B, not directly with memory.</p>
+  <p>Next step – T6: A and B send their values into the arithmetic logic unit. It shows “+” and calculates 0 + 100; the result goes back to register A in green.</p>
+  <p>Watch the registers: until the data packet arrives they still show the old value, then the new one flashes briefly. That way you see exactly when a value changes.</p>
+  <p class="insight"><b>Key point</b>Three execute steps for one addition: set the address, fetch the value, calculate. With an immediate value it would be just one.</p>
+  <h3 id="kap7-4-en"><span class="no">04</span><span class="tt">Output</span><button type="button" class="try" data-go="2,13" aria-label="Try it" title="Try it"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
+  <p>After <b>PC + 1</b> the <b>program counter</b> (PC) is at 01; the next instruction is <code>OUT</code>. It copies the value from register A into the <b>output register</b> (OUT); the packet is yellow.</p>
+  <p>The large digit on the right now shows 100, with the bit pattern <code>0110 0100</code> below. 100 = 64 + 32 + 4: exactly those places hold the ones.</p>
+  <p><code>OUT</code> needs no operand and only one execute step (T4). The output register keeps its value until the next <code>OUT</code> – even if A changes in the meantime. So the CPU keeps calculating while the display stays put.</p>
+  <p class="insight"><b>Key point</b>The output register is the link to the outside world. In a real computer a screen or an interface might be attached there.</p>
+  <h3 id="kap7-5-en"><span class="no">05</span><span class="tt">Subtract</span><button type="button" class="try" data-go="2,19" aria-label="Try it" title="Try it"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
+  <p>The third instruction, <code>SUB 15</code> (subtract the value at address 15), starts exactly like <code>ADD 14</code>: address 15 into the <b>memory address register</b> (MAR), then the 10 from cell F into register B.</p>
+  <p>Only the third execute step (T6) is different: the <b>arithmetic logic unit</b> (ALU) shows “−” and calculates A − B = 100 − 10 = 90.</p>
+  <p>How does the arithmetic logic unit know whether to add or subtract? The <b>control unit</b> (CU) recognised it from the opcode while decoding: <code>0111</code> means add, <code>1000</code> subtract. It switches the arithmetic logic unit accordingly.</p>
+  <p class="insight"><b>Key point</b>An arithmetic logic unit can do several kinds of calculation. Which one applies is decided by the control unit from the opcode.</p>
+  <h3 id="kap7-6-en"><span class="no">06</span><span class="tt">The loop</span><button type="button" class="try" data-go="2,27" aria-label="Try it" title="Try it"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
+  <p><code>JMP 1</code> (jump to address 1) writes 1 into the <b>program counter</b> (PC); the packet is cyan. Instead of PC + 1 comes <b>JUMP</b>, with a sign above the PC.</p>
+  <p>So the next instruction is <code>OUT</code> at address 1 again, not <code>ADD 14</code> at address 0. The loop consists only of <code>OUT</code>, <code>SUB 15</code> and <code>JMP 1</code>: output, subtract 10, go back.</p>
+  <p><code>ADD 14</code> therefore runs only once, right at the start. This is called initialisation: setting start values before the actual work in the loop begins. A round takes 20 steps, i.e. 10 seconds; after ten rounds 0 is reached.</p>
+  <p class="insight"><b>Key point</b>The jump target decides what belongs to the loop. Everything before it runs only once.</p>
+  <h3 id="kap7-7-en"><span class="no">07</span><span class="tt">Below zero</span><button type="button" class="try" data-go="2,221" aria-label="Try it" title="Try it"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
+  <p>After the output 0, <code>SUB 15</code> subtracts 10 once more. The result would be −10, but the mini CPU knows no negative numbers – its range is 0 to 255. The <b>arithmetic logic unit</b> (ALU) reports <b>OVERFLOW</b>.</p>
+  <p>Register A then holds 246. The 8 bits “wrap around backwards”, like an odometer turned back below 000: 256 − 10 = 246.</p>
+  <p>Next step: the mini CPU resets everything – program counter, registers and output are back at 0 – and the countdown starts again with <code>ADD 14</code>.</p>
+  <p class="insight"><b>Key point</b>Real processors use exactly this wrap-around for negative numbers (two’s complement): there the bit pattern of 246 stands for −10.</p>
+  <h3 id="kap7-faq-en" class="faqh">Common question</h3>
+  <p class="faq"><b>Why doesn’t the countdown simply stop at 0?</b>That would need a conditional jump, such as “jump if A is zero”. The mini CPU only knows the unconditional <code>JMP</code>, which always jumps. The SAP-1 it is modelled on has no conditional jump either; only its successor SAP-2 adds instructions like <code>JZ</code> (jump if zero). Here the overflow plays the role of the end. <button type="button" class="try" data-go="2,213" aria-label="Try it" title="Try it"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></p>
+ </div>
+</section></div>
+<div class="grp"><h2 id="kap8" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">8 Programm 3: Zickzack +4/−2</span><span data-l="en">8 Program 3: Zigzag +4/−2</span></h2>
+<section class="doc steps">
+ <div class="lab" hidden>
+  <canvas class="emumirror" width="320" height="172" aria-label="Mini-CPU (dieselbe Emulation wie oben) / Mini CPU (the same emulation as above)"></canvas>
+  <div class="labbar"><button type="button" class="labNext"><span data-l="de">Nächster Schritt</span><span data-l="en">Next step</span></button><button type="button" class="labRun"><span data-l="de">Automatisch weiter</span><span data-l="en">Run on</span></button><button type="button" class="labSlow" data-s="slow" aria-pressed="false"><span data-l="de">Zeitlupe</span><span data-l="en">Slow motion</span></button></div>
+ </div>
+ <div data-l="de">
+  <p>Abwechselnd plus 4 und minus 2: Die Ausgabe zeigt 4, 2, 6, 4, 8, 6 … und steigt so pro Runde um 2. Neu gegenüber dem Countdown: zwei Datenzellen, zwei Ausgaben pro Runde und ein Sprung ganz an den Anfang.</p>
+  <p class="lead">Eine Schleife kann mehrere Rechnungen enthalten – die CPU arbeitet sie einfach der Reihe nach ab.</p>
   <pre>0  ADD 14    ; A = A + 4
 1  OUT       ; Ausgabe
 2  SUB 15    ; A = A - 2
@@ -638,66 +726,47 @@ F  10        ; Datenzelle</pre>
 4  JMP 0
 E  4         ; Datenzelle
 F  2         ; Datenzelle</pre>
-  <h4 id="kap7-3-1"><span class="no">01</span><span class="tt">Zwei Datenzellen</span><button type="button" class="try" data-go="3,19" aria-label="Ausprobieren" title="Ausprobieren"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h4>
-  <p><code>ADD 14</code> liest die 4 aus Zelle E, <code>SUB 15</code> die 2 aus Zelle F. Das <b>Adressregister</b> (MAR) springt also in jeder Runde zwischen 14 und 15 hin und her, und im Arbeitsspeicher (RAM) leuchtet abwechselnd die eine oder die andere Datenzelle.</p>
-  <p>Im <b>Rechenwerk</b> (ALU) wechseln sich „+“ und „−“ ab. Register B hält immer den Wert, der zuletzt aus dem Speicher geholt wurde: mal 4, mal 2.</p>
+  <h3 id="kap8-1"><span class="no">01</span><span class="tt">Plus vier</span><button type="button" class="try" data-go="3,5" aria-label="Ausprobieren" title="Ausprobieren"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
+  <p>Der erste Befehl ist <code>ADD 14</code> (addiere den Wert an Adresse 14). Nach Holen und Entschlüsseln geht der Operand 14 vom <b>Befehlsregister</b> (IR) in das <b>Adressregister</b> (MAR); im <b>Arbeitsspeicher</b> (RAM) leuchtet die Datenzelle E.</p>
+  <p>Dort steht die 4. Sie wandert über den Datenbus in Register B, und das <b>Rechenwerk</b> (ALU) rechnet 0 + 4. Register A zeigt jetzt 4.</p>
+  <p>Der Ablauf ist derselbe wie beim Countdown: drei Ausführungsschritte (T4–T6) für Adresse, Wert und Rechnung. Nur die Zahl in der Datenzelle ist eine andere – fast dasselbe Programm, ganz anderes Verhalten.</p>
+  <p class="insight"><b>Merke</b>Daten und Programm sind getrennt: Ändert man nur die Zahl in Zelle E, ändert sich die Schrittweite, ohne einen Befehl anzufassen.</p>
+  <h3 id="kap8-2"><span class="no">02</span><span class="tt">Erste Ausgabe</span><button type="button" class="try" data-go="3,13" aria-label="Ausprobieren" title="Ausprobieren"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
+  <p><code>OUT</code> kopiert Register A in das <b>Ausgaberegister</b> (OUT): Die große Ziffer zeigt 4, darunter <code>0000 0100</code>.</p>
+  <p>Vorher hat der <b>Befehlszähler</b> (PC) mit PC + 1 auf 01 weitergezählt. Danach zählt er auf 02 – dort wartet schon die Subtraktion.</p>
+  <p>Achte auf das Bitmuster: Jede Zahl hat genau eine Darstellung aus Nullen und Einsen. In <code>0000 0100</code> steht die 1 an der dritten Stelle von rechts, und die steht für 2² = 4.</p>
+  <p class="insight"><b>Merke</b>Jede Stelle im Bitmuster ist eine Zweierpotenz: 1, 2, 4, 8, 16, 32, 64, 128. Zählt man die Stellen mit einer 1 zusammen, erhält man die Zahl.</p>
+  <h3 id="kap8-3"><span class="no">03</span><span class="tt">Minus zwei</span><button type="button" class="try" data-go="3,19" aria-label="Ausprobieren" title="Ausprobieren"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
+  <p><code>SUB 15</code> (subtrahiere den Wert an Adresse 15) schickt die Adresse 15 in das <b>Adressregister</b> (MAR). Diesmal leuchtet im <b>Arbeitsspeicher</b> (RAM) die Zelle F, nicht E.</p>
+  <p>Die 2 wandert in Register B, das <b>Rechenwerk</b> (ALU) zeigt „−“ und rechnet 4 − 2 = 2.</p>
+  <p>Register B hält immer den Wert, der zuletzt aus dem Speicher geholt wurde: mal 4, mal 2. Es wird bei jedem Adressbefehl überschrieben – ein Arbeitsregister, das nichts dauerhaft aufbewahrt.</p>
   <p class="insight"><b>Merke</b>Das Adressregister zeigt bei jedem Speicherzugriff, welche Zelle gerade gemeint ist – für Befehle wie für Daten.</p>
-  <h4 id="kap7-3-2"><span class="no">02</span><span class="tt">Zurück zum Anfang</span><button type="button" class="try" data-go="3,33" aria-label="Ausprobieren" title="Ausprobieren"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h4>
-  <p>Die Schleife hat zwei <code>OUT</code>-Befehle, einen nach dem Plus und einen nach dem Minus. So erscheinen beide Zwischenergebnisse in der Ausgabe.</p>
-  <p><code>JMP 0</code> (springe zu Adresse 0) setzt den <b>Befehlszähler</b> (PC) auf 0. Anders als beim Countdown gehört der erste Befehl hier zur Schleife: Jede Runde beginnt wieder mit <code>ADD 14</code>.</p>
+  <h3 id="kap8-4"><span class="no">04</span><span class="tt">Zweite Ausgabe</span><button type="button" class="try" data-go="3,27" aria-label="Ausprobieren" title="Ausprobieren"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
+  <p>Der vierte Befehl ist noch einmal <code>OUT</code>: Das <b>Ausgaberegister</b> (OUT) zeigt jetzt 2.</p>
+  <p>Ein Programm darf denselben Befehl mehrmals enthalten. Hier steht <code>OUT</code> an Adresse 1 und an Adresse 3, damit beide Zwischenergebnisse sichtbar werden – nach dem Plus und nach dem Minus.</p>
+  <p>Ohne die zweite Ausgabe sähe man nur 4, 6, 8 … – die Subtraktion fände zwar statt, bliebe aber unsichtbar. Was ein Programm nach außen zeigt, hängt allein davon ab, wo <code>OUT</code> steht.</p>
+  <p class="insight"><b>Merke</b>Rechnen und Anzeigen sind getrennte Schritte. Die CPU zeigt nur, was ein OUT-Befehl ausdrücklich ausgibt.</p>
+  <h3 id="kap8-5"><span class="no">05</span><span class="tt">Zurück zum Anfang</span><button type="button" class="try" data-go="3,33" aria-label="Ausprobieren" title="Ausprobieren"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
+  <p><code>JMP 0</code> (springe zu Adresse 0) setzt den <b>Befehlszähler</b> (PC) auf 0, das Paket ist cyan. Statt PC + 1 folgt <b>JUMP</b>.</p>
+  <p>Anders als beim Countdown gehört hier der erste Befehl zur Schleife: Jede Runde beginnt wieder mit <code>ADD 14</code>. Eine Initialisierung gibt es nicht – A startet einfach bei 0.</p>
+  <p>Eine Runde hat fünf Befehle und 34 Schritte, das sind 17 Sekunden. Die beiden Adressbefehle brauchen je 8 Schritte, <code>OUT</code> und <code>JMP</code> je 6.</p>
   <p class="insight"><b>Merke</b>Wohin ein Sprung zeigt, bestimmt, welche Befehle sich wiederholen – und welche nur einmal am Anfang laufen.</p>
-  <h3 id="kap7-4"><span class="no">7.4</span><span class="tt">Das Programm aus dem Reel</span><button type="button" class="try" data-go="4,1" aria-label="Ausprobieren" title="Ausprobieren"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
-  <p>Zeile für Zeile das Programm aus dem Instagram-Video: Die Ausgabe zählt in Dreierschritten 8, 11, 14 … 254. Es kommt ganz ohne Datenzellen aus.</p>
-  <pre>0  LDA 5     ; A = 5
-1  LDB 3     ; B = 3
-2  ADD       ; A = A + B
-3  OUT       ; Ausgabe = A
-4  JMP 2</pre>
-  <h4 id="kap7-4-1"><span class="no">01</span><span class="tt">Zwei Register laden</span><button type="button" class="try" data-go="4,11" aria-label="Ausprobieren" title="Ausprobieren"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h4>
-  <p><code>LDA 5</code> und <code>LDB 3</code> (Load A, Load B) laden ihre Zahl direkt aus dem Operanden in Register A bzw. B. Der Wert wandert dabei vom <b>Befehlsregister</b> (IR) über den internen Bus, ohne Umweg über den Arbeitsspeicher.</p>
-  <p>Das geht nur mit kleinen Zahlen von 0 bis 15, weil der Operand 4 Bit hat. Dafür braucht jeder Ladebefehl nur einen Ausführungsschritt.</p>
-  <p class="insight"><b>Merke</b>Ein Wert, der im Befehl selbst steht, heißt <b>Direktwert</b> (englisch immediate). Er spart den Speicherzugriff.</p>
-  <h4 id="kap7-4-2"><span class="no">02</span><span class="tt">Addieren ohne Adresse</span><button type="button" class="try" data-go="4,17" aria-label="Ausprobieren" title="Ausprobieren"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h4>
-  <p><code>ADD</code> (Opcode <code>0011</code>) hat keinen Operanden: Es rechnet mit dem, was schon in A und B steht. Darum gibt es nur einen Ausführungsschritt (T4), und das <b>Adressregister</b> (MAR) bleibt unbeteiligt.</p>
-  <p>B behält die 3 für immer, A wächst in jeder Runde um 3. <code>JMP 2</code> springt zurück zu <code>ADD</code>, die beiden Ladebefehle laufen nur einmal.</p>
-  <p class="insight"><b>Merke</b>Vergleiche mit <code>ADD 15</code> aus den Zweierpotenzen: drei Ausführungsschritte statt einem, weil der Wert dort erst aus dem Speicher geholt werden muss.</p>
-  <h4 id="kap7-4-3"><span class="no">03</span><span class="tt">Überlauf bei 257</span><button type="button" class="try" data-go="4,1511" aria-label="Ausprobieren" title="Ausprobieren"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h4>
-  <p>Nach 254 wäre 257 dran, das passt nicht in 8 Bit. Das <b>Rechenwerk</b> (ALU) meldet <b>OVERFLOW</b> (Überlauf), A wird zu 257 − 256 = 1, und das Programm beginnt von vorn.</p>
-  <p>Bis dahin vergehen über 80 Runden, gut zwölf Minuten. Der Play-Knopf spult direkt dorthin.</p>
-  <p class="insight"><b>Merke</b>Ein Überlauf ist kein Rechenfehler, sondern eine Grenze der Breite: Mit 16 Bit ginge es bis 65 535.</p>
+  <h3 id="kap8-6"><span class="no">06</span><span class="tt">Zweite Runde</span><button type="button" class="try" data-go="3,39" aria-label="Ausprobieren" title="Ausprobieren"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
+  <p>Wieder <code>ADD 14</code>: Adresse 14 in das <b>Adressregister</b> (MAR), die 4 in Register B. Aber diesmal steht in Register A schon 2, vom Ende der ersten Runde.</p>
+  <p>Das <b>Rechenwerk</b> (ALU) rechnet 2 + 4 = 6. Danach folgen die Ausgaben 6 und 4, in der dritten Runde 8 und 6.</p>
+  <p>Pro Runde +4 − 2 = +2: Die Ausgabe springt hin und her, steigt aber insgesamt langsam an. Register A ist das Gedächtnis des Programms – es trägt das Ergebnis von einer Runde in die nächste.</p>
+  <p class="insight"><b>Merke</b>Eine Schleife wiederholt dieselben Befehle, aber nicht dieselben Werte: Was sich ändert, steckt in den Registern.</p>
+  <h3 id="kap8-7"><span class="no">07</span><span class="tt">Überlauf nach 36 Minuten</span><button type="button" class="try" data-go="3,4291" aria-label="Ausprobieren" title="Ausprobieren"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
+  <p>In Runde 127 steht 252 in A. <code>ADD 14</code> ergibt 256, das passt nicht in 8 Bit. Das <b>Rechenwerk</b> (ALU) meldet <b>OVERFLOW</b> (Überlauf), A wird 256 − 256 = 0.</p>
+  <p>Danach setzt die Mini-CPU alles zurück und beginnt von vorn. Bei 34 Schritten zu je 500 ms pro Runde dauert das rund 36 Minuten – der Play-Knopf spult direkt dorthin.</p>
+  <p>Der Überlauf passiert beim Plus, nicht beim Minus. Die höchste Ausgabe ist 254 in Runde 126; danach zieht <code>SUB 15</code> noch 2 ab, und erst das nächste Plus läuft über.</p>
+  <p class="insight"><b>Merke</b>Je kleiner der Zuwachs pro Runde, desto länger dauert es bis zum Überlauf – die Grenze von 255 bleibt dieselbe.</p>
+  <h3 id="kap8-faq" class="faqh">Häufige Frage</h3>
+  <p class="faq"><b>Warum stehen 4 und 2 im Speicher und nicht direkt im Befehl?</b>Die Mini-CPU kennt Direktwerte nur beim Laden (<code>LDA</code>, <code>LDB</code>), nicht beim Rechnen: <code>ADD</code> und <code>SUB</code> mit Operand holen den Wert immer aus dem Speicher. Mit <code>LDB 4</code> und <code>ADD</code> ginge es auch, kostet aber einen Befehl mehr pro Rechnung. Der Befehlssatz ist bewusst klein, denn jeder neue Befehl braucht einen eigenen Opcode und eigene Schritte im Steuerwerk. <button type="button" class="try" data-go="3,6" aria-label="Ausprobieren" title="Ausprobieren"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></p>
  </div>
  <div data-l="en">
-  <p>Four programs are ready in memory, and each shows something different. The play button next to the name starts the program in single step; the buttons at the lessons jump to the matching point. On the board, a double-click on BOOT or serial <kbd>1</kbd>–<kbd>4</kbd> switches the program.</p>
-  <h3 id="kap7-1-en"><span class="no">7.1</span><span class="tt">Powers of two (default)</span><button type="button" class="try" data-go="1,1" aria-label="Try it" title="Try it"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
-  <p>The default program doubles A every round and outputs the result: 1, 2, 4 … 128. In the bit pattern of the output a single 1 moves to the left (<code>0000 0001</code>, <code>0000 0010</code>, <code>0000 0100</code> …) – in binary, doubling means shifting all bits one place to the left. 128 + 128 no longer fits into 8 bits, so OVERFLOW follows and the program restarts. Every instruction of this program is explained step by step in chapter 6.</p>
-  <pre>0  LDA 1     ; A = 1
-1  OUT       ; output
-2  STA 15    ; RAM[15] = A
-3  ADD 15    ; B = RAM[15], A = A + B  → A doubles
-4  JMP 1
-F  0         ; data cell</pre>
-  <h3 id="kap7-2-en"><span class="no">7.2</span><span class="tt">Countdown</span><button type="button" class="try" data-go="2,1" aria-label="Try it" title="Try it"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
-  <p>Counts down from 100 to 0 in steps of ten; one round takes almost two minutes. New compared with the powers of two: a start value from memory, subtraction and an overflow below zero.</p>
-  <pre>0  ADD 14    ; A = 0 + 100
-1  OUT       ; output
-2  SUB 15    ; A = A - 10
-3  JMP 1
-E  100       ; data cell
-F  10        ; data cell</pre>
-  <h4 id="kap7-2-1-en"><span class="no">01</span><span class="tt">Start value from memory</span><button type="button" class="try" data-go="2,5" aria-label="Try it" title="Try it"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h4>
-  <p>Register A starts at 0. <code>LDA 100</code> is not possible: the instruction only has room for a 4-bit operand, i.e. 15 at most. That is why 100 sits in data cell E (hexadecimal for 14), and the program starts with <code>ADD 14</code> (add the value at address 14).</p>
-  <p>Watch the <b>memory address register</b> (MAR): it receives the address 14, then 100 travels over the data bus into register B, and the <b>arithmetic logic unit</b> (ALU) calculates 0 + 100. From now on A holds 100.</p>
-  <p class="insight"><b>Key point</b>Numbers above 15 always come from memory – the instruction itself only has 4 bits to spare.</p>
-  <h4 id="kap7-2-2-en"><span class="no">02</span><span class="tt">Subtract</span><button type="button" class="try" data-go="2,19" aria-label="Try it" title="Try it"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h4>
-  <p><code>SUB 15</code> (subtract the value at address 15) fetches the 10 from cell F into register B. In the third execute step (T6) the arithmetic logic unit (ALU) calculates A − B and now shows “−” instead of “+”.</p>
-  <p>Then <code>JMP 1</code> jumps back to <code>OUT</code>: the output shows 100, 90, 80 … 10, 0. The loop consists of just three instructions; <code>ADD 14</code> only runs once at the start.</p>
-  <p class="insight"><b>Key point</b>Which calculation the ALU performs is decided by the <b>control unit</b> (CU) from the opcode: <code>0111</code> means add, <code>1000</code> subtract.</p>
-  <h4 id="kap7-2-3-en"><span class="no">03</span><span class="tt">Below zero</span><button type="button" class="try" data-go="2,221" aria-label="Try it" title="Try it"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h4>
-  <p>After 0 the next result would be −10. The mini CPU knows no negative numbers; its range is 0 to 255: the arithmetic logic unit (ALU) reports <b>OVERFLOW</b>, and the program starts over.</p>
-  <p>Register A then holds 246. The 8 bits “wrap around backwards”, like an odometer turned back below 000: 256 − 10 = 246.</p>
-  <p class="insight"><b>Key point</b>Real processors use exactly this wrap-around for negative numbers (two’s complement): there the bit pattern of 246 stands for −10.</p>
-  <h3 id="kap7-3-en"><span class="no">7.3</span><span class="tt">Zigzag +4/−2</span><button type="button" class="try" data-go="3,1" aria-label="Try it" title="Try it"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
-  <p>Alternately plus 4 and minus 2: the output shows 4, 2, 6, 4, 8, 6 … and so rises by 2 per round. Only after about 36 minutes does it reach 255 and overflow.</p>
+  <p>Alternately plus 4 and minus 2: the output shows 4, 2, 6, 4, 8, 6 … and so rises by 2 per round. New compared with the countdown: two data cells, two outputs per round and a jump right back to the start.</p>
+  <p class="lead">A loop can contain several calculations – the CPU simply works through them in order.</p>
   <pre>0  ADD 14    ; A = A + 4
 1  OUT       ; output
 2  SUB 15    ; A = A - 2
@@ -705,38 +774,147 @@ F  10        ; data cell</pre>
 4  JMP 0
 E  4         ; data cell
 F  2         ; data cell</pre>
-  <h4 id="kap7-3-1-en"><span class="no">01</span><span class="tt">Two data cells</span><button type="button" class="try" data-go="3,19" aria-label="Try it" title="Try it"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h4>
-  <p><code>ADD 14</code> reads the 4 from cell E, <code>SUB 15</code> the 2 from cell F. So the <b>memory address register</b> (MAR) switches between 14 and 15 every round, and in memory (RAM) one data cell or the other lights up in turn.</p>
-  <p>In the <b>arithmetic logic unit</b> (ALU) “+” and “−” alternate. Register B always holds the value last fetched from memory: sometimes 4, sometimes 2.</p>
+  <h3 id="kap8-1-en"><span class="no">01</span><span class="tt">Plus four</span><button type="button" class="try" data-go="3,5" aria-label="Try it" title="Try it"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
+  <p>The first instruction is <code>ADD 14</code> (add the value at address 14). After fetch and decode, the operand 14 goes from the <b>instruction register</b> (IR) into the <b>memory address register</b> (MAR); in <b>memory</b> (RAM) data cell E lights up.</p>
+  <p>It holds the 4. It travels over the data bus into register B, and the <b>arithmetic logic unit</b> (ALU) calculates 0 + 4. Register A now shows 4.</p>
+  <p>The sequence is the same as in the countdown: three execute steps (T4–T6) for address, value and calculation. Only the number in the data cell differs – almost the same program, completely different behaviour.</p>
+  <p class="insight"><b>Key point</b>Data and program are separate: change only the number in cell E and the step size changes without touching a single instruction.</p>
+  <h3 id="kap8-2-en"><span class="no">02</span><span class="tt">First output</span><button type="button" class="try" data-go="3,13" aria-label="Try it" title="Try it"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
+  <p><code>OUT</code> copies register A into the <b>output register</b> (OUT): the large digit shows 4, with <code>0000 0100</code> below.</p>
+  <p>Before that the <b>program counter</b> (PC) moved on to 01 with PC + 1. Afterwards it moves on to 02 – where the subtraction is waiting.</p>
+  <p>Look at the bit pattern: every number has exactly one representation in zeros and ones. In <code>0000 0100</code> the 1 is in the third place from the right, which stands for 2² = 4.</p>
+  <p class="insight"><b>Key point</b>Every place in the bit pattern is a power of two: 1, 2, 4, 8, 16, 32, 64, 128. Add up the places holding a 1 and you get the number.</p>
+  <h3 id="kap8-3-en"><span class="no">03</span><span class="tt">Minus two</span><button type="button" class="try" data-go="3,19" aria-label="Try it" title="Try it"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
+  <p><code>SUB 15</code> (subtract the value at address 15) sends address 15 into the <b>memory address register</b> (MAR). This time cell F lights up in <b>memory</b> (RAM), not E.</p>
+  <p>The 2 travels into register B; the <b>arithmetic logic unit</b> (ALU) shows “−” and calculates 4 − 2 = 2.</p>
+  <p>Register B always holds the value last fetched from memory: sometimes 4, sometimes 2. It is overwritten by every address instruction – a working register that keeps nothing for long.</p>
   <p class="insight"><b>Key point</b>With every memory access, the memory address register shows which cell is meant – for instructions as well as for data.</p>
-  <h4 id="kap7-3-2-en"><span class="no">02</span><span class="tt">Back to the start</span><button type="button" class="try" data-go="3,33" aria-label="Try it" title="Try it"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h4>
-  <p>The loop has two <code>OUT</code> instructions, one after the plus and one after the minus. That way both intermediate results appear in the output.</p>
-  <p><code>JMP 0</code> (jump to address 0) sets the <b>program counter</b> (PC) to 0. Unlike the countdown, the first instruction is part of the loop here: every round starts again with <code>ADD 14</code>.</p>
+  <h3 id="kap8-4-en"><span class="no">04</span><span class="tt">Second output</span><button type="button" class="try" data-go="3,27" aria-label="Try it" title="Try it"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
+  <p>The fourth instruction is <code>OUT</code> once more: the <b>output register</b> (OUT) now shows 2.</p>
+  <p>A program may contain the same instruction several times. Here <code>OUT</code> sits at address 1 and at address 3, so that both intermediate results become visible – after the plus and after the minus.</p>
+  <p>Without the second output you would only see 4, 6, 8 … – the subtraction would still happen but stay invisible. What a program shows depends solely on where <code>OUT</code> is placed.</p>
+  <p class="insight"><b>Key point</b>Calculating and displaying are separate steps. The CPU only shows what an OUT instruction explicitly outputs.</p>
+  <h3 id="kap8-5-en"><span class="no">05</span><span class="tt">Back to the start</span><button type="button" class="try" data-go="3,33" aria-label="Try it" title="Try it"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
+  <p><code>JMP 0</code> (jump to address 0) sets the <b>program counter</b> (PC) to 0; the packet is cyan. Instead of PC + 1 comes <b>JUMP</b>.</p>
+  <p>Unlike the countdown, the first instruction belongs to the loop here: every round starts again with <code>ADD 14</code>. There is no initialisation – A simply starts at 0.</p>
+  <p>A round has five instructions and 34 steps, i.e. 17 seconds. The two address instructions take 8 steps each, <code>OUT</code> and <code>JMP</code> 6 each.</p>
   <p class="insight"><b>Key point</b>Where a jump points decides which instructions repeat – and which run only once at the start.</p>
-  <h3 id="kap7-4-en"><span class="no">7.4</span><span class="tt">The program from the reel</span><button type="button" class="try" data-go="4,1" aria-label="Try it" title="Try it"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
-  <p>Line by line the program from the Instagram video: the output counts in steps of three, 8, 11, 14 … 254. It needs no data cells at all.</p>
+  <h3 id="kap8-6-en"><span class="no">06</span><span class="tt">Second round</span><button type="button" class="try" data-go="3,39" aria-label="Try it" title="Try it"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
+  <p><code>ADD 14</code> again: address 14 into the <b>memory address register</b> (MAR), the 4 into register B. But this time register A already holds 2, from the end of the first round.</p>
+  <p>The <b>arithmetic logic unit</b> (ALU) calculates 2 + 4 = 6. The outputs 6 and 4 follow, and in the third round 8 and 6.</p>
+  <p>Per round +4 − 2 = +2: the output jumps back and forth but slowly rises overall. Register A is the program’s memory – it carries the result from one round to the next.</p>
+  <p class="insight"><b>Key point</b>A loop repeats the same instructions, but not the same values: whatever changes lives in the registers.</p>
+  <h3 id="kap8-7-en"><span class="no">07</span><span class="tt">Overflow after 36 minutes</span><button type="button" class="try" data-go="3,4291" aria-label="Try it" title="Try it"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
+  <p>In round 127, A holds 252. <code>ADD 14</code> gives 256, which does not fit into 8 bits. The <b>arithmetic logic unit</b> (ALU) reports <b>OVERFLOW</b>, and A becomes 256 − 256 = 0.</p>
+  <p>The mini CPU then resets everything and starts again. At 34 steps of 500 ms per round, that takes about 36 minutes – the play button fast-forwards straight to it.</p>
+  <p>The overflow happens at the plus, not the minus. The highest output is 254 in round 126; then <code>SUB 15</code> takes away 2 more, and only the next plus overflows.</p>
+  <p class="insight"><b>Key point</b>The smaller the gain per round, the longer it takes until the overflow – the limit of 255 stays the same.</p>
+  <h3 id="kap8-faq-en" class="faqh">Common question</h3>
+  <p class="faq"><b>Why are 4 and 2 stored in memory rather than in the instruction?</b>The mini CPU only has immediate values for loading (<code>LDA</code>, <code>LDB</code>), not for calculating: <code>ADD</code> and <code>SUB</code> with an operand always fetch the value from memory. <code>LDB 4</code> plus <code>ADD</code> would work too, but costs one more instruction per calculation. The instruction set is deliberately small, because every new instruction needs its own opcode and its own steps in the control unit. <button type="button" class="try" data-go="3,6" aria-label="Try it" title="Try it"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></p>
+ </div>
+</section></div>
+<div class="grp"><h2 id="kap9" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">9 Programm 4: Das Programm aus dem Reel</span><span data-l="en">9 Program 4: The program from the reel</span></h2>
+<section class="doc steps">
+ <div class="lab" hidden>
+  <canvas class="emumirror" width="320" height="172" aria-label="Mini-CPU (dieselbe Emulation wie oben) / Mini CPU (the same emulation as above)"></canvas>
+  <div class="labbar"><button type="button" class="labNext"><span data-l="de">Nächster Schritt</span><span data-l="en">Next step</span></button><button type="button" class="labRun"><span data-l="de">Automatisch weiter</span><span data-l="en">Run on</span></button><button type="button" class="labSlow" data-s="slow" aria-pressed="false"><span data-l="de">Zeitlupe</span><span data-l="en">Slow motion</span></button></div>
+ </div>
+ <div data-l="de">
+  <p>Zeile für Zeile das Programm aus dem Instagram-Video, das die Idee zu diesem Projekt gab: Die Ausgabe zählt in Dreierschritten 8, 11, 14 … 254. Es kommt ganz ohne Datenzellen aus, alle Zahlen stehen direkt in den Befehlen.</p>
+  <p class="lead">Kleine Zahlen dürfen im Befehl selbst stehen – das spart den Weg über den Speicher.</p>
+  <pre>0  LDA 5     ; A = 5
+1  LDB 3     ; B = 3
+2  ADD       ; A = A + B
+3  OUT       ; Ausgabe = A
+4  JMP 2</pre>
+  <h3 id="kap9-1"><span class="no">01</span><span class="tt">Direktwert laden</span><button type="button" class="try" data-go="4,3" aria-label="Ausprobieren" title="Ausprobieren"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
+  <p>Der erste Befehl ist <code>LDA 5</code> (Load A: lade 5 in Register A). Beim Holen (FETCH) wandert er über den <b>Datenbus</b> (DATA) in das <b>Befehlsregister</b> (IR) und steht dort als <code>0001 0101</code>: Opcode <code>0001</code> für LDA, Operand <code>0101</code> = 5.</p>
+  <p>Nach dem Entschlüsseln im <b>Steuerwerk</b> (CU) folgt ein einziger Ausführungsschritt (T4): Die 5 geht vom Befehlsregister über den internen Bus direkt in <b>Register A</b>.</p>
+  <p>Das <b>Adressregister</b> (MAR) wird dabei nur zum Holen des Befehls gebraucht, nicht für die Daten. Die Zahl reist im Befehl mit.</p>
+  <p class="insight"><b>Merke</b>Ein Wert, der im Befehl selbst steht, heißt Direktwert (englisch immediate). Er spart den Speicherzugriff.</p>
+  <h3 id="kap9-2"><span class="no">02</span><span class="tt">Zweites Register</span><button type="button" class="try" data-go="4,11" aria-label="Ausprobieren" title="Ausprobieren"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
+  <p><code>LDB 3</code> (Load B) funktioniert genauso, nur mit Register B als Ziel: Opcode <code>0010</code>, Operand <code>0011</code>. B zeigt jetzt 3.</p>
+  <p>In den anderen Programmen diente B nur als Zwischenspeicher für Werte aus dem <b>Arbeitsspeicher</b> (RAM). Hier wird es gezielt geladen und behält die 3 bis zum Ende.</p>
+  <p>Direktwerte haben eine Grenze: Der Operand hat 4 Bit, also gehen nur Zahlen von 0 bis 15. Für die 100 im Countdown reicht das nicht.</p>
+  <p class="insight"><b>Merke</b>Zwei Ladebefehle, zwei Register: Jetzt liegen beide Zahlen bereit, mit denen das Rechenwerk arbeitet.</p>
+  <h3 id="kap9-3"><span class="no">03</span><span class="tt">Addieren ohne Adresse</span><button type="button" class="try" data-go="4,16" aria-label="Ausprobieren" title="Ausprobieren"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
+  <p><code>ADD</code> (Opcode <code>0011</code>) hat keinen Operanden, im <b>Befehlsregister</b> (IR) steht <code>0011 0000</code>. Beim Entschlüsseln (DECODE) tippt das <b>Steuerwerk</b> (CU) die Operation <code>A = A + B</code>.</p>
+  <p>Nächster Schritt – T4: A und B schicken ihre Werte in das <b>Rechenwerk</b> (ALU). Es zeigt „+“, und das Ergebnis 8 geht grün zurück nach A.</p>
+  <p>Nur ein Ausführungsschritt statt drei wie bei <code>ADD 15</code> in den Zweierpotenzen: Der Wert muss nicht erst aus dem Speicher geholt werden, er liegt schon in B.</p>
+  <p class="insight"><b>Merke</b>Rechnen mit Registern ist schneller als Rechnen mit dem Speicher. Darum halten echte Prozessoren häufig benutzte Werte in Registern.</p>
+  <h3 id="kap9-4"><span class="no">04</span><span class="tt">Ausgabe</span><button type="button" class="try" data-go="4,23" aria-label="Ausprobieren" title="Ausprobieren"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
+  <p><code>OUT</code> kopiert Register A in das <b>Ausgaberegister</b> (OUT): Die große Ziffer zeigt 8, darunter <code>0000 1000</code>.</p>
+  <p>Das Paket ist gelb, in der Farbe des Ausgaberegisters. Jeder Baustein hat seine feste Farbe – Speicher, Adressregister und Ausgabe gelb, Befehlszähler cyan, Register violett –, und wer gerade nichts tut, ist abgedunkelt.</p>
+  <p>Danach zählt der <b>Befehlszähler</b> (PC) mit PC + 1 auf 04 weiter. Dort steht der Sprung.</p>
+  <p class="insight"><b>Merke</b>Das Ausgaberegister behält seinen Wert, bis der nächste OUT-Befehl kommt.</p>
+  <h3 id="kap9-5"><span class="no">05</span><span class="tt">Sprung zu ADD</span><button type="button" class="try" data-go="4,29" aria-label="Ausprobieren" title="Ausprobieren"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
+  <p><code>JMP 2</code> (springe zu Adresse 2) schreibt die 2 in den <b>Befehlszähler</b> (PC). Statt PC + 1 folgt <b>JUMP</b>, mit einem Schild über dem PC.</p>
+  <p>Die beiden Ladebefehle an Adresse 0 und 1 laufen also nur einmal. Die Schleife besteht aus <code>ADD</code>, <code>OUT</code> und <code>JMP 2</code> – drei Befehle, 18 Schritte, 9 Sekunden pro Runde.</p>
+  <p>Das ist dieselbe Idee wie beim Countdown: Initialisierung vor der Schleife. Hier geben zwei Befehle den Registern A und B ihre Startwerte.</p>
+  <p class="insight"><b>Merke</b>Ein Sprung ist nichts anderes als ein neuer Wert im Befehlszähler.</p>
+  <h3 id="kap9-6"><span class="no">06</span><span class="tt">Zweite Runde</span><button type="button" class="try" data-go="4,35" aria-label="Ausprobieren" title="Ausprobieren"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
+  <p>Wieder <code>ADD</code>: Register A hat jetzt 8, Register B noch immer 3. Das <b>Rechenwerk</b> (ALU) rechnet 8 + 3 = 11.</p>
+  <p>B wird nie überschrieben, also kommt in jeder Runde genau 3 dazu: 8, 11, 14, 17 … Die Ausgabe zählt in Dreierschritten.</p>
+  <p>Um das Programm zu verstehen, reicht es, die Register zu verfolgen: A ist der Zähler, B die Schrittweite. Mit <code>LDB 1</code> würde das Programm in Einerschritten zählen.</p>
+  <p class="insight"><b>Merke</b>Gleiche Befehle, andere Startwerte – anderes Verhalten. Die Befehle legen fest, wie gerechnet wird, die Werte, womit.</p>
+  <h3 id="kap9-7"><span class="no">07</span><span class="tt">Überlauf bei 257</span><button type="button" class="try" data-go="4,1511" aria-label="Ausprobieren" title="Ausprobieren"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
+  <p>Nach 254 wäre 257 dran, das passt nicht in 8 Bit. Das <b>Rechenwerk</b> (ALU) meldet <b>OVERFLOW</b> (Überlauf), A wird zu 257 − 256 = 1.</p>
+  <p>Danach setzt die Mini-CPU alles zurück und beginnt mit <code>LDA 5</code> von vorn. Bis dahin vergehen 83 Runden, gut zwölf Minuten – der Play-Knopf spult direkt dorthin.</p>
+  <p>Ein Überlauf ist kein Rechenfehler, sondern eine Grenze der Breite: Mit 16 Bit ginge es bis 65 535, mit 32 Bit bis gut vier Milliarden.</p>
+  <p class="insight"><b>Merke</b>Jedes Register hat eine feste Breite. Was darüber hinausgeht, geht verloren – oder wird, wie hier, als Überlauf gemeldet.</p>
+  <h3 id="kap9-faq" class="faqh">Häufige Frage</h3>
+  <p class="faq"><b>Warum zählt der Befehlszähler erst am Ende hoch?</b>So zeigt es das Instagram-Video, und so läuft es hier im Standard (Reel-Modus). Im echten SAP-1 zählt der Befehlszähler schon in T2 hoch, direkt nachdem er seine Adresse abgegeben hat – während der Befehl noch geholt wird. Ein Sprung überschreibt den erhöhten Wert dann einfach. Am Board schaltet Serial <kbd>M</kbd> zwischen beiden Abläufen um; die Webseite zeigt nur den Reel-Modus. <button type="button" class="try" data-go="4,18" aria-label="Ausprobieren" title="Ausprobieren"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></p>
+ </div>
+ <div data-l="en">
+  <p>Line by line the program from the Instagram video that inspired this project: the output counts in steps of three, 8, 11, 14 … 254. It needs no data cells at all; every number sits directly in the instructions.</p>
+  <p class="lead">Small numbers may sit in the instruction itself – which saves the trip through memory.</p>
   <pre>0  LDA 5     ; A = 5
 1  LDB 3     ; B = 3
 2  ADD       ; A = A + B
 3  OUT       ; output = A
 4  JMP 2</pre>
-  <h4 id="kap7-4-1-en"><span class="no">01</span><span class="tt">Load two registers</span><button type="button" class="try" data-go="4,11" aria-label="Try it" title="Try it"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h4>
-  <p><code>LDA 5</code> and <code>LDB 3</code> (load A, load B) load their number straight from the operand into register A or B. The value travels from the <b>instruction register</b> (IR) over the internal bus, without a detour through memory.</p>
-  <p>This only works with small numbers from 0 to 15, because the operand has 4 bits. In return each load needs just one execute step.</p>
-  <p class="insight"><b>Key point</b>A value that sits in the instruction itself is called an <b>immediate</b> value. It saves the memory access.</p>
-  <h4 id="kap7-4-2-en"><span class="no">02</span><span class="tt">Add without an address</span><button type="button" class="try" data-go="4,17" aria-label="Try it" title="Try it"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h4>
-  <p><code>ADD</code> (opcode <code>0011</code>) has no operand: it calculates with whatever is already in A and B. That is why there is only one execute step (T4), and the <b>memory address register</b> (MAR) is not involved.</p>
-  <p>B keeps the 3 forever, A grows by 3 every round. <code>JMP 2</code> jumps back to <code>ADD</code>; the two loads only run once.</p>
-  <p class="insight"><b>Key point</b>Compare with <code>ADD 15</code> from the powers of two: three execute steps instead of one, because there the value first has to be fetched from memory.</p>
-  <h4 id="kap7-4-3-en"><span class="no">03</span><span class="tt">Overflow at 257</span><button type="button" class="try" data-go="4,1511" aria-label="Try it" title="Try it"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h4>
-  <p>After 254 would come 257, which does not fit into 8 bits. The <b>arithmetic logic unit</b> (ALU) reports <b>OVERFLOW</b>, A becomes 257 − 256 = 1, and the program starts over.</p>
-  <p>It takes more than 80 rounds to get there, a good twelve minutes. The play button fast-forwards straight to it.</p>
-  <p class="insight"><b>Key point</b>An overflow is not a calculation error but a limit of the width: with 16 bits it would go up to 65,535.</p>
+  <h3 id="kap9-1-en"><span class="no">01</span><span class="tt">Load an immediate</span><button type="button" class="try" data-go="4,3" aria-label="Try it" title="Try it"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
+  <p>The first instruction is <code>LDA 5</code> (load 5 into register A). During fetch it travels over the <b>data bus</b> (DATA) into the <b>instruction register</b> (IR) and appears there as <code>0001 0101</code>: opcode <code>0001</code> for LDA, operand <code>0101</code> = 5.</p>
+  <p>After decoding in the <b>control unit</b> (CU) comes a single execute step (T4): the 5 goes from the instruction register over the internal bus straight into <b>register A</b>.</p>
+  <p>The <b>memory address register</b> (MAR) is only needed to fetch the instruction, not for the data. The number travels along inside the instruction.</p>
+  <p class="insight"><b>Key point</b>A value that sits in the instruction itself is called an immediate. It saves the memory access.</p>
+  <h3 id="kap9-2-en"><span class="no">02</span><span class="tt">Second register</span><button type="button" class="try" data-go="4,11" aria-label="Try it" title="Try it"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
+  <p><code>LDB 3</code> (load B) works the same way, just with register B as the target: opcode <code>0010</code>, operand <code>0011</code>. B now shows 3.</p>
+  <p>In the other programs, B only served as a buffer for values from <b>memory</b> (RAM). Here it is loaded on purpose and keeps the 3 until the end.</p>
+  <p>Immediates have a limit: the operand has 4 bits, so only numbers from 0 to 15 are possible. That is not enough for the 100 in the countdown.</p>
+  <p class="insight"><b>Key point</b>Two loads, two registers: now both numbers the arithmetic logic unit works with are ready.</p>
+  <h3 id="kap9-3-en"><span class="no">03</span><span class="tt">Add without an address</span><button type="button" class="try" data-go="4,16" aria-label="Try it" title="Try it"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
+  <p><code>ADD</code> (opcode <code>0011</code>) has no operand; the <b>instruction register</b> (IR) holds <code>0011 0000</code>. While decoding, the <b>control unit</b> (CU) types the operation <code>A = A + B</code>.</p>
+  <p>Next step – T4: A and B send their values into the <b>arithmetic logic unit</b> (ALU). It shows “+”, and the result 8 goes back to A in green.</p>
+  <p>Just one execute step instead of three as with <code>ADD 15</code> in the powers of two: the value need not be fetched from memory first, it is already in B.</p>
+  <p class="insight"><b>Key point</b>Calculating with registers is faster than calculating with memory. That is why real processors keep frequently used values in registers.</p>
+  <h3 id="kap9-4-en"><span class="no">04</span><span class="tt">Output</span><button type="button" class="try" data-go="4,23" aria-label="Try it" title="Try it"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
+  <p><code>OUT</code> copies register A into the <b>output register</b> (OUT): the large digit shows 8, with <code>0000 1000</code> below.</p>
+  <p>The packet is yellow, the colour of the output register. Every building block has its fixed colour – memory, memory address register and output yellow, program counter cyan, registers violet – and whatever is idle is dimmed.</p>
+  <p>Then the <b>program counter</b> (PC) moves on to 04 with PC + 1. That is where the jump is.</p>
+  <p class="insight"><b>Key point</b>The output register keeps its value until the next OUT instruction.</p>
+  <h3 id="kap9-5-en"><span class="no">05</span><span class="tt">Jump to ADD</span><button type="button" class="try" data-go="4,29" aria-label="Try it" title="Try it"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
+  <p><code>JMP 2</code> (jump to address 2) writes 2 into the <b>program counter</b> (PC). Instead of PC + 1 comes <b>JUMP</b>, with a sign above the PC.</p>
+  <p>So the two loads at addresses 0 and 1 run only once. The loop consists of <code>ADD</code>, <code>OUT</code> and <code>JMP 2</code> – three instructions, 18 steps, 9 seconds per round.</p>
+  <p>It is the same idea as in the countdown: initialisation before the loop. Here two instructions give registers A and B their start values.</p>
+  <p class="insight"><b>Key point</b>A jump is nothing more than a new value in the program counter.</p>
+  <h3 id="kap9-6-en"><span class="no">06</span><span class="tt">Second round</span><button type="button" class="try" data-go="4,35" aria-label="Try it" title="Try it"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
+  <p><code>ADD</code> again: register A now holds 8, register B still 3. The <b>arithmetic logic unit</b> (ALU) calculates 8 + 3 = 11.</p>
+  <p>B is never overwritten, so exactly 3 is added every round: 8, 11, 14, 17 … The output counts in steps of three.</p>
+  <p>To understand the program, it is enough to follow the registers: A is the counter, B the step size. With <code>LDB 1</code> the program would count in ones.</p>
+  <p class="insight"><b>Key point</b>Same instructions, different start values – different behaviour. The instructions define how to calculate, the values what with.</p>
+  <h3 id="kap9-7-en"><span class="no">07</span><span class="tt">Overflow at 257</span><button type="button" class="try" data-go="4,1511" aria-label="Try it" title="Try it"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></h3>
+  <p>After 254 would come 257, which does not fit into 8 bits. The <b>arithmetic logic unit</b> (ALU) reports <b>OVERFLOW</b>, and A becomes 257 − 256 = 1.</p>
+  <p>The mini CPU then resets everything and starts again with <code>LDA 5</code>. It takes 83 rounds, a good twelve minutes, to get there – the play button fast-forwards straight to it.</p>
+  <p>An overflow is not a calculation error but a limit of the width: with 16 bits it would go up to 65,535, with 32 bits to over four billion.</p>
+  <p class="insight"><b>Key point</b>Every register has a fixed width. Whatever goes beyond it is lost – or, as here, reported as an overflow.</p>
+  <h3 id="kap9-faq-en" class="faqh">Common question</h3>
+  <p class="faq"><b>Why does the program counter only count up at the end?</b>That is how the Instagram video shows it, and that is the default here (reel mode). In the real SAP-1 the program counter already counts up in T2, right after handing over its address – while the instruction is still being fetched. A jump then simply overwrites the increased value. On the board, serial <kbd>M</kbd> switches between the two sequences; the web page only shows reel mode. <button type="button" class="try" data-go="4,18" aria-label="Try it" title="Try it"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button></p>
  </div>
 </section></div>
 
 
-<div class="grp"><h2 id="kap8" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">8 Herkunft und Lizenzen</span><span data-l="en">8 Origin and licences</span></h2>
+<div class="grp"><h2 id="kap10" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">10 Herkunft und Lizenzen</span><span data-l="en">10 Origin and licences</span></h2>
 <section class="doc">
  <div data-l="de">
   <h3>7.1 Lizenz</h3>
