@@ -8,7 +8,7 @@ beim Kompilieren selbst anhand des Zielchips bzw. Arduino-Boards (`board.h`):
 - **Waveshare ESP32-C6-LCD-1.47** (USB-C) – Display dieses Exemplars defekt
 - **LILYGO T-Display-S3** (USB-C, 1,9" ST7789 170×320 am 8-Bit-Parallelbus, keine RGB-LED) –
   gleicher Chip wie der Waveshare-S3, darum eigenes Arduino-Board `esp32:esp32:lilygo_t_display_s3`
-  (setzt `ARDUINO_LILYGO_T_DISPLAY_S3`, wird in `board.h` zuerst geprüft). **Noch nicht am Gerät getestet.**
+  (setzt `ARDUINO_LILYGO_T_DISPLAY_S3`, wird in `board.h` zuerst geprüft). **Am Gerät getestet, läuft** (vom Nutzer bestätigt am 2026-12-25).
 
 Vorbild: [Instagram-Reel von robochacha.pk](https://www.instagram.com/reel/DfaD4hCOQoc/) – ein rundes 240×240-Display (GC9A01)
 zeigt eine CPU bei der Arbeit: CLOCK-Signal oben, RAM (Programm), PC, Register A/B,
@@ -185,7 +185,7 @@ Wichtige Konventionen:
 Display-Daten D0–D7 = 39, 40, 41, 42, 45, 46, 47, 48; WR 8, RD 9, DC 7, CS 6, RST 5,
 Backlight 38, **GPIO 15 = Power-On** (vor `lcd.init()` auf HIGH, sonst bleibt das Display am Akku dunkel),
 Tasten 0 (BOOT) und 14 (noch ungenutzt), keine RGB-LED (`LED_PIN = -1`, `led.cpp` überspringt sie).
-LovyanGFX `Bus_Parallel8`, 20 MHz, `panel_width` 170, Offset 35 – alles noch unbestätigt.
+LovyanGFX `Bus_Parallel8`, 20 MHz, `panel_width` 170, Offset 35 – läuft so am Gerät (vom Nutzer bestätigt, einzelne Werte nicht nachgemessen).
 Das Bild bleibt 320×172 (`layout.h`) und wird mit `pushSprite(0, -1)` mittig übertragen:
 Zeile 0 und 171 sind laut Emulation (alle Programme, beide Modi, Startbildschirm) immer leer.
 

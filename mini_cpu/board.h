@@ -21,7 +21,7 @@
 // LILYGO T-Display-S3 (ESP32-S3R8, 16 MB Flash, 8 MB OPI-PSRAM, 1,9" ST7789 170x320)
 // Pins laut https://github.com/Xinyuan-LilyGO/T-Display-S3 (pin_config.h).
 // Display am 8-Bit-Parallelbus (i8080) statt SPI. Keine RGB-LED.
-// Noch NICHT am Gerät getestet: Offset 35, invert, rgb_order, Rotation, Takt.
+// Am Gerät getestet, läuft mit diesen Werten (Offset 35, invert, rgb_order, Rotation, Takt).
 // ---------------------------------------------------------------------------
 #define BOARD_NAME "LILYGO T-Display-S3"
 #define BOARD_CHIP "ESP32-S3"
