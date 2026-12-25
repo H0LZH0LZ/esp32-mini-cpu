@@ -40,7 +40,7 @@ am gewählten Arduino-Board, welches Board es ist, und wählt die Pins selbst (`
 
 Waveshare: 1,47"-Display (ST7789, 172×320), RGB-LED, microSD, BOOT-Taste.
 LILYGO T-Display-S3: 1,9"-Display (ST7789, 170×320, 8-Bit-Parallelbus), zwei Tasten, keine RGB-LED –
-die Anzeige ist dieselbe, oben und unten fehlt je eine leere Pixelzeile. **Noch nicht am Gerät getestet.**
+die Anzeige ist dieselbe, oben und unten fehlt je eine leere Pixelzeile. **Am Gerät getestet.**
 
 ## Software
 - Arduino IDE oder arduino-cli

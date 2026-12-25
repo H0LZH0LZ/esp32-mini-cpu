@@ -40,7 +40,7 @@ Arduino board and picks the right pins on its own (`board.h`).
 
 Waveshare: 1.47" display (ST7789, 172×320), RGB LED, microSD, BOOT button.
 LILYGO T-Display-S3: 1.9" display (ST7789, 170×320, 8-bit parallel bus), two buttons, no RGB LED –
-the picture is the same, minus one empty pixel row at the top and bottom. **Not yet tested on the device.**
+the picture is the same, minus one empty pixel row at the top and bottom. **Tested on the device.**
 
 ## Software
 - Arduino IDE or arduino-cli
