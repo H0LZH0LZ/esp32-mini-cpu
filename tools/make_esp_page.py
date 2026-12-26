@@ -70,11 +70,21 @@ def header():
             + c_array("WEB_INDEX_GZ", gz) + "\n" + c_array("WEB_FONT", font))
 
 
+def arrays(h):
+    """Seite (entpackt) und Schrift aus einem erzeugten web_page.h."""
+    out = []
+    for name in ("WEB_INDEX_GZ", "WEB_FONT"):
+        body = re.search(name + r"\[\] PROGMEM = \{(.*?)\};", h, re.S).group(1)
+        out.append(bytes(int(x, 16) for x in re.findall(r"0x([0-9a-f]{2})", body)))
+    return gzip.decompress(out[0]), out[1]
+
+
 def main():
     args = sys.argv[1:]
     h = header()
     if "--check" in args:
-        if not OUT.exists() or OUT.read_text(encoding="utf-8") != h:
+        # Inhalt vergleichen, nicht die gepackten Bytes: gzip packt je nach zlib-Version anders
+        if not OUT.exists() or arrays(OUT.read_text(encoding="utf-8")) != arrays(h):
             sys.exit("mini_cpu/web_page.h ist veraltet: python3 tools/make_esp_page.py ausführen und mitcommitten")
         print("web_page.h ist aktuell")
     else:
