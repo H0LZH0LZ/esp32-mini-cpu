@@ -49,7 +49,7 @@ public:
 
   static void printHelp();
 
-  // WLAN-Infoschirm: Dreifachklick ruft den Handler (net.cpp öffnet das Setup-WLAN und liefert den Text).
+  // WLAN-Infoschirm: Dreifachklick ruft den Handler (net.cpp liefert den Text).
   // Der Text hat eine Titelzeile, danach Zeilen "Bezeichnung\tWert"; jede Taste schließt ihn.
   void setInfoHandler(void (*handler)(App& app, uint32_t now)) { infoHandler_ = handler; }
   void showInfo(const char* text, uint32_t now, uint32_t ms);

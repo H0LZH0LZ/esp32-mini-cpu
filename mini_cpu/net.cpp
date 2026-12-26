@@ -1,6 +1,7 @@
 // WLAN, Einstellungen und Weboberfläche – siehe net.h.
-// Der WLAN-Ablauf (bis zu 8 Netze, das stärkste zuerst, Setup-WLAN) ist aus esp32-DigitalRain-Matrix
-// (FormulaRain/net.cpp, MIT, gleicher Autor) übernommen und an den eigenen Task angepasst.
+// Der Ablauf im Heimnetz (bis zu 8 Netze, das stärkste zuerst) ist aus esp32-DigitalRain-Matrix
+// (FormulaRain/net.cpp, MIT, gleicher Autor) übernommen und an den eigenen Task angepasst. Der Hotspot
+// ist wie beim esp32-textdisplay immer an: Die Mini-CPU braucht kein Internet, das Heimnetz ist Zugabe.
 #include "net.h"
 #include "app.h"
 #include "config.h"
@@ -17,7 +18,7 @@
 namespace {
 
 constexpr int      MAX_NETS = 8, MAX_FOUND = 20;
-constexpr uint32_t JOIN_MS = 15000, LOST_MS = 10000, RETRY_MS = 60000, AP_LINGER_MS = 120000, AP_OPEN_MS = 300000;
+constexpr uint32_t JOIN_MS = 15000, LOST_MS = 10000, RETRY_MS = 60000, AP_PASS_MS = 800;
 
 WebServer     server(80);
 DNSServer     dns;
@@ -26,7 +27,6 @@ portMUX_TYPE  mux = portMUX_INITIALIZER_UNLOCKED;
 char          snap[1024] = "{}";                 // Zustand als JSON, von poll() aktualisiert
 Settings      cfg;                               // gilt; Änderungen der Seite setzt cfgDirty
 volatile bool cfgDirty = false;
-volatile bool apRequest = false;                 // Dreifachklick: Setup-WLAN für 5 Minuten
 float         fps = 0;
 
 // ---- Protokoll: die letzten Meldungen für die Seite ------------------------------
@@ -34,7 +34,7 @@ constexpr int LOG_N = 40, LOG_W = 100;
 char     logBuf[LOG_N][LOG_W];
 uint32_t logSeq = 0;                              // Anzahl Meldungen seit dem Start
 
-// ---- Heimnetze und Setup-WLAN (aus FormulaRain/net.cpp) -----------------------
+// ---- Hotspot und Heimnetze (Heimnetze aus FormulaRain/net.cpp) -----------------------
 enum class State : uint8_t { Idle, Scan, Join, Online };
 struct Net   { String ssid, pass; };
 struct Found { String ssid; int rssi; bool open; };
@@ -43,10 +43,10 @@ int      netCount = 0;
 String   apPassword;
 Found    results[MAX_FOUND];
 int      resultCount = 0;
-bool     scanRunning = false, ap = false;
+bool     scanRunning = false;
 State    state = State::Idle;
 int      order[MAX_NETS], orderCount = 0, orderPos = 0;
-uint32_t since = 0, apUntil = 0;                 // apUntil 0 = Setup-WLAN bleibt offen
+uint32_t since = 0, apRestartAt = 0;             // apRestartAt: Hotspot mit neuem Passwort neu starten
 bool     reconnectPending = false;
 uint32_t reconnectAt = 0, restartAt = 0;
 
@@ -80,32 +80,19 @@ int find(const String& ssid) {
   return -1;
 }
 
+// Hotspot (immer an, auch neben dem Heimnetz)
 void apStart() {
-  if (ap) return;
-  WiFi.mode(WIFI_AP_STA);
   WiFi.softAP(WIFI_AP_SSID, apPassword.length() ? apPassword.c_str() : nullptr);
-  dns.start(53, "*", WiFi.softAPIP());            // jeder Name -> Board (Captive Portal)
-  ap = true;
-  net::log("[WLAN] Setup-WLAN \"%s\" offen%s: http://%s", WIFI_AP_SSID, apPassword.length() ? " (mit Passwort)" : "",
+  net::log("[WLAN] Hotspot \"%s\"%s: http://%s", WIFI_AP_SSID, apPassword.length() ? " mit Passwort" : " offen",
            WiFi.softAPIP().toString().c_str());
-}
-
-void apStop() {
-  if (!ap) return;
-  dns.stop();
-  WiFi.softAPdisconnect(true);
-  WiFi.mode(WIFI_STA);
-  ap = false;
-  net::log("[WLAN] Setup-WLAN geschlossen");
 }
 
 void joinNext(uint32_t now) {
   since = now;
-  if (orderPos >= orderCount) {                   // keins erreichbar: Setup-WLAN auf, später neu versuchen
+  if (orderPos >= orderCount) {                   // keins erreichbar: später neu versuchen (Hotspot läuft ja)
     WiFi.disconnect();
-    state   = State::Idle;
-    apUntil = 0;
-    apStart();
+    state = State::Idle;
+    if (netCount) net::log("[WLAN] kein Heimnetz erreichbar, neuer Versuch in einer Minute");
     return;
   }
   const Net& n = nets[order[orderPos++]];
@@ -158,7 +145,7 @@ void pollScan(uint32_t now) {
 void reconnect() {
   WiFi.disconnect();
   since = millis();
-  if (!netCount) { state = State::Idle; apUntil = 0; apStart(); return; }
+  if (!netCount) { state = State::Idle; return; }
   state = State::Scan;
   startScan();
 }
@@ -166,12 +153,9 @@ void reconnect() {
 bool online() { return state == State::Online && WiFi.status() == WL_CONNECTED; }
 
 void manage(uint32_t now) {
-  if (ap) dns.processNextRequest();
+  dns.processNextRequest();
   pollScan(now);
-  if (apRequest) {                                 // Dreifachklick: zusätzlich für 5 Minuten öffnen
-    apRequest = false;
-    if (!ap) { apStart(); apUntil = (now + AP_OPEN_MS) | 1; }
-  }
+  if (apRestartAt && int32_t(now - apRestartAt) >= 0) { apRestartAt = 0; apStart(); }   // neues Passwort
   if (reconnectPending && int32_t(now - reconnectAt) >= 0) { reconnectPending = false; reconnect(); }
   if (restartAt && int32_t(now - restartAt) >= 0) ESP.restart();
 
@@ -183,8 +167,6 @@ void manage(uint32_t now) {
         since = now;
         net::log("[WLAN] verbunden mit \"%s\": http://%s.local oder http://%s", WiFi.SSID().c_str(), WIFI_HOSTNAME,
                  WiFi.localIP().toString().c_str());
-        // Noch kurz offen lassen, damit die Seite im Setup-WLAN die neue Adresse zeigen kann
-        if (ap) apUntil = (now + AP_LINGER_MS) | 1;
       } else if (now - since > JOIN_MS) {
         joinNext(now);
       }
@@ -193,16 +175,12 @@ void manage(uint32_t now) {
       if (connected) since = now;
       else if (now - since > LOST_MS) { net::log("[WLAN] Verbindung verloren"); reconnect(); }
       break;
-    case State::Idle:                              // Setup-WLAN: nicht stören, solange jemand verbunden ist
+    case State::Idle:                              // Suchen stört den Hotspot kurz: nur, wenn niemand verbunden ist
       if (netCount && now - since > RETRY_MS && !WiFi.softAPgetStationNum()) reconnect();
       break;
     case State::Scan:
       if (!scanRunning) startScan();
       break;
-  }
-  if (ap && apUntil && int32_t(now - apUntil) >= 0) {
-    if (state == State::Online) apStop();
-    apUntil = 0;
   }
 }
 
@@ -251,10 +229,9 @@ void json(const String& s) {
 }
 void result(const char* code) { json(String("{\"r\":\"") + code + "\"}"); }   // Text dazu hat die Seite
 
-// Setup-WLAN: Anfragen an fremde Namen (Captive-Portal-Prüfung von Handy und Laptop) auf die
+// Hotspot: Anfragen an fremde Namen (Captive-Portal-Prüfung von Handy und Laptop) auf die
 // Seite umleiten, dann öffnet das Betriebssystem sie von selbst
 bool captive() {
-  if (!ap) return false;
   const String host = server.hostHeader();
   const String ip   = WiFi.softAPIP().toString();
   if (host == ip || host == String(WIFI_HOSTNAME) + ".local" || (online() && host == WiFi.localIP().toString())) return false;
@@ -320,9 +297,9 @@ void sendStatus() {
   const bool on = online();
   String j = String("{\"v\":\"" FIRMWARE_VERSION "\",\"board\":\"" BOARD_NAME "\",\"online\":") + (on ? 1 : 0) +
              ",\"ssid\":" + quote(on ? WiFi.SSID() : String()) + ",\"ip\":\"" + (on ? WiFi.localIP().toString() : String()) +
-             "\",\"rssi\":" + (on ? int(WiFi.RSSI()) : 0) + ",\"host\":\"" WIFI_HOSTNAME ".local\",\"ap\":" + (ap ? 1 : 0) +
+             "\",\"rssi\":" + (on ? int(WiFi.RSSI()) : 0) + ",\"host\":\"" WIFI_HOSTNAME ".local\",\"ap\":1" +
              ",\"apssid\":\"" WIFI_AP_SSID "\",\"apip\":\"" + WiFi.softAPIP().toString() + "\",\"appass\":" +
-             (apPassword.length() ? 1 : 0) + ",\"here\":" + (ap && server.client().localIP() == WiFi.softAPIP() ? 1 : 0) +
+             (apPassword.length() ? 1 : 0) + ",\"here\":" + (server.client().localIP() == WiFi.softAPIP() ? 1 : 0) +
              ",\"fps\":" + String(fps, 1) + ",\"heap\":" + ESP.getFreeHeap() / 1024 + ",\"minheap\":" +
              ESP.getMinFreeHeap() / 1024 + ",\"up\":" + millis() / 1000 + ",\"max\":" + MAX_NETS + ",\"nets\":[";
   for (int i = 0; i < netCount; i++) j += (i ? "," : "") + quote(nets[i].ssid);   // Passwörter nie
@@ -375,10 +352,11 @@ void postWifiDelete() {
 void postApPass() {
   const String pw = server.arg("pw");
   if (pw.length() && (pw.length() < 8 || pw.length() > 63)) { result("invalid"); return; }
-  apPassword = pw;                                // gilt ab dem nächsten Öffnen, sonst flöge man jetzt hinaus
+  apPassword = pw;
   saveNets();
-  net::log(pw.length() ? "[WLAN] Setup-WLAN bekommt ein Passwort" : "[WLAN] Setup-WLAN wieder ohne Passwort");
+  net::log(pw.length() ? "[WLAN] Hotspot bekommt ein Passwort" : "[WLAN] Hotspot wieder ohne Passwort");
   result("ok");
+  apRestartAt = millis() + AP_PASS_MS;            // erst antworten, dann den Hotspot neu starten
 }
 
 void sendLog() {
@@ -421,17 +399,16 @@ void task(void*) {
 
 // Text des WLAN-Infoschirms (App::showInfo): Titel, dann "Bezeichnung\tWert"
 void infoScreen(App& app, uint32_t now) {
-  apRequest = true;                                // Setup-WLAN öffnet der Web-Task (nicht aus loop())
   const bool en = cfg.lang == 1, on = online();
   char t[320];   // Werte höchstens 24 Zeichen (Spleen 8 px: 320 - 118 px Platz)
   snprintf(t, sizeof(t), "%s\n%s\t%s\n%s\t%.24s\n%s\thttp://192.168.4.1\n%s\t%.24s\n%s\thttp://%s.local\nIP\t%s",
-           en ? "WI-FI" : "WLAN", en ? "Setup" : "Setup-WLAN", WIFI_AP_SSID, en ? "Password" : "Passwort",
+           en ? "WI-FI" : "WLAN", "Hotspot", WIFI_AP_SSID, en ? "Password" : "Passwort",
            apPassword.length() ? apPassword.c_str() : (en ? "(open)" : "(offen)"), en ? "Address" : "Adresse",
            en ? "Home" : "Heimnetz",
            on ? WiFi.SSID().c_str() : netCount ? (en ? "not connected" : "nicht verbunden") : (en ? "none saved" : "keins gespeichert"),
            en ? "Address" : "Adresse", WIFI_HOSTNAME, on ? WiFi.localIP().toString().c_str() : "-");
   app.showInfo(t, now, 20000);
-  net::log("[WLAN] Infoschirm, Setup-WLAN für 5 Minuten");
+  net::log("[WLAN] Infoschirm");
 }
 
 }  // namespace
@@ -471,7 +448,9 @@ void begin(App& app) {
   WiFi.persistent(false);                         // Zugangsdaten verwaltet die Firmware selbst (NVS "mc-wifi")
   WiFi.setAutoReconnect(false);
   WiFi.setHostname(WIFI_HOSTNAME);
-  WiFi.mode(WIFI_STA);
+  WiFi.mode(WIFI_AP_STA);                         // Hotspot und Heimnetz gleichzeitig
+  apStart();
+  dns.start(53, "*", WiFi.softAPIP());            // jeder Name -> Board (Captive Portal)
   if (MDNS.begin(WIFI_HOSTNAME)) MDNS.addService("http", "tcp", 80);
   if (!netCount) log("[WLAN] noch kein Heimnetz eingetragen");
   reconnect();
@@ -536,8 +515,7 @@ void printInfo() {
                   int(WiFi.RSSI()), WIFI_HOSTNAME, WiFi.localIP().toString().c_str());
   else
     Serial.printf("[WLAN] nicht verbunden, %d Heimnetz(e) gespeichert\n", netCount);
-  if (ap)
-    Serial.printf("[WLAN] Setup-WLAN \"%s\" offen (%s, %d Geraete): http://%s\n", WIFI_AP_SSID,
+  Serial.printf("[WLAN] Hotspot \"%s\" (%s, %d Geraete): http://%s\n", WIFI_AP_SSID,
                   apPassword.length() ? "mit Passwort" : "offen", WiFi.softAPgetStationNum(), WiFi.softAPIP().toString().c_str());
 }
 

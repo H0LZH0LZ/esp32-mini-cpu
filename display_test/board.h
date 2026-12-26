@@ -41,7 +41,7 @@ constexpr int LCD_OFFSET_X = 35;        // (240 - 170) / 2
 constexpr uint32_t LCD_FREQ = 20000000; // Schreibtakt des Parallelbusses (max. 80 MHz)
 constexpr int LED_PIN  = -1;            // keine RGB-LED (nur Lade-LED)
 constexpr int BTN_PIN  = 0;             // BOOT-Taste (linke Taste, USB unten)
-constexpr int BTN2_PIN = 14;            // KEY: WLAN-Infoschirm und Setup-WLAN (wie Dreifachklick auf BOOT)
+constexpr int BTN2_PIN = 14;            // KEY: WLAN-Infoschirm (wie Dreifachklick auf BOOT)
 }  // namespace board
 
 #elif defined(CONFIG_IDF_TARGET_ESP32S3)

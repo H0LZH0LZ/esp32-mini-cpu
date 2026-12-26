@@ -94,7 +94,7 @@ powershell -ExecutionPolicy Bypass -File .\tools\flash.ps1
 | Restart CPU | – | `R` |
 | Screenshot | – | `S` (see `tools/screenshot.ps1`) |
 | Slow motion (4× slower) on/off | very long press (from 2 s) | `Z` |
-| Wi-Fi info screen, setup Wi-Fi for 5 minutes | press three times (T-Display-S3: also KEY) | – |
+| Wi-Fi info screen (hotspot, password, addresses) | press three times (T-Display-S3: also KEY) | – |
 | Wi-Fi status and address of the web interface | – | `W` |
 
 In **reel mode** (default) every instruction runs like in the original:
@@ -128,17 +128,18 @@ motion and single-step mode (**Follow along**). In addition:
 
 - **Settings** – start program, sequence (reel/SAP-1) and slow motion at power-on, brightness of display and RGB LED,
   language of the Wi-Fi info screen. They take effect at once and are saved.
-- **Wi-Fi** – up to 8 home networks (the strongest is used), network scan, delete, password for the setup Wi-Fi.
+- **Wi-Fi** – up to 8 home networks (the strongest is used), network scan, delete, password for the hotspot.
 - **Status**, **Log** (messages as on the serial console) and **Reset** (settings, restart, erase everything).
 
-1. Without a reachable home network the board opens the Wi-Fi **ESP32-Mini-CPU** (no password by default). Join it with
-   your phone – the page opens by itself (otherwise **http://192.168.4.1**).
-2. Enter your home network under **Wi-Fi**. After that the page is at **http://mini-cpu.local**.
-3. **Pressing BOOT three times** (on the T-Display-S3 also **KEY**) shows Wi-Fi name, password, addresses and IP on the
-   display and opens the setup Wi-Fi for 5 minutes. Any button closes the info screen. The address is also printed on
-   the serial console (command `W`).
+1. The board always runs its own hotspot **ESP32-Mini-CPU** (no password by default, like the
+   [text display](https://github.com/H0LZH0LZ/esp32-textdisplay)). Join it with your phone – the page opens by itself
+   (otherwise **http://192.168.4.1**). The mini CPU needs no internet.
+2. Optionally enter your home network under **Wi-Fi**. Your phone then stays in your home network and reaches the page
+   at **http://mini-cpu.local**; the hotspot stays on anyway.
+3. **Pressing BOOT three times** (on the T-Display-S3 also **KEY**) shows hotspot, password, addresses and IP on the
+   display. Any button closes the info screen. The address is also printed on the serial console (command `W`).
 
-Saved passwords stay on the board and are never shown. The page loads nothing from the internet; the live picture is
+Home network passwords stay on the board and are never shown. The page loads nothing from the internet; the live picture is
 drawn by a small emulation in the browser that follows the board step by step.
 
 [Demo of the web interface](https://h0lzh0lz.github.io/esp32-mini-cpu/demo/?lang=en) – there the browser emulation

@@ -242,14 +242,14 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
   <p id="wMsg" aria-live="polite"></p>
  </form>
  <form id="aForm" autocomplete="off">
-  <span class="cap"><span data-l="de">Passwort des Setup-WLANs</span><span data-l="en">Setup Wi-Fi password</span></span>
+  <span class="cap"><span data-l="de">Passwort des Hotspots</span><span data-l="en">Hotspot password</span></span>
   <p class="small" id="aStat"></p>
   <label for="aP"><span data-l="de">Neues Passwort (8–63 Zeichen, leer = offen)</span><span data-l="en">New password (8–63 characters, empty = open)</span></label>
   <input id="aP" type="password" maxlength="63">
   <div class="row"><button type="submit" class="btn"><span data-l="de">Übernehmen</span><span data-l="en">Apply</span></button></div>
   <p id="aMsg" aria-live="polite"></p>
  </form>
- <p class="small"><span data-l="de">Ohne erreichbares Heimnetz öffnet das Board das WLAN <b>ESP32-Mini-CPU</b>; beim Verbinden öffnet sich diese Seite von selbst (sonst <b>http://192.168.4.1</b>). Im Heimnetz heißt sie <b>http://mini-cpu.local</b>. Dreimal kurz auf <b>BOOT</b> (beim T-Display-S3 auch <b>KEY</b>) zeigt WLAN-Name, Passwort und Adressen auf dem Display und öffnet das Setup-WLAN für 5 Minuten. Bis zu 8 Heimnetze, das stärkste wird genommen. Passwörter bleiben auf dem Board und werden nie angezeigt.</span><span data-l="en">Without a reachable home network the board opens the Wi-Fi <b>ESP32-Mini-CPU</b>; when you join it, this page opens by itself (otherwise <b>http://192.168.4.1</b>). In your home network it is <b>http://mini-cpu.local</b>. Pressing <b>BOOT</b> three times (on the T-Display-S3 also <b>KEY</b>) shows Wi-Fi name, password and addresses on the display and opens the setup Wi-Fi for 5 minutes. Up to 8 home networks, the strongest is used. Passwords stay on the board and are never shown.</span></p>
+ <p class="small"><span data-l="de">Das Board spannt immer seinen eigenen Hotspot <b>ESP32-Mini-CPU</b> auf; beim Verbinden öffnet sich diese Seite von selbst (sonst <b>http://192.168.4.1</b>). Internet braucht die Mini-CPU nicht. Ein Heimnetz ist nur eine Zugabe: Dann bleibt dein Handy im Heimnetz und erreicht die Seite unter <b>http://mini-cpu.local</b>. Bis zu 8 Heimnetze, das stärkste wird genommen. Dreimal kurz auf <b>BOOT</b> (beim T-Display-S3 auch <b>KEY</b>) zeigt WLAN-Name, Passwort und Adressen auf dem Display. Passwörter der Heimnetze bleiben auf dem Board und werden nie angezeigt.</span><span data-l="en">The board always runs its own hotspot <b>ESP32-Mini-CPU</b>; when you join it, this page opens by itself (otherwise <b>http://192.168.4.1</b>). The mini CPU needs no internet. A home network is just a bonus: your phone stays in your home network and reaches the page at <b>http://mini-cpu.local</b>. Up to 8 home networks, the strongest is used. Pressing <b>BOOT</b> three times (on the T-Display-S3 also <b>KEY</b>) shows Wi-Fi name, password and addresses on the display. Home network passwords stay on the board and are never shown.</span></p>
 </section></div>
 
 <div class="grp"><h2 id="kStat" class="coll" tabindex="0" aria-expanded="true"><span data-l="de">5 Status</span><span data-l="en">5 Status</span></h2><section>
@@ -457,10 +457,9 @@ let slideT=0;
 function up(sec){const d=Math.floor(sec/86400),h=Math.floor(sec/3600)%24,m=Math.floor(sec/60)%60;return(d?d+' d ':'')+(d||h?h+' h ':'')+m+' min'}
 function statusShow(w){
  let t=w.online?tr(`Verbunden mit <b>${esc(w.ssid)}</b> (${w.rssi} dBm). Adresse: <b>http://${w.host}</b> oder <b>http://${w.ip}</b>.`,`Connected to <b>${esc(w.ssid)}</b> (${w.rssi} dBm). Address: <b>http://${w.host}</b> or <b>http://${w.ip}</b>.`)
-  :w.nets.length?tr('Nicht verbunden – das Board versucht die gespeicherten Netze weiter.','Not connected – the board keeps trying the saved networks.')
-  :tr('Noch kein Heimnetz gespeichert.','No home network saved yet.');
- if(w.ap)t+=' '+tr(`Setup-WLAN <b>${esc(w.apssid)}</b> ist offen (http://${w.apip}).`,`Setup Wi-Fi <b>${esc(w.apssid)}</b> is open (http://${w.apip}).`);
- if(w.ap&&w.here&&w.online)t+=' '+tr('Es schließt bald: Verbinde dein Gerät danach wieder mit dem Heimnetz und öffne die Adresse oben.','It closes soon: then switch your device back to the home network and open the address above.');
+  :w.nets.length?tr('Nicht mit dem Heimnetz verbunden – das Board versucht es weiter.','Not connected to the home network – the board keeps trying.')
+  :tr('Kein Heimnetz eingetragen – nicht nötig, der Hotspot reicht.','No home network saved – not needed, the hotspot is enough.');
+ t+=' '+tr(`Hotspot <b>${esc(w.apssid)}</b>: http://${w.apip}.`,`Hotspot <b>${esc(w.apssid)}</b>: http://${w.apip}.`);
  if(w.demo)t+=' '+tr('(Demo: Beispielwerte, nichts wird gespeichert.)','(Demo: sample values, nothing is saved.)');
  $('wStat').innerHTML=t;
  const sv=$('wSaved');sv.innerHTML='';
@@ -468,9 +467,9 @@ function statusShow(w){
   const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=tr('Löschen','Delete');
   b.onclick=()=>{if(confirm(tr(`„${n}“ löschen?`,`Delete "${n}"?`)))api.wifiDelete(n).then(statusPoll).catch(()=>{})};r.append(b);sv.append(r)});
  if(!w.nets.length)sv.innerHTML='<p class="small">'+tr('keine','none')+'</p>';
- $('aStat').textContent=w.appass?tr('Das Setup-WLAN hat ein Passwort.','The setup Wi-Fi has a password.'):tr('Das Setup-WLAN ist offen (ohne Passwort).','The setup Wi-Fi is open (no password).');
+ $('aStat').textContent=w.appass?tr('Der Hotspot hat ein Passwort.','The hotspot has a password.'):tr('Der Hotspot ist offen (ohne Passwort).','The hotspot is open (no password).');
  const rows=[[tr('Firmware','Firmware'),'v'+(w.v||(last&&last.v)||'')],['Board',w.board],[tr('WLAN','Wi-Fi'),w.online?`${esc(w.ssid)} · ${w.rssi} dBm`:tr('nicht verbunden','not connected')],
-  [tr('Adresse','Address'),w.online?`http://${w.host}<br>http://${w.ip}`:'–'],[tr('Setup-WLAN','Setup Wi-Fi'),w.ap?tr('offen','open')+` · http://${w.apip}`:tr('geschlossen','closed')],
+  [tr('Adresse','Address'),w.online?`http://${w.host}<br>http://${w.ip}`:'–'],['Hotspot',`${esc(w.apssid)} · http://${w.apip}`],
   [tr('Gespeicherte Netze','Saved networks'),`${w.nets.length} / ${w.max}`],[tr('Bilder pro Sekunde','Frames per second'),w.fps||'–'],
   [tr('Freier Speicher','Free memory'),w.heap?`${w.heap} KB (min. ${w.minheap} KB)`:'–'],[tr('Läuft seit','Uptime'),up(w.up)]];
  $('stat').innerHTML=rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}
@@ -490,7 +489,7 @@ $('wForm').onsubmit=e=>{e.preventDefault();const s=$('wS').value.trim(),p=$('wP'
  if(!s||(p&&p.length<8)){msg('invalid','wMsg');return}
  api.wifi(s,p).then(r=>{msg(r.r,'wMsg');if(r.r==='ok'){$('wP').value='';$('wS').value='';statusPoll()}}).catch(()=>msg('','wMsg'))};
 $('aForm').onsubmit=e=>{e.preventDefault();const p=$('aP').value;if(p&&p.length<8){msg('invalid','aMsg');return}
- api.apPass(p).then(r=>{$('aMsg').textContent=r.r==='ok'?tr('Übernommen – gilt ab dem nächsten Öffnen des Setup-WLANs.','Applied – takes effect the next time the setup Wi-Fi opens.'):'';if(r.r!=='ok')msg(r.r,'aMsg');$('aP').value='';statusPoll()}).catch(()=>msg('','aMsg'))};
+ api.apPass(p).then(r=>{$('aMsg').textContent=r.r==='ok'?tr('Übernommen. Der Hotspot startet neu – wer darüber verbunden ist, muss sich neu verbinden.','Applied. The hotspot restarts – if you are connected through it, join it again.'):'';if(r.r!=='ok')msg(r.r,'aMsg');$('aP').value='';statusPoll()}).catch(()=>msg('','aMsg'))};
 
 // ---- Protokoll ----
 let logSeq=0;
@@ -503,7 +502,7 @@ logPoll();setInterval(()=>{if(!closed('kLogs'))logPoll()},3000);
 const done=t=>()=>{$('rMsg').textContent=t;setTimeout(()=>location.reload(),DEMO?300:6000)};
 $('rDef').onclick=()=>{if(confirm(tr('Einstellungen auf Standard setzen? Die WLANs bleiben.','Reset settings to default? Wi-Fi networks stay.')))api.defaults().then(c=>{cfgShow(c);$('rMsg').textContent=tr('Einstellungen zurückgesetzt.','Settings reset.')}).catch(()=>{})};
 $('rBoot').onclick=()=>{if(confirm(tr('Board neu starten?','Restart the board?')))api.restart().then(done(tr('Startet neu … die Seite lädt gleich neu.','Restarting … the page reloads in a moment.'))).catch(()=>{})};
-$('rAll').onclick=()=>{if(confirm(tr('Alle Einstellungen und alle WLANs löschen und neu starten? Danach öffnet das Board das Setup-WLAN.','Erase all settings and Wi-Fi networks and restart? The board then opens the setup Wi-Fi.')))
+$('rAll').onclick=()=>{if(confirm(tr('Alle Einstellungen und alle WLANs löschen und neu starten? Der Hotspot ist danach wieder offen.','Erase all settings and Wi-Fi networks and restart? The hotspot is open again afterwards.')))
  api.factory().then(done(tr('Gelöscht, startet neu. Verbinde dich danach mit dem WLAN ESP32-Mini-CPU.','Erased, restarting. Then join the Wi-Fi ESP32-Mini-CPU.'))).catch(()=>{})};
 </script>
 </body>

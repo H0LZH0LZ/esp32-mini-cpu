@@ -129,7 +129,7 @@ bzw. `docs/SAP-1.en.md` (bei Änderungen an Befehlssatz oder Phasen mitpflegen).
 | `seg7.h/.cpp` | Eigene 7-Segment-Ziffern; unbeleuchtete Segmente werden in die echte Hintergrundfarbe gemischt |
 | `button.h/.cpp` | BOOT-Taste entprellt: kurz, doppelt, dreifach (→ WLAN-Infoschirm), lang (0,7–2 s, beim Loslassen → Einzelschritt), sehr lang (ab 2 s, beim Halten → Zeitlupe); auch in der Emulation (Demo-Tasten) |
 | `lgfx_config.h` | LovyanGFX-Setup, Pins aus `board.h` (identisch in `display_test/`) |
-| `net.h/.cpp` | WLAN nach dem gemeinsamen Standard (bis zu 8 Netze, Setup-WLAN, mDNS), Einstellungen (NVS), Protokoll und Webserver in eigenem Task; spricht mit `App` nur über Tasten-Warteschlange, JSON-Kopie und `Settings` (`net::poll` in `loop()`). Nicht in der Emulation, Einzelheiten unten |
+| `net.h/.cpp` | WLAN: Hotspot immer an wie beim Textdisplay, dazu bis zu 8 Heimnetze, mDNS, Einstellungen (NVS), Protokoll und Webserver in eigenem Task; spricht mit `App` nur über Tasten-Warteschlange, JSON-Kopie und `Settings` (`net::poll` in `loop()`). Nicht in der Emulation, Einzelheiten unten |
 | `web_page.h` | **Erzeugt** von `tools/make_esp_page.py` (Seite gzip + Raleway), nie von Hand ändern |
 
 Wichtige Konventionen:
@@ -254,10 +254,11 @@ Die Webseite zeigt statt des GIFs die laufende Firmware (WebAssembly, ~80 KB); i
   Emulationscode (`mini_cpu/` außer `.ino`/`net.*`, `emu/`) ausführen und mitcommitten**; `tools/build_web.sh` prüft mit `--check`
   (vergleicht entpackt, die Emulation aus dem CI-Build) und bricht sonst ab. Die Lektionen kommen aus Kapitel 6–9 von
   `web/index.html` (ohne `.lab` und Play-Knöpfe), die Zuordnung Schritt → Lektion aus `web/lessons.js` (gemeinsam mit `emu.js`).
-- WLAN (`net.cpp`, Ablauf aus DigitalRain `FormulaRain/net.cpp` übernommen): bis zu 8 Heimnetze in NVS `mc-wifi`, Suche und
-  das stärkste zuerst; keins erreichbar → Setup-WLAN `ESP32-Mini-CPU` (ab Werk offen, optional Passwort 8–63, gilt ab dem
-  nächsten Öffnen) mit Captive Portal; nach dem Verbinden bleibt es 2 min offen. **Dreifachklick BOOT** (T-Display-S3 auch
-  **KEY**, GPIO 14) öffnet es für 5 min und zeigt den WLAN-Infoschirm (`App::showInfo` → `Renderer::drawInfo`, 20 s, jede
+- WLAN (`net.cpp`): **Hotspot `ESP32-Mini-CPU` immer an** wie beim esp32-textdisplay (Wunsch des Nutzers vom 2026-12-26,
+  bewusste Ausnahme vom gemeinsamen Standard: die Mini-CPU braucht kein Internet). Ab Werk offen, optional Passwort 8–63
+  (Hotspot startet dann sofort neu), Captive Portal. Zusätzlich optional bis zu 8 Heimnetze in NVS `mc-wifi`, Suche und das
+  stärkste zuerst (Ablauf aus DigitalRain `FormulaRain/net.cpp`); kein Heimnetz erreichbar → nach 60 s neu, aber nur wenn
+  niemand am Hotspot hängt. **Dreifachklick BOOT** (T-Display-S3 auch **KEY**, GPIO 14) zeigt den WLAN-Infoschirm (`App::showInfo` → `Renderer::drawInfo`, 20 s, jede
   Taste schließt; Sprache aus den Einstellungen). mDNS `mini-cpu.local`. Einstellungen in NVS `mc-cfg` (`Settings` in
   `net.h`: Startprogramm, Reel/SAP-1, Zeitlupe beim Start, Helligkeit Display/LED, Sprache des Infoschirms).
 - Webserver in eigenem Task (Kern 0); mit `App` nur über Tasten-Warteschlange, JSON-Kopie und `Settings` (`net::poll` in `loop()`).
@@ -395,7 +396,7 @@ Das neue Projekt bleibt trotzdem **eigenständig**: Übernommener Code wird hine
 - HTTPS-Zertifikate prüfen, nicht mit `setInsecure()` umgehen.
 
 ### Weboberfläche am Gerät
-- Ohne bekanntes WLAN öffnet das Gerät ein Setup-WLAN mit Einrichtungsseite unter `http://192.168.4.1`. Bis zu 8 Netze speichern, das stärkste nehmen, Suche nach Netzen in Reichweite, optionales Passwort fürs Setup-WLAN.
+- Ohne bekanntes WLAN öffnet das Gerät ein Setup-WLAN mit Einrichtungsseite unter `http://192.168.4.1` (Ausnahme Mini-CPU: Hotspot immer an, siehe oben). Bis zu 8 Netze speichern, das stärkste nehmen, Suche nach Netzen in Reichweite, optionales Passwort fürs Setup-WLAN.
 - Im Heimnetz erreichbar unter einem Namen mit `.local`.
 - Live-Bild des Displays, Status, Einstellungen (wirken sofort und werden gespeichert), Protokoll, Zurücksetzen.
 - Zugangsdaten werden nie wieder angezeigt. Für Handys optimiert, Tippflächen mindestens 44 px.

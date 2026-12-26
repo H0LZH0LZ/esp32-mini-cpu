@@ -48,8 +48,8 @@ static int         infoLang = 0;   // Sprache des WLAN-Infoschirms (emu_lang)
 
 // WLAN-Infoschirm (Dreifachklick / KEY): in der Demo gibt es kein WLAN, nur die Beispielwerte
 static void demoInfo(App& a, uint32_t now) {
-  a.showInfo(infoLang ? "WI-FI\nSetup\tESP32-Mini-CPU\nPassword\t(open)\nAddress\thttp://192.168.4.1\nHome\t(demo)\nAddress\thttp://mini-cpu.local\nIP\t-"
-                      : "WLAN\nSetup-WLAN\tESP32-Mini-CPU\nPasswort\t(offen)\nAdresse\thttp://192.168.4.1\nHeimnetz\t(Demo)\nAdresse\thttp://mini-cpu.local\nIP\t-",
+  a.showInfo(infoLang ? "WI-FI\nHotspot\tESP32-Mini-CPU\nPassword\t(open)\nAddress\thttp://192.168.4.1\nHome\t(demo)\nAddress\thttp://mini-cpu.local\nIP\t-"
+                      : "WLAN\nHotspot\tESP32-Mini-CPU\nPasswort\t(offen)\nAdresse\thttp://192.168.4.1\nHeimnetz\t(Demo)\nAdresse\thttp://mini-cpu.local\nIP\t-",
              now, 20000);
 }
 static uint32_t    rgba[EMU_W * EMU_H];

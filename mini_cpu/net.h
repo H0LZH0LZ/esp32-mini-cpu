@@ -1,10 +1,9 @@
 // WLAN, Einstellungen und Weboberfläche der Mini-CPU (nur auf dem Board, nicht in der Emulation).
 // Nach dem gemeinsamen Standard der ESP-Projekte (Vorlage: esp32-DigitalRain-Matrix, net.* und web.*):
-//  - bis zu 8 Heimnetze im NVS, das stärkste zuerst; klappt keins, öffnet das Board das Setup-WLAN
-//    WIFI_AP_SSID (ab Werk offen, optional mit Passwort) mit Captive Portal unter http://192.168.4.1
-//  - Dreifachklick auf BOOT (T-Display-S3 auch KEY) öffnet es zusätzlich für 5 Minuten und zeigt
-//    WLAN-Name, Passwort, Adressen und IP auf dem Display
-//  - im Heimnetz unter http://WIFI_HOSTNAME.local
+//  - Hotspot WIFI_AP_SSID immer an (wie beim esp32-textdisplay; ab Werk offen, optional mit Passwort),
+//    Captive Portal unter http://192.168.4.1 – die Mini-CPU braucht kein Internet
+//  - zusätzlich bis zu 8 Heimnetze im NVS, das stärkste zuerst: dann auch unter http://WIFI_HOSTNAME.local
+//  - Dreifachklick auf BOOT (T-Display-S3 auch KEY) zeigt WLAN-Name, Passwort, Adressen und IP auf dem Display
 //
 // Webserver und WLAN laufen in einem eigenen Task. Mit der Ablaufsteuerung (App) sprechen sie nur
 // über eine Warteschlange (Tasten wie über Serial), eine JSON-Kopie des Zustands und die

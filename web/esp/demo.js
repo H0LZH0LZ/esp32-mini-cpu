@@ -22,7 +22,7 @@
   const logLines = ['[Demo] Browser-Emulation statt Board'];
   const log = t => logLines.push(t);
   const status = () => ({ v: '', board: 'Browser-Emulation', online: nets.length ? 1 : 0, ssid: nets[0] || '', ip: '192.168.178.42',
-    rssi: -58, host: 'mini-cpu.local', ap: nets.length ? 0 : 1, apssid: 'ESP32-Mini-CPU', apip: '192.168.4.1', appass, here: 0,
+    rssi: -58, host: 'mini-cpu.local', ap: 1, apssid: 'ESP32-Mini-CPU', apip: '192.168.4.1', appass, here: 0,
     fps: 60, heap: 0, minheap: 0, up: Math.round(performance.now() / 1000), max: 8, nets: nets.slice(), demo: 1 });
   const ok = r => Promise.resolve({ r });
   window.MiniCpuDemo = {

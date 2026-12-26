@@ -72,13 +72,12 @@ static constexpr uint32_t BTN_DOUBLE_MS   = 350;  // zweiter Klick innerhalb die
 // ---------------------------------------------------------------------------
 // WLAN und Weboberfläche (net.cpp, Seite aus web/esp/)
 // ---------------------------------------------------------------------------
-// Ohne Heimnetz öffnet das Board das offene Setup-WLAN WIFI_AP_SSID; die Seite öffnet sich
-// beim Verbinden von selbst (sonst http://192.168.4.1). Das Heimnetz trägt man dort ein,
-// danach ist die Seite unter http://WIFI_HOSTNAME.local erreichbar.
+// Das Board spannt immer seinen Hotspot WIFI_AP_SSID auf (ab Werk offen); die Seite öffnet sich
+// beim Verbinden von selbst (sonst http://192.168.4.1). Optional trägt man dort Heimnetze ein,
+// dann ist die Seite zusätzlich unter http://WIFI_HOSTNAME.local erreichbar.
 static constexpr bool     WEB_ENABLED       = true;
 #define WIFI_AP_SSID  "ESP32-Mini-CPU"
 #define WIFI_HOSTNAME "mini-cpu"
-static constexpr uint32_t WIFI_AP_AFTER_MS  = 20000;   // Heimnetz so lange weg -> Setup-WLAN öffnen
 
 // ---------------------------------------------------------------------------
 // Serial
