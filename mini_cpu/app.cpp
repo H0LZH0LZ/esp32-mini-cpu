@@ -31,7 +31,7 @@ App::App(LGFX_Sprite& canvas, int ledPin)
 // --------------------------------------------------------------------------
 void App::printHelp() {
   Serial.println(F("Befehle: P=Pause  T=Einzelschritt  N=naechster Schritt  R=Reset  1-4=Programm"));
-  Serial.println(F("         M=Modus Reel/SAP-1  S=Screenshot  Z=Zeitlupe  H=Hilfe"));
+  Serial.println(F("         M=Modus Reel/SAP-1  S=Screenshot  Z=Zeitlupe  W=WLAN  H=Hilfe"));
   Serial.println(F("BOOT-Taste: kurz = Pause/Weiter (im Einzelschritt: naechster Schritt),"));
   Serial.println(F("            doppelt = Programm wechseln, lang = Einzelschritt an/aus,"));
   Serial.println(F("            sehr lang (2 s) = Zeitlupe an/aus"));
@@ -114,6 +114,9 @@ void App::update(uint32_t now) {
 
 void App::doStep(uint32_t newStepStart, uint32_t realNow) {
   const CpuState& s = cpu_.step();
+  if (s.reset) stepNo_ = 0;   // Neustart nach OVERFLOW: zählt wieder ab 1
+  stepNo_++;
+  seq_++;
   stepStart_ = newStepStart;
   clockTrace_.addTick(stepStart_);
   // Automatik: ein gedimmter Schlag, Einzelschritt und Zeitlupe: Doppelschlag
@@ -139,6 +142,7 @@ void App::toggleSingleStep() {
 void App::restart(uint32_t now) {
   Serial.println(F("--- RESET ---"));
   cpu_.reset();
+  stepNo_ = 0;
   clockTrace_.clear();
   doStep(simNow_, now);
 }
@@ -147,6 +151,7 @@ void App::selectProgram(uint8_t index, uint32_t now) {
   programIndex_ = index % PROGRAM_COUNT;
   Serial.printf("--- Programm %u: %s ---\n", programIndex_ + 1, PROGRAMS[programIndex_].name);
   cpu_.load(PROGRAMS[programIndex_]);
+  stepNo_ = 0;
   clockTrace_.clear();
   // Wie beim Einschalten zuerst der Startbildschirm, danach beginnt das Programm
   // (start() führt dann den ersten Takt aus)
@@ -162,6 +167,7 @@ void App::toggleMode(uint32_t now) {
   const CpuMode m = cpu_.mode() == CpuMode::Reel ? CpuMode::Sap1 : CpuMode::Reel;
   Serial.println(m == CpuMode::Sap1 ? F("--- Modus: SAP-1 (T1-T6) ---") : F("--- Modus: Reel ---"));
   cpu_.setMode(m);
+  stepNo_ = 0;
   clockTrace_.clear();
   doStep(simNow_, now);
 }
@@ -206,4 +212,40 @@ bool App::onChar(char c, uint32_t now) {
     case 'Z': toggleSlowMotion(); return true;
     default:  return false;
   }
+}
+
+// --------------------------------------------------------------------------
+// Zustand als JSON (Weboberfläche auf dem ESP, Emulation)
+// --------------------------------------------------------------------------
+// Felder: v Version, run Startbildschirm vorbei, pause/step/slow, sap SAP-1-Modus, prog 1..4,
+// no Schritt im Programm, seq Schritte gesamt, ph Phase, t T-Zustand, txt Erklärzeile,
+// op CU-Operation (show = sichtbar), act aktive Bauteile (Part), tr Leitung (Transfer),
+// val Wert auf der Leitung, sub ALU subtrahiert, ovf Überlauf, pc/mar/a/b/out/ir Register
+// nach der Phase, pa/pb A und B davor, ram 16 Zellen, used/dat belegte bzw. Datenzellen (Bits),
+// p Fortschritt der Phase in Promille, dur Dauer einer Phase in ms (Zeitlupe eingerechnet).
+size_t App::stateJson(char* buf, size_t size) const {
+  const CpuState& s = cpu_.state();
+  const Program&  pr = cpu_.program();
+  uint16_t used = 0, dat = 0;
+  for (uint8_t i = 0; i < pr.count; i++) {
+    used |= 1u << (pr.cells[i].addr & 15);
+    if (pr.cells[i].data) dat |= 1u << (pr.cells[i].addr & 15);
+  }
+  const uint32_t el   = simNow_ - stepStart_;
+  const uint32_t prog = !started_ ? 0 : el >= STEP_MS ? 1000 : el * 1000 / STEP_MS;
+  int n = snprintf(buf, size,
+      "{\"v\":\"%s\",\"run\":%d,\"pause\":%d,\"step\":%d,\"slow\":%d,\"sap\":%d,\"prog\":%u,"
+      "\"no\":%lu,\"seq\":%lu,\"ph\":\"%s\",\"t\":%u,\"txt\":\"%s\",\"op\":\"%s\",\"show\":%d,"
+      "\"act\":%u,\"tr\":%u,\"val\":%u,\"sub\":%d,\"ovf\":%d,"
+      "\"pc\":%u,\"mar\":%u,\"a\":%u,\"b\":%u,\"out\":%u,\"ir\":%u,\"pa\":%u,\"pb\":%u,"
+      "\"used\":%u,\"dat\":%u,\"p\":%lu,\"dur\":%lu,\"ram\":[",
+      FIRMWARE_VERSION, started_, ui_.paused, ui_.singleStep, slowMotion_, cpu_.mode() == CpuMode::Sap1,
+      programIndex_ + 1, (unsigned long)stepNo_, (unsigned long)seq_, phaseName(s.phase), s.tState,
+      s.text, s.op, s.showOp, s.active, unsigned(s.transfer), s.value, s.subtract, s.overflow,
+      s.regs.pc, s.regs.mar, s.regs.a, s.regs.b, s.regs.out, s.regs.ir, s.prev.a, s.prev.b,
+      used, dat, (unsigned long)prog, (unsigned long)(STEP_MS * (slowMotion_ ? SLOW_MOTION_DIV : 1)));
+  for (int i = 0; i < 16 && n > 0 && size_t(n) < size; i++)
+    n += snprintf(buf + n, size - n, i ? ",%u" : "%u", s.regs.ram[i]);
+  if (n > 0 && size_t(n) < size) n += snprintf(buf + n, size - n, "]}");
+  return n > 0 && size_t(n) < size ? size_t(n) : 0;
 }

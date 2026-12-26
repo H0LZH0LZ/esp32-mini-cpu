@@ -129,6 +129,8 @@ bzw. `docs/SAP-1.en.md` (bei Änderungen an Befehlssatz oder Phasen mitpflegen).
 | `seg7.h/.cpp` | Eigene 7-Segment-Ziffern; unbeleuchtete Segmente werden in die echte Hintergrundfarbe gemischt |
 | `button.h/.cpp` | BOOT-Taste entprellt: kurz, doppelt, lang (0,7–2 s, beim Loslassen → Einzelschritt), sehr lang (ab 2 s, beim Halten → Zeitlupe) |
 | `lgfx_config.h` | LovyanGFX-Setup, Pins aus `board.h` (identisch in `display_test/`) |
+| `net.h/.cpp` | WLAN (Heimnetz in NVS „minicpu“, offenes Setup-WLAN `ESP32-Mini-CPU` mit Captive Portal, mDNS `mini-cpu.local`) und Webserver in eigenem Task; spricht mit `App` nur über eine Tasten-Warteschlange und eine JSON-Kopie (`net::poll` in `loop()`). Nicht in der Emulation |
+| `web_page.h` | **Erzeugt** von `tools/make_esp_page.py` (Seite gzip + Raleway), nie von Hand ändern |
 
 Wichtige Konventionen:
 - `board.h` und `lgfx_config.h` existieren in beiden Sketch-Ordnern und müssen
@@ -210,7 +212,7 @@ Build-Ordner je Sketch und Chip: `$env:TEMP\build_<sketch>_<chip>`. Der erste Bu
 je Chip dauert >10 min (Core + LovyanGFX), danach geht es schnell.
 
 FQBNs (stehen in `tools/board_common.ps1`):
-- C6: `esp32:esp32:esp32c6:CDCOnBoot=cdc`
+- C6: `esp32:esp32:esp32c6:CDCOnBoot=cdc,PartitionScheme=huge_app` (3 MB App ohne OTA: mit WLAN ist die Firmware ~1,27 MB, die Standard-Aufteilung hat nur 1,25 MB)
 - S3: `esp32:esp32:esp32s3:CDCOnBoot=cdc,FlashSize=16M,PSRAM=opi,PartitionScheme=app3M_fat9M_16MB`
 - T-Display-S3: `esp32:esp32:lilygo_t_display_s3:USBMode=hwcdc,CDCOnBoot=cdc,PartitionScheme=app3M_fat9M_16MB`
   (esptool erkennt nur „ESP32-S3“ → `.\tools\flash.ps1 -Chip tdisplays3`)
@@ -235,7 +237,7 @@ Die Webseite zeigt statt des GIFs die laufende Firmware (WebAssembly, ~80 KB); i
   **Nutzt `render.cpp` eine neue
   LovyanGFX-Funktion, muss sie hier nachgebaut werden**, sonst bricht der Web-Build ab.
 - `emu/emu.cpp`: Exporte für JS (`emu_frame` → `App::update` + RGBA, `emu_key` → `App::onChar`,
-  `emu_state` → Zustandsbits für die Knöpfe, `emu_led`), Zeit und Serial-Ausgabe als Importe.
+  `emu_state` → Zustandsbits für die Knöpfe, `emu_led`, `emu_json` → Zustand wie `/state` für die Vorschau `esp/`), Zeit und Serial-Ausgabe als Importe.
 - `web/emu.js`: Canvas, Knöpfe für Pause / Einzelschritt / Nächster Schritt, Programm 1–4,
   Zeitlupe (bewusst schlank: kein BOOT, keine LED, kein Reel/SAP-1-Umschalter); Vollbild wie auf
   der Oszilloskop-Seite per Klick aufs Display oder Knopf unten rechts; im Vollbild keine Knöpfe,
@@ -244,6 +246,23 @@ Die Webseite zeigt statt des GIFs die laufende Firmware (WebAssembly, ~80 KB); i
   sie mit (`window.emuConsole`). Rahmen um das Display (2 px + Glow, `box-shadow`) in Farbe und
   Helligkeit der RGB-LED (`emu_led`), ersetzt die LED. Ohne WebAssembly oder bei Ladefehler wird das GIF gezeigt.
 - Lokal: `bash emu/build.sh` (→ `web/emu/`, ignoriert), `web/` mit `python -m http.server` ausliefern.
+
+## Weboberfläche auf dem ESP (`web/esp/`, seit 2026-12-26)
+- Quelle `web/esp/index.html`; `python3 tools/make_esp_page.py` baut daraus `mini_cpu/web_page.h` (**nach jeder Änderung an
+  `web/esp/`, `web/lessons.js`, `web/font.woff2` oder den Lektionen in `web/index.html` ausführen und mitcommitten**;
+  `tools/build_web.sh` prüft mit `--check` und bricht sonst ab). Die Lektionen werden aus Kapitel 6–9 von `web/index.html`
+  übernommen (ohne `.lab` und Play-Knöpfe), die Zuordnung Schritt → Lektion steht in `web/lessons.js` (gemeinsam mit `emu.js`).
+- Routen (`net.cpp`): `/` Seite, `/font.woff2`, `/state` (JSON aus `App::stateJson`, alle 150 ms abgefragt), `/key?k=X`
+  (P, T, N, R, 1–4, M, Z wie Serial), `/wifi` (GET Zustand, POST `s`/`p` speichern, leeres `s` = löschen), `/scan`.
+  Ohne Heimnetz oder 20 s ohne Verbindung (`WIFI_AP_AFTER_MS`) offenes Setup-WLAN; nach erfolgreicher Verbindung bleibt es
+  höchstens 2 min offen, solange jemand verbunden ist. Schalter `WEB_ENABLED` in `config.h`. Serial `W` zeigt die Adresse.
+- Seite: Live-Leiste (sticky, immer dunkel, Phasenwort in Phasenfarbe, Fortschritt, Erklärung des Schritts in ganzen Sätzen
+  aus den JSON-Feldern – `sentence()`, DE/EN), Knöpfe Nächster Schritt / Automatisch–Anhalten / Zeitlupe; Bausteine als Kacheln
+  in den Display-Farben (aktiv = Bits `act`, wie `Part`); Programm 1–4, Reel/SAP-1, Neustart; Lektionen des laufenden Programms,
+  aktuelle hinterlegt (`.now`), „Mitlesen“ scrollt in Zeitlupe/Einzelschritt/Pause hin (nicht 8 s nach eigenem Scrollen,
+  nach „Nächster Schritt“ immer); Verlauf der letzten 14 Schritte; WLAN mit Netzsuche.
+- Vorschau auf der Projektseite: `site/esp/` (`--demo`), dort ersetzt `web/esp/demo.js` das Board durch die Emulation
+  (Export `emu_json` in `emu/emu.cpp`). Am Gerät noch nicht getestet (Stand 2026-12-26).
 
 ## Screenshots ohne Display
 ```

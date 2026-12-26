@@ -7,7 +7,7 @@
 
 $script:BoardFqbn = @{
   # Waveshare ESP32-C6-LCD-1.47
-  "esp32c6" = "esp32:esp32:esp32c6:CDCOnBoot=cdc"
+  "esp32c6" = "esp32:esp32:esp32c6:CDCOnBoot=cdc,PartitionScheme=huge_app"
   # Waveshare ESP32-S3-LCD-1.47: ESP32-S3R8, 16 MB Flash, 8 MB Octal-PSRAM
   "esp32s3" = "esp32:esp32:esp32s3:CDCOnBoot=cdc,FlashSize=16M,PSRAM=opi,PartitionScheme=app3M_fat9M_16MB"
   # LILYGO T-Display-S3: ESP32-S3R8, 16 MB Flash, 8 MB Octal-PSRAM, Display am Parallelbus

@@ -11,6 +11,7 @@
 //   render.h/.cpp Zeichnet den Zustand der CPU
 //   led.h/.cpp    Herzschlag der RGB-LED im Takt, in der Phasenfarbe
 //   seg7.h/.cpp   7-Segment-Ziffern für PC, A, B, OUT
+//   net.h/.cpp    WLAN und Weboberfläche (Seite: web_page.h aus web/esp/)
 //   button.h/.cpp BOOT-Taste: kurz = Pause/Weiter, doppelt = Programm wechseln,
 //                 lang = Einzelschritt-Modus, sehr lang (2 s) = Zeitlupe
 //
@@ -21,6 +22,7 @@
 //   3  Zickzack +4/-2          4  Reel-Programm
 //   M  Modus Reel <-> SAP-1    S  Screenshot (siehe tools/screenshot.ps1)
 //   Z  Zeitlupe 1/4 an/aus (für Aufnahmen, z. B. tools/make_gif.ps1)
+//   W  WLAN-Zustand und Adresse der Weboberfläche
 //   H  Hilfe
 
 #include "lgfx_config.h"
@@ -28,6 +30,7 @@
 #include "app.h"
 #include "button.h"
 #include "layout.h"
+#include "net.h"
 
 // Diese Datei enthält nur, was echte Hardware braucht: Display, BOOT-Taste,
 // Serial-Eingabe, Screenshot und FPS-Anzeige. Der Ablauf steckt in app.cpp.
@@ -79,6 +82,7 @@ void setup() {
 
   bootButton.begin();
   app.begin(millis());   // Startbildschirm läuft in loop(), ohne Warteschleife
+  net::begin();          // WLAN und Weboberfläche (eigener Task)
 }
 
 void loop() {
@@ -92,9 +96,11 @@ void loop() {
   while (Serial.available()) {
     const char c = Serial.read();
     if (toupper(c) == 'S') screenshotRequested = true;
+    else if (toupper(c) == 'W') net::printInfo();
     else app.onChar(c, now);
   }
 
+  net::poll(app, now);   // Befehle der Weboberfläche, Zustand für die Seite
   app.update(now);
   canvas.pushSprite(0, canvasY);
 

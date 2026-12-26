@@ -21,6 +21,7 @@ RAM, Register, ALU und Ausgabe, Schritt für Schritt (TICK → PC → FETCH → 
 - **Vier Programme:** Zweierpotenzen, Countdown, Zickzack und das Programm aus dem Reel
 - **Zwei Abläufe:** Reel-Modus und SAP-1-Modus mit sechs T-Zuständen, dazu Einzelschritt und Zeitlupe
 - **Emulation im Browser:** Die Demo läuft direkt auf der Projektseite, mit demselben Code wie auf dem Board (WebAssembly)
+- **[Weboberfläche auf dem Board](#weboberfläche-auf-dem-board):** steuert die CPU vom Handy aus und erklärt jeden Schritt in ganzen Sätzen, mit mitlaufenden Lektionen
 - **[Bausteine](#die-bausteine-der-cpu)** und **[Befehle](#die-befehle)** – was PC, MAR, IR, CU,
   ALU … machen und welche Befehle im RAM stehen können
 - **[Hintergrund SAP-1](docs/SAP-1.md)** – T-Zustände und Abweichungen vom Original
@@ -93,6 +94,7 @@ powershell -ExecutionPolicy Bypass -File .\tools\flash.ps1
 | CPU neu starten | – | `R` |
 | Screenshot | – | `S` (siehe `tools/screenshot.ps1`) |
 | Zeitlupe (4× langsamer) an/aus | sehr lang drücken (ab 2 s) | `Z` |
+| WLAN-Zustand und Adresse der Weboberfläche | – | `W` |
 
 Im **Reel-Modus** (Standard) läuft jeder Befehl wie im Vorbild ab:
 TICK → PC → FETCH → DECODE → EXECUTE → PC + 1 (bzw. JUMP). Befehle mit RAM-Adresse
@@ -115,6 +117,23 @@ Die RGB-LED blitzt bei jedem Takt in der Farbe der Phase auf: im Automatikbetrie
 einmal und gedimmt, im Einzelschritt und in der Zeitlupe als Doppelschlag („lub-dub“). Auf der seriellen
 Konsole erscheint jede Phase, z. B.
 `[T1 PC      ] PC sends addr 03     | PC=03 MAR=03 A=4 B=2 OUT=4 IR=6F`.
+
+### Weboberfläche auf dem Board
+
+Das Board bringt eine eigene Webseite mit. Sie steuert die CPU vom Handy aus (Nächster Schritt, Automatisch/Anhalten,
+Zeitlupe, Programm, Reel/SAP-1) und erklärt jeden Schritt in ganzen Sätzen, während er auf dem Display läuft. Dazu zeigt
+sie alle Bausteine mit ihren Werten in den Farben des Displays, den Verlauf der letzten Schritte und die Lektionen zum
+laufenden Programm: Die Lektion zum aktuellen Schritt ist hinterlegt und scrollt in Zeitlupe und im Einzelschritt von
+selbst ins Bild (**Mitlesen**).
+
+1. Ohne eingetragenes Heimnetz öffnet das Board das offene WLAN **ESP32-Mini-CPU**. Handy damit verbinden – die Seite
+   öffnet sich von selbst (sonst **http://192.168.4.1**).
+2. Unter **WLAN** das Heimnetz eintragen. Danach ist die Seite unter **http://mini-cpu.local** erreichbar. Ist das
+   Heimnetz 20 s lang nicht erreichbar, öffnet sich das Setup-WLAN wieder.
+3. Die Adresse steht auch in der seriellen Konsole (Befehl `W`).
+
+[Vorschau der Weboberfläche](https://h0lzh0lz.github.io/esp32-mini-cpu/esp/?lang=de) – dort antwortet statt des Boards
+die Browser-Emulation. Ein- und ausschalten lässt sich das WLAN in `mini_cpu/config.h` (`WEB_ENABLED`).
 
 ## Die Bausteine der CPU
 

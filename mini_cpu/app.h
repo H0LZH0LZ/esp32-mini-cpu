@@ -38,6 +38,12 @@ public:
   bool    slowMotion() const { return slowMotion_; }
   uint8_t programIndex() const { return programIndex_; }
   CpuMode mode() const { return cpu_.mode(); }
+  uint32_t stepNo() const { return stepNo_; }   // Schritt seit Programmstart/Reset/Neustart (1 = erster)
+  uint32_t seq() const { return seq_; }         // alle Schritte seit dem Einschalten (für Änderungen)
+
+  // Zustand als JSON für die Weboberfläche (net.cpp) und die Emulation (emu.cpp).
+  // Liefert die Länge (ohne Nullbyte); passt der Text nicht in den Puffer, 0.
+  size_t stateJson(char* buf, size_t size) const;
 
   static void printHelp();
 
@@ -64,6 +70,7 @@ private:
   uint32_t lastMillis_ = 0;
 
   bool     stepRequested_ = false;
+  uint32_t stepNo_ = 0, seq_ = 0;
   bool     slowMotion_    = false;   // Animationszeit läuft mit SLOW_MOTION_DIV-tel Tempo
   uint32_t slowRemainder_ = 0;       // Rest der ganzzahligen Teilung
 };

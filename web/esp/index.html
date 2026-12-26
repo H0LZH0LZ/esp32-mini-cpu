@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ESP32 Mini CPU</title>
+<!-- Weboberfläche auf dem ESP (mini_cpu/net.cpp). Quelle für mini_cpu/web_page.h – nach Änderungen
+     python3 tools/make_esp_page.py ausführen. Platzhalter füllt das Skript: Lektionen aus web/index.html
+     (Kapitel 6–9), Zuordnung aus web/lessons.js, in der Vorschau auf der Projektseite zusätzlich demo.js. -->
+<script>
+var KEY='esp32-mini-cpu.';
+try{let m=localStorage.getItem(KEY+'theme');if(m!=='light'&&m!=='dark'&&m!=='auto')m='dark';   // Standard: dunkel
+ if(m!=='auto'){document.documentElement.dataset.theme=m;document.documentElement.style.colorScheme=m}
+ if(localStorage.getItem(KEY+'navoff')==='1')document.documentElement.classList.add('navoff');
+ const l=localStorage.getItem(KEY+'lang');document.documentElement.lang=l==='de'||l==='en'?l:((navigator.language||'de').slice(0,2)==='de'?'de':'en')}catch(e){}
+{const q=/[?&]lang=(de|en)\b/.exec(location.search);if(q)document.documentElement.lang=q[1]}</script>
+<style>
+@font-face{font-family:'Raleway';src:url(font.woff2) format('woff2');font-weight:100 900;font-display:swap}
+/* Gestaltung wie die Projektseite (web/index.html): Kopfleiste, Seitenmenü, Karten, Akzent grau, Standard dunkel */
+:root{--bg:#f2f2f5;--card:#fff;--fg:#000;--mute:#38383d;--line:#e3e3e8;--acc:#5f6368;--accfg:#fff;--card2:#f2f2f5;--hov:#e9e9ee;--rad:4px;
+ --sans:'Raleway',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--live:220px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--card:#1c1c1e;--fg:#fff;--mute:#d0d0d6;--line:#2c2c2e;--acc:#a1a1aa;--accfg:#0b0b0d;--card2:#000;--hov:#2c2c2e}}
+:root[data-theme="dark"]{--bg:#000;--card:#1c1c1e;--fg:#fff;--mute:#d0d0d6;--line:#2c2c2e;--acc:#a1a1aa;--accfg:#0b0b0d;--card2:#000;--hov:#2c2c2e}
+*{box-sizing:border-box}
+b,strong{font-weight:600}
+html{background:var(--card)}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);font:300 16px/1.45 var(--sans);letter-spacing:.01em;
+ -webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+a{color:var(--acc)}
+html[lang="de"] [data-l="en"],html[lang="en"] [data-l="de"]{display:none!important}
+[hidden]{display:none!important}
+main{max-width:640px;margin:0 auto;padding:calc(64px + env(safe-area-inset-top)) 16px 32px}
+@media (min-width:1000px){main{max-width:760px}}
+h1{position:fixed;inset:0 0 auto;top:env(safe-area-inset-top);z-index:22;height:64px;margin:0;display:flex;align-items:center;gap:8px;
+ padding:0 12px 0 calc(env(safe-area-inset-left) + 68px);background:var(--card);border-bottom:1px solid var(--line);font-size:17px;font-weight:600}
+h1>span:first-child{white-space:nowrap;font-size:clamp(13px,4.4vw,17px)}
+h1 .ver{display:inline-block;padding:1px 8px;border-radius:var(--rad);background:var(--acc);color:var(--accfg);font-size:12px;font-weight:600;letter-spacing:.02em}
+/* Verbindung zum Board: grün = Daten kommen, rot = keine Antwort */
+#conn{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--mute);white-space:nowrap}
+#conn::before{content:"";width:10px;height:10px;border-radius:50%;background:#7a8294}
+#conn.ok::before{background:#39d353;box-shadow:0 0 8px #39d353}#conn.bad::before{background:#ff3030}
+h2{display:flex;align-items:center;min-height:52px;margin:0;font-size:18px;font-weight:700;scroll-margin-top:calc(env(safe-area-inset-top) + 64px + var(--live))}
+h2.coll{cursor:pointer;justify-content:space-between;user-select:none;-webkit-tap-highlight-color:transparent}
+h2.coll::after{content:"";width:8px;height:8px;margin:0 10px 4px 0;border:solid var(--acc);border-width:0 2px 2px 0;transition:transform .2s;transform:rotate(-135deg) translate(-2px,-2px)}
+.grp.closed>h2.coll::after{transform:rotate(45deg)}
+.grp.closed>section{display:none}
+section{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);margin:0 0 20px;padding:10px 16px}
+button{font:600 13px/1 var(--sans);letter-spacing:.01em;color:var(--fg);cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:var(--rad);background:var(--card2);white-space:nowrap}
+.btn:hover{background:var(--hov)}
+.btn[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--accfg)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+#progs{grid-auto-flow:row;grid-template-columns:1fr 1fr}#progs .btn{white-space:normal;text-align:center;line-height:1.25;padding:6px 8px}
+.cap{display:block;margin:12px 0 4px;font:600 11px/1.2 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.small{font-size:13px;color:var(--mute)}
+
+/* Live-Leiste: bleibt unter der Kopfleiste stehen. Immer dunkel wie das Display, damit die Neonfarben wirken */
+#live{position:sticky;top:calc(env(safe-area-inset-top) + 64px);z-index:15;margin:0 -16px 16px;padding:12px 16px 10px;
+ background:#0b0b0d;color:#e4e7ec;border-bottom:1px solid #2c2c2e;--ph:#7a8294}
+#live .lrow{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+#ph{font:700 22px/1.1 var(--mono);letter-spacing:.04em;color:var(--ph);text-shadow:0 0 10px var(--ph);transition:color .15s}
+#live .chip{font:600 12px/1 var(--mono);padding:3px 6px;border:1px solid #3a3f4b;border-radius:var(--rad);color:#c4c8d0}
+#live .meta{margin-left:auto;font-size:12.5px;color:#9aa0ac;text-align:right}
+#bar{height:3px;margin:8px 0 8px;background:#1f2229;border-radius:2px;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:var(--ph);box-shadow:0 0 6px var(--ph)}
+#say{margin:0 0 10px;min-height:3em;font-size:15px;line-height:1.45;color:#f2f3f5}
+#say b{color:#fff}
+#live .seg .btn{background:#16181d;border-color:#2c2f36;color:#e4e7ec}
+#live .seg .btn:hover{background:#22252c}
+#live .seg .btn[aria-pressed="true"]{background:#a1a1aa;border-color:#a1a1aa;color:#0b0b0d}
+#live .run .on,#live .run[aria-pressed="true"] .off{display:none}#live .run[aria-pressed="true"] .on{display:inline}
+
+/* Bausteine wie auf dem Display: feste Farbe je Baustein, aktiv hell mit Glow, sonst gedimmt */
+.board{display:grid;grid-template-columns:minmax(118px,34%) minmax(0,1fr);gap:10px;padding:12px;margin:4px -6px 8px;background:#0b0b0d;border-radius:var(--rad);color:#c4c8d0}
+.tiles{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-content:start}
+.tile{--c:#c8ccd4;position:relative;min-height:62px;padding:6px 8px 6px;border:1px solid color-mix(in srgb,var(--c) 40%,transparent);border-radius:6px;
+ opacity:.62;transition:opacity .2s,box-shadow .2s,border-color .2s}
+.tile.on{opacity:1;border:2px solid var(--c);padding:5px 7px 5px;box-shadow:0 0 12px color-mix(in srgb,var(--c) 55%,transparent),inset 0 0 8px color-mix(in srgb,var(--c) 25%,transparent)}
+.tile .lb{display:block;font:600 11px/1 var(--mono);color:var(--c);letter-spacing:.04em}
+.tile .v{display:block;margin-top:4px;font:700 20px/1.1 var(--mono);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .sub{display:block;font:11px/1.3 var(--mono);color:#8a92a3;white-space:nowrap}
+.tile.chg .v{animation:flash .7s}
+@keyframes flash{0%{color:var(--c);text-shadow:0 0 10px var(--c)}100%{color:#fff;text-shadow:none}}
+.tile.wide{grid-column:1/-1}
+@media (max-width:379.98px){.board{grid-template-columns:minmax(0,1fr)}#cells{display:grid;grid-template-columns:1fr 1fr;column-gap:6px}.tile .v{font-size:18px}}
+.ram{border:1px solid color-mix(in srgb,#ffc21f 40%,transparent);border-radius:6px;padding:6px 6px 8px;opacity:.75;transition:opacity .2s,box-shadow .2s}
+.ram.on{opacity:1;border:2px solid #ffc21f;padding:5px 5px 7px;box-shadow:0 0 12px rgba(255,194,31,.5)}
+.ram .lb{display:block;font:600 11px/1 var(--mono);color:#ffc21f;margin:0 0 6px 2px}
+.cell{display:flex;gap:8px;padding:3px 6px;margin:1px 0;border:1px solid transparent;border-radius:4px;font:13px/1.3 var(--mono);color:#c4c8d0;white-space:nowrap}
+.cell .ad{color:#8a92a3}
+.cell.dat{color:#9ad0ff}
+.cell.pc{box-shadow:inset 3px 0 0 #00e5ff;color:#fff}
+.cell.mar{border-color:#ffc21f}
+.cell.chg{animation:cflash .8s}
+@keyframes cflash{0%{background:rgba(255,194,31,.45)}100%{background:transparent}}
+.legend{font-size:12.5px;color:var(--mute);margin:4px 0}
+
+/* Lektionen (aus web/index.html, Kapitel 6–9): die zum laufenden Schritt ist hinterlegt */
+.doc{font-size:15px;line-height:1.5}
+.doc p,.doc ul,.doc ol{margin:10px 0}
+.doc code{font:12px var(--mono);background:var(--card2);padding:1px 4px;border-radius:var(--rad)}
+.doc pre{font:12.5px/1.45 var(--mono);background:var(--card2);border:1px solid var(--line);border-radius:var(--rad);padding:10px;overflow-x:auto}
+.doc h3{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px;font-size:16px;font-weight:700;padding-left:10px;border-left:3px solid var(--acc);
+ margin:30px 0 6px;scroll-margin-top:calc(env(safe-area-inset-top) + 92px + var(--live))}
+.doc h3 .no{font:600 13px var(--mono);color:var(--mute)}
+.doc .faqh{display:block}
+.doc .lead{font-weight:600}
+.doc .insight,.doc .faq{border-left:3px solid var(--acc);background:var(--card2);border-radius:0 var(--rad) var(--rad) 0;padding:8px 12px;margin:12px 0;font-size:14px}
+.doc .insight b,.doc .faq b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-bottom:2px}
+.doc .now{background:var(--hov);box-shadow:0 0 0 12px var(--hov);transition:background .4s,box-shadow .4s}
+.lhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.lhead .btn{min-width:44px}
+.note{border-left:3px solid var(--acc);background:var(--card2);border-radius:0 var(--rad) var(--rad) 0;padding:8px 12px;margin:10px 0;font-size:13.5px}
+
+/* Verlauf */
+#log{list-style:none;margin:4px 0;padding:0;font:13px/1.35 var(--mono)}
+#log li{display:grid;grid-template-columns:3.4em 6.4em 1fr;gap:6px;padding:5px 0;border-top:1px solid var(--line)}
+#log li:first-child{border-top:0}
+#log .n{color:var(--mute);text-align:right}
+#log .p{font-weight:700;color:var(--c);filter:brightness(.8)}
+:root[data-theme="dark"] #log .p{filter:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #log .p{filter:none}}
+
+/* WLAN */
+.wl label{display:block;margin:12px 0 4px;font-size:14px;color:var(--mute)}
+.wl input{width:100%;min-height:44px;padding:0 10px;font:16px var(--sans);color:var(--fg);background:var(--card2);border:1px solid var(--line);border-radius:var(--rad)}
+.wl .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#wNets{display:grid;gap:6px;margin-top:8px}
+#wNets .btn{justify-content:space-between;font-weight:400;font-size:14px}
+#wStat{margin:6px 0;font-size:14.5px}
+#wMsg{min-height:1.4em;font-size:14px}
+
+/* Seitenmenü wie auf der Projektseite */
+#menuBtn{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:calc(env(safe-area-inset-left) + 10px);z-index:45;width:44px;height:44px;padding:0;
+ border:0;border-radius:var(--rad);background:transparent;font:600 22px/1 var(--sans)}
+#menuBtn:hover{background:var(--hov)}
+#nav{position:fixed;top:0;bottom:0;left:0;z-index:40;width:min(78vw,280px);background:var(--card);border-right:1px solid var(--line);
+ padding:calc(env(safe-area-inset-top) + 64px) 12px 16px calc(env(safe-area-inset-left) + 12px);transform:translateX(-105%);transition:transform .25s ease;overflow-y:auto}
+#nav.open{transform:none}
+#nav h3{font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin:18px 8px 12px;padding-top:16px;border-top:1px solid var(--line)}
+#nav a{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:var(--rad);color:var(--fg);text-decoration:none;font-weight:400}
+#nav a:hover{background:var(--hov)}
+#nav .navopt{margin:0 12px 10px}
+#nav label{display:block;color:var(--mute);font-size:14px;margin:0 0 6px}
+#nav select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:var(--rad);background:var(--card2);color:var(--fg)}
+#shade{position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .25s}
+#shade.open{opacity:1;pointer-events:auto}
+@media (min-width:1100px){
+ #nav{transform:none;width:280px;z-index:20;top:calc(env(safe-area-inset-top) + 64px);padding-top:16px}
+ html.navoff #nav{transform:translateX(-105%);visibility:hidden}
+ main{margin-left:280px;max-width:none;padding:calc(64px + env(safe-area-inset-top)) 40px 40px}
+ main>*{max-width:900px;margin-left:auto;margin-right:auto}
+ #live{margin-left:auto;margin-right:auto}
+ html.navoff main,html.navoff footer.copy{margin-left:0}
+ #shade{display:none}
+ footer.copy{margin-left:280px}}
+footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;padding:8px 16px calc(24px + env(safe-area-inset-bottom))}
+/* Vorschau auf der Projektseite: Display der Emulation über der Live-Leiste (demo.js) */
+#demo canvas{display:block;width:100%;max-width:480px;margin:12px auto 0;aspect-ratio:320/172;background:#000;border-radius:var(--rad);image-rendering:pixelated}
+#demo p{margin:8px 0 12px;font-size:13px;color:var(--mute)}
+</style>
+</head>
+<body>
+<h1><span>ESP32 Mini CPU</span><span class="ver" id="ver">–</span><span id="conn"><span data-l="de">verbinde</span><span data-l="en">connecting</span></span></h1>
+<button id="menuBtn" aria-label="Menü / Menu" aria-controls="nav" aria-expanded="false">☰</button>
+<nav id="nav" aria-hidden="true">
+ <div class="navopt"><label for="sLang"><span data-l="de">Sprache</span><span data-l="en">Language</span></label>
+  <select id="sLang"><option value="de">Deutsch</option><option value="en">English</option></select></div>
+ <div class="navopt"><label for="sTheme"><span data-l="de">Darstellung</span><span data-l="en">Appearance</span></label>
+  <select id="sTheme"><option value="auto">Automatisch</option><option value="light">Hell</option><option value="dark">Dunkel</option></select></div>
+ <h3><span data-l="de">Inhalt</span><span data-l="en">Contents</span></h3>
+ <a href="#kBoard"><span data-l="de">Bausteine</span><span data-l="en">Components</span></a>
+ <a href="#kProg"><span data-l="de">Programm und Erklärung</span><span data-l="en">Program and explanation</span></a>
+ <a href="#kLog"><span data-l="de">Verlauf</span><span data-l="en">History</span></a>
+ <a href="#kWifi"><span data-l="de">WLAN</span><span data-l="en">Wi-Fi</span></a>
+ <a href="#kAbout"><span data-l="de">Über diese Seite</span><span data-l="en">About this page</span></a>
+</nav>
+<div id="shade"></div>
+<main>
+<!--DEMO-->
+<div id="live">
+ <div class="lrow"><b id="ph">–</b><span class="chip" id="tst" hidden></span><span class="meta" id="meta"></span></div>
+ <div id="bar"><i></i></div>
+ <p id="say" aria-live="polite"></p>
+ <div class="seg">
+  <button type="button" class="btn" id="bNext"><span data-l="de">Nächster Schritt</span><span data-l="en">Next step</span></button>
+  <button type="button" class="btn run" id="bRun" aria-pressed="false"><span data-l="de"><span class="off">Automatisch</span><span class="on">Anhalten</span></span><span data-l="en"><span class="off">Run</span><span class="on">Stop</span></span></button>
+  <button type="button" class="btn" id="bSlow" aria-pressed="false"><span data-l="de">Zeitlupe</span><span data-l="en">Slow motion</span></button>
+ </div>
+</div>
+
+<div class="grp"><h2 id="kBoard" class="coll" tabindex="0" aria-expanded="true"><span data-l="de">1 Bausteine</span><span data-l="en">1 Components</span></h2><section>
+ <div class="board">
+  <div class="ram" id="tRAM"><span class="lb">RAM</span><div id="cells"></div></div>
+  <div class="tiles">
+   <div class="tile" id="tPC" style="--c:#00e5ff"><span class="lb">PC</span><b class="v"></b><span class="sub"></span></div>
+   <div class="tile" id="tMAR" style="--c:#ffc21f"><span class="lb">MAR</span><b class="v"></b><span class="sub"></span></div>
+   <div class="tile" id="tIR" style="--c:#3a7bff"><span class="lb">IR</span><b class="v"></b><span class="sub"></span></div>
+   <div class="tile" id="tCU" style="--c:#ff9a1f"><span class="lb">CU</span><b class="v"></b><span class="sub"></span></div>
+   <div class="tile" id="tA" style="--c:#a050ff"><span class="lb">A</span><b class="v"></b><span class="sub"></span></div>
+   <div class="tile" id="tB" style="--c:#a050ff"><span class="lb">B</span><b class="v"></b><span class="sub"></span></div>
+   <div class="tile" id="tALU" style="--c:#4cff3a"><span class="lb">ALU</span><b class="v"></b><span class="sub"></span></div>
+   <div class="tile" id="tOUT" style="--c:#ffe020"><span class="lb">OUT</span><b class="v"></b><span class="sub"></span></div>
+  </div>
+ </div>
+ <p class="legend"><span data-l="de">Leuchtende Bausteine arbeiten im laufenden Schritt, genau wie auf dem Display. Im RAM markiert der blaue Strich die Zelle, auf die der <b>Befehlszähler</b> (PC) zeigt, der gelbe Rahmen die Zelle im <b>Adressregister</b> (MAR).</span><span data-l="en">Glowing components are working in the current step, just like on the display. In the RAM the blue bar marks the cell the <b>program counter</b> (PC) points to, the yellow frame the cell in the <b>memory address register</b> (MAR).</span></p>
+</section></div>
+
+<div class="grp"><h2 id="kProg" class="coll" tabindex="0" aria-expanded="true"><span data-l="de">2 Programm und Erklärung</span><span data-l="en">2 Program and explanation</span></h2><section class="doc">
+ <span class="cap"><span data-l="de">Programm</span><span data-l="en">Program</span></span>
+ <div class="seg" id="progs">
+  <button type="button" class="btn" data-k="1" aria-pressed="false">1</button><button type="button" class="btn" data-k="2" aria-pressed="false">2</button>
+  <button type="button" class="btn" data-k="3" aria-pressed="false">3</button><button type="button" class="btn" data-k="4" aria-pressed="false">4</button>
+ </div>
+ <span class="cap"><span data-l="de">Ablauf</span><span data-l="en">Sequence</span></span>
+ <div class="seg">
+  <button type="button" class="btn" id="bReel" aria-pressed="false">Reel</button><button type="button" class="btn" id="bSap" aria-pressed="false">SAP-1</button>
+  <button type="button" class="btn" id="bReset"><span data-l="de">Neu starten</span><span data-l="en">Restart</span></button>
+ </div>
+ <div class="lhead"><span class="cap" style="margin:0;flex:1"><span data-l="de">Erklärung</span><span data-l="en">Explanation</span></span>
+  <button type="button" class="btn" id="bFollow" aria-pressed="true"><span data-l="de">Mitlesen</span><span data-l="en">Follow along</span></button></div>
+ <p class="note" id="followNote"><span data-l="de">Die Lektion zum laufenden Schritt ist hinterlegt. Mit <b>Mitlesen</b> scrollt die Seite in Zeitlupe und im Einzelschritt automatisch dorthin.</span><span data-l="en">The lesson for the current step is highlighted. With <b>Follow along</b> the page scrolls there automatically in slow motion and single-step mode.</span></p>
+ <p class="note" id="sapNote" hidden><span data-l="de">Die Lektionen beschreiben den Reel-Ablauf. Im SAP-1-Modus kommt der Befehlszähler schon in T2 weiter und es gibt kein TICK und kein DECODE – die Live-Leiste oben erklärt jeden Schritt trotzdem.</span><span data-l="en">The lessons describe the reel sequence. In SAP-1 mode the program counter advances already in T2 and there is no TICK or DECODE – the live bar at the top still explains every step.</span></p>
+ <div id="lessons"><!--LESSONS--></div>
+</section></div>
+
+<div class="grp"><h2 id="kLog" class="coll" tabindex="0" aria-expanded="true"><span data-l="de">3 Verlauf</span><span data-l="en">3 History</span></h2><section>
+ <ol id="log" reversed></ol>
+</section></div>
+
+<div class="grp"><h2 id="kWifi" class="coll" tabindex="0" aria-expanded="true"><span data-l="de">4 WLAN</span><span data-l="en">4 Wi-Fi</span></h2><section class="wl">
+ <p id="wStat">–</p>
+ <form id="wForm" autocomplete="off">
+  <div class="row"><button type="button" class="btn" id="wScan"><span data-l="de">Netze suchen</span><span data-l="en">Find networks</span></button></div>
+  <div id="wNets"></div>
+  <label for="wS"><span data-l="de">Netzname (SSID)</span><span data-l="en">Network name (SSID)</span></label>
+  <input id="wS" maxlength="32" autocapitalize="off" spellcheck="false">
+  <label for="wP"><span data-l="de">Passwort</span><span data-l="en">Password</span></label>
+  <input id="wP" type="password" maxlength="64">
+  <div class="row"><button type="submit" class="btn" id="wSave"><span data-l="de">Speichern und verbinden</span><span data-l="en">Save and connect</span></button>
+   <button type="button" class="btn" id="wForget"><span data-l="de">Heimnetz löschen</span><span data-l="en">Forget home network</span></button></div>
+  <p id="wMsg" aria-live="polite"></p>
+ </form>
+ <p class="small"><span data-l="de">Ohne Heimnetz öffnet das Board das offene WLAN <b>ESP32-Mini-CPU</b>; beim Verbinden öffnet sich diese Seite von selbst (sonst <b>http://192.168.4.1</b>). Im Heimnetz heißt sie <b>http://mini-cpu.local</b>. Das Passwort bleibt auf dem Board und wird nie angezeigt. Die Adresse steht auch in der seriellen Konsole (Befehl <code>W</code>).</span><span data-l="en">Without a home network the board opens the open Wi-Fi <b>ESP32-Mini-CPU</b>; when you join it, this page opens by itself (otherwise <b>http://192.168.4.1</b>). In your home network it is <b>http://mini-cpu.local</b>. The password stays on the board and is never shown. The address is also printed on the serial console (command <code>W</code>).</span></p>
+</section></div>
+
+<div class="grp"><h2 id="kAbout" class="coll" tabindex="0" aria-expanded="true"><span data-l="de">5 Über diese Seite</span><span data-l="en">5 About this page</span></h2><section class="doc">
+ <p><span data-l="de">Diese Seite kommt direkt vom ESP32 und steuert die Mini-CPU auf dem Display: Die Knöpfe wirken wie die Befehle der seriellen Konsole, die Live-Leiste erklärt jeden Schritt in ganzen Sätzen. Ausführliche Anleitung, Firmware und Browser-Emulation: <a href="https://h0lzh0lz.github.io/esp32-mini-cpu/?lang=de">Projektseite</a> (braucht Internet).</span><span data-l="en">This page comes straight from the ESP32 and controls the mini CPU on the display: the buttons work like the serial console commands, the live bar explains every step in plain sentences. Full guide, firmware and browser emulation: <a href="https://h0lzh0lz.github.io/esp32-mini-cpu/?lang=en">project page</a> (needs internet).</span></p>
+ <p class="small"><span data-l="de">Schrift Raleway (SIL Open Font License 1.1).</span><span data-l="en">Font Raleway (SIL Open Font License 1.1).</span></p>
+</section></div>
+</main>
+<footer class="copy">© Christian Holz</footer>
+
+<script>/*LESSONS_JS*/</script>
+<script>
+const $=id=>document.getElementById(id),root=document.documentElement;
+const en=()=>root.lang==='en',tr=(d,e)=>en()?e:d;
+
+// ---- Seitenmenü, Abschnitte, Sprache, Darstellung (wie web/index.html) ----
+const wideNav=matchMedia('(min-width:1100px)');
+function syncNav(){const w=wideNav.matches,on=w?!root.classList.contains('navoff'):$('nav').classList.contains('open');
+ $('menuBtn').setAttribute('aria-expanded',on);$('nav').setAttribute('aria-hidden',!on);$('menuBtn').textContent=!w&&on?'✕':'☰'}
+function menu(o){$('nav').classList.toggle('open',o);$('shade').classList.toggle('open',o);syncNav()}
+wideNav.addEventListener('change',syncNav);syncNav();
+$('menuBtn').onclick=()=>{if(wideNav.matches){const off=root.classList.toggle('navoff');try{localStorage.setItem(KEY+'navoff',off?'1':'0')}catch(x){}syncNav()}
+ else menu(!$('nav').classList.contains('open'))};
+$('shade').onclick=()=>menu(false);
+document.querySelectorAll('#nav a').forEach(a=>a.addEventListener('click',()=>{menu(false);const t=document.querySelector(a.getAttribute('href'));if(t)openSec(t.parentNode,true)}));
+function openSec(g,o){g.classList.toggle('closed',!o);g.firstElementChild.setAttribute('aria-expanded',String(o))}
+document.querySelectorAll('h2.coll').forEach(h=>{h.onclick=()=>openSec(h.parentNode,h.parentNode.classList.contains('closed'));
+ h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();h.onclick()}}});
+const THEME={de:['Automatisch','Hell','Dunkel'],en:['Automatic','Light','Dark']};
+const themeLabels=()=>[...$('sTheme').options].forEach((o,i)=>o.textContent=THEME[en()?'en':'de'][i]);
+$('sLang').value=root.lang;themeLabels();
+$('sLang').onchange=e=>{root.lang=e.target.value;themeLabels();try{localStorage.setItem(KEY+'lang',root.lang)}catch(x){}last&&render(last,true)};
+$('sTheme').value=root.dataset.theme||'auto';
+$('sTheme').onchange=e=>{const m=e.target.value;if(m==='auto'){delete root.dataset.theme;root.style.colorScheme=''}else{root.dataset.theme=m;root.style.colorScheme=m}
+ try{localStorage.setItem(KEY+'theme',m)}catch(x){}};
+// Höhe der Live-Leiste: Abstand beim Hinscrollen zu Abschnitten und Lektionen
+new ResizeObserver(()=>root.style.setProperty('--live',$('live').offsetHeight+'px')).observe($('live'));
+
+// ---- Verbindung zum Board: /state (Zustand als JSON, App::stateJson) und /key (Befehle wie über Serial) ----
+// Die Vorschau auf der Projektseite (demo.js) ersetzt beides durch die Browser-Emulation.
+const api=window.MiniCpuDemo||{
+ state:()=>fetch('state',{cache:'no-store'}).then(r=>{if(!r.ok)throw r.status;return r.json()}),
+ key:c=>fetch('key?k='+c,{method:'POST'}),
+ wifi:body=>fetch('wifi',body?{method:'POST',body}:{cache:'no-store'}).then(r=>{if(!r.ok)throw r.status;return r.json()}),
+ scan:start=>fetch('scan'+(start?'?start=1':''),{cache:'no-store'}).then(r=>r.json())};
+
+const PHC={'TICK':'#ffe020','PC':'#00e5ff','FETCH':'#39ff14','DECODE':'#ffb020','EXECUTE':'#ff2bd6','PC + 1':'#00e5ff','JUMP':'#00e5ff','IDLE':'#7a8294','OVERFLOW':'#ff3030'};
+const MN=['NOP','LDA','LDB','ADD','OUT','JMP','STA','ADD','SUB'],WITH=[0,1,1,0,0,1,1,1,1];
+const NAMES={de:['Zweierpotenzen','Countdown','Zickzack +4/−2','Programm aus dem Reel'],en:['Powers of two','Countdown','Zigzag +4/−2','Program from the reel']};
+const bin=(v,n)=>v.toString(2).padStart(n,'0'),hex=v=>v.toString(16).toUpperCase(),p2=v=>String(v).padStart(2,'0');
+const ins=v=>{const o=v>>4;return o<MN.length?MN[o]+(WITH[o]?' '+(v&15):''):'?'};
+const bits=v=>bin(v>>4,4)+' '+bin(v&15,4);
+
+// Der laufende Schritt in ganzen Sätzen. Fachbegriffe beim ersten Vorkommen ausgeschrieben, Abkürzung wie auf dem Display.
+function sentence(s){
+ const m=s.ir,mn=ins(m),op=m>>4;
+ if(!s.run)return tr(`Startbildschirm – gleich beginnt Programm ${s.prog}: <b>${NAMES.de[s.prog-1]}</b>.`,`Start screen – program ${s.prog} begins in a moment: <b>${NAMES.en[s.prog-1]}</b>.`);
+ switch(s.ph){
+ case 'TICK':return tr('Der <b>Takt</b> (CLOCK) steigt an. Mit jeder Taktflanke macht die CPU genau einen Schritt – ein neuer Befehl beginnt.',
+  'The <b>clock</b> (CLOCK) rises. On every clock edge the CPU takes exactly one step – a new instruction begins.');
+ case 'PC':return tr(`Der <b>Befehlszähler</b> (PC) steht auf ${p2(s.pc)}. Er schickt diese Adresse über den Adressbus ins <b>Adressregister</b> (MAR): Das RAM soll Zelle ${hex(s.pc)} liefern.`,
+  `The <b>program counter</b> (PC) holds ${p2(s.pc)}. It sends this address over the address bus to the <b>memory address register</b> (MAR): the RAM is to deliver cell ${hex(s.pc)}.`);
+ case 'FETCH':return tr(`Das RAM liefert den Inhalt von Zelle ${hex(s.mar)}: <b>${mn}</b>. Er wandert über den Datenbus ins <b>Befehlsregister</b> (IR), Bitmuster ${bits(m)}.`,
+  `The RAM delivers the content of cell ${hex(s.mar)}: <b>${mn}</b>. It travels over the data bus into the <b>instruction register</b> (IR), bit pattern ${bits(m)}.`);
+ case 'DECODE':return tr(`Das <b>Steuerwerk</b> (CU) liest die oberen vier Bits ${bin(op,4)} und erkennt <b>${MN[op]||'?'}</b>. Daraus plant es die nächsten Schritte: ${s.op}.`,
+  `The <b>control unit</b> (CU) reads the upper four bits ${bin(op,4)} and recognises <b>${MN[op]||'?'}</b>. From that it plans the next steps: ${s.op}.`);
+ case 'EXECUTE':switch(s.tr){
+  case 2:return tr(`${mn} braucht eine Speicherzelle: Der Operand ${s.val} geht als Adresse aus dem Befehlsregister (IR) ins <b>Adressregister</b> (MAR).`,
+   `${mn} needs a memory cell: the operand ${s.val} goes as an address from the instruction register (IR) into the <b>memory address register</b> (MAR).`);
+  case 4:return tr(`Das RAM liefert den Wert <b>${s.val}</b> aus Zelle ${hex(s.mar)} über den Datenbus in <b>Register B</b>.`,
+   `The RAM delivers the value <b>${s.val}</b> from cell ${hex(s.mar)} over the data bus into <b>register B</b>.`);
+  case 5:return tr(`<b>Register A</b> schreibt seinen Wert <b>${s.val}</b> in RAM-Zelle ${hex(s.mar)}. Der alte Inhalt ist damit überschrieben.`,
+   `<b>Register A</b> writes its value <b>${s.val}</b> into RAM cell ${hex(s.mar)}. The old content is overwritten.`);
+  case 6:return tr(`Der Wert <b>${s.val}</b> steht direkt im Befehl und kommt aus dem Befehlsregister (IR) in <b>Register A</b>.`,
+   `The value <b>${s.val}</b> is part of the instruction and goes from the instruction register (IR) into <b>register A</b>.`);
+  case 7:return tr(`Der Wert <b>${s.val}</b> steht direkt im Befehl und kommt aus dem Befehlsregister (IR) in <b>Register B</b>.`,
+   `The value <b>${s.val}</b> is part of the instruction and goes from the instruction register (IR) into <b>register B</b>.`);
+  case 8:return tr(`Das <b>Rechenwerk</b> (ALU) rechnet ${s.pa} ${s.sub?'−':'+'} ${s.pb} = <b>${s.a}</b>. Das Ergebnis geht zurück in Register A.`,
+   `The <b>arithmetic logic unit</b> (ALU) computes ${s.pa} ${s.sub?'−':'+'} ${s.pb} = <b>${s.a}</b>. The result goes back into register A.`);
+  case 9:return tr(`Register A kopiert <b>${s.val}</b> ins <b>Ausgaberegister</b> (OUT). Die große Anzeige zeigt jetzt ${s.out}, binär ${bin(s.out,8)}.`,
+   `Register A copies <b>${s.val}</b> into the <b>output register</b> (OUT). The big display now shows ${s.out}, binary ${bin(s.out,8)}.`);
+  case 10:return tr(`Sprung: Das Ziel <b>${s.val}</b> kommt aus dem Befehlsregister (IR) in den <b>Befehlszähler</b> (PC). So entsteht die Schleife.`,
+   `Jump: the target <b>${s.val}</b> goes from the instruction register (IR) into the <b>program counter</b> (PC). That is how the loop is made.`);
+  default:return tr(`${mn} wird ausgeführt.`,`${mn} is executed.`)}
+ case 'PC + 1':return s.sap?tr(`T2: Der <b>Befehlszähler</b> (PC) zählt schon jetzt auf ${p2(s.pc)} weiter. Beim SAP-1 passiert das gleich nach dem Adressieren – der Befehl selbst kommt erst in T3.`,
+   `T2: the <b>program counter</b> (PC) already counts up to ${p2(s.pc)}. On the SAP-1 this happens right after addressing – the instruction itself arrives in T3.`)
+  :tr(`Der Befehl ist fertig. Der <b>Befehlszähler</b> (PC) zählt auf ${p2(s.pc)} weiter: Als Nächstes kommt ${ins(s.ram[s.pc])} aus Zelle ${hex(s.pc)}.`,
+   `The instruction is done. The <b>program counter</b> (PC) counts up to ${p2(s.pc)}: next comes ${ins(s.ram[s.pc])} from cell ${hex(s.pc)}.`);
+ case 'JUMP':return tr(`Statt weiterzuzählen steht der Befehlszähler (PC) schon auf <b>${p2(s.pc)}</b>. Dort geht es weiter – die Schleife beginnt von vorn.`,
+  `Instead of counting up, the program counter (PC) already holds <b>${p2(s.pc)}</b>. The program continues there – the loop starts over.`);
+ case 'IDLE':return tr(`T${s.t}: leerer Takt. ${mn} ist schon fertig, der SAP-1 läuft trotzdem bis T6 weiter – jeder Befehl dauert gleich lang.`,
+  `T${s.t}: idle step. ${mn} is already done, but the SAP-1 still runs on until T6 – every instruction takes the same time.`);
+ case 'OVERFLOW':return tr(`<b>Überlauf:</b> ${s.txt.replace('->','→')}. Ein 8-Bit-Register fasst nur 0 bis 255; was darüber oder darunter liegt, geht verloren. Danach startet das Programm neu.`,
+  `<b>Overflow:</b> ${s.txt.replace('->','→')}. An 8-bit register only holds 0 to 255; anything above or below is lost. Then the program restarts.`);
+ }
+ return s.txt}
+
+// ---- Anzeige ----
+let last=null,recvAt=0,shown='',followAt=0,userAt=0,logged=0;
+function tile(id,on,v,sub,changed){const t=$(id);t.classList.toggle('on',!!on);const b=t.querySelector('.v');
+ if(b.textContent!==v){b.textContent=v;if(changed){t.classList.remove('chg');void t.offsetWidth;t.classList.add('chg')}}
+ t.querySelector('.sub').textContent=sub}
+function render(s,force){
+ const prev=last,newStep=force||!prev||prev.seq!==s.seq||prev.run!==s.run;last=s;recvAt=performance.now();
+ $('ver').textContent='v'+s.v;
+ const c=s.run?PHC[s.ph]||'#7a8294':'#7a8294';$('live').style.setProperty('--ph',c);
+ $('ph').textContent=s.run?s.ph:'START';
+ $('tst').hidden=!s.t;$('tst').textContent='T'+s.t;
+ $('meta').textContent=(s.run&&s.no?tr('Schritt ','step ')+s.no+' · ':'')+'P'+s.prog+' '+(s.sap?'SAP-1':'Reel');
+ if(newStep)$('say').innerHTML=sentence(s);
+ // Knöpfe
+ const run=!s.pause&&!s.step;
+ $('bRun').setAttribute('aria-pressed',String(run));$('bSlow').setAttribute('aria-pressed',String(!!s.slow));
+ document.querySelectorAll('#progs .btn').forEach((b,i)=>{b.setAttribute('aria-pressed',String(s.prog===i+1));b.textContent=(i+1)+' '+NAMES[en()?'en':'de'][i]});
+ $('bReel').setAttribute('aria-pressed',String(!s.sap));$('bSap').setAttribute('aria-pressed',String(!!s.sap));
+ // Bausteine (Bits wie Part in cpu.h)
+ const A=s.act,ch=prev&&newStep;
+ tile('tPC',A&1,p2(s.pc),bin(s.pc,4),ch);tile('tMAR',A&512,p2(s.mar),bin(s.mar,4),ch);
+ tile('tIR',A&4,s.run?ins(s.ir):'–',bits(s.ir),ch);tile('tCU',A&8,s.show?s.op:'–',tr('Steuerwerk','control unit'),ch);
+ tile('tA',A&16,String(s.a),bin(s.a,8),ch);tile('tB',A&32,String(s.b),bin(s.b,8),ch);
+ tile('tALU',A&64,s.tr===8?`${s.pa}${s.sub?'−':'+'}${s.pb}`:(s.sub?'A−B':'A+B'),s.tr===8?'= '+s.a:tr('Rechenwerk','arithmetic unit'),ch);
+ tile('tOUT',A&128,String(s.out),bin(s.out,8),ch);
+ $('tRAM').classList.toggle('on',!!(A&2));
+ let h='';for(let a=0;a<16;a++)if(s.used>>a&1){const d=s.dat>>a&1;
+  h+=`<div class="cell${d?' dat':''}${s.run&&s.pc===a?' pc':''}${s.run&&A&2&&s.mar===a?' mar':''}${ch&&prev.ram[a]!==s.ram[a]?' chg':''}"><span class="ad">${hex(a)}</span><span>${d?s.ram[a]:ins(s.ram[a])}</span></div>`}
+ $('cells').innerHTML=h;
+ // Lektionen des laufenden Programms; die zum Schritt hinterlegen
+ document.querySelectorAll('.lset').forEach(d=>d.hidden=+d.dataset.p!==s.prog);
+ $('sapNote').hidden=!s.sap;
+ const id=s.run&&!s.sap?MiniCpuLessons.lessonOf(s.prog,s.no,s.ovf):null,key=id?'kap'+(s.prog+5)+'-'+id:'';
+ if(key!==shown){shown=key;document.querySelectorAll('.lset .now').forEach(e=>e.classList.remove('now'));let tgt=null;
+  for(const suf of ['','-en']){const hd=document.getElementById(key+suf);if(!hd)continue;
+   for(let e=hd;e&&(e===hd||e.tagName!=='H3');e=e.nextElementSibling)e.classList.add('now');if(hd.offsetParent)tgt=hd}
+  // Mitscrollen: nach „Nächster Schritt“ immer, sonst mit „Mitlesen“ in Zeitlupe/Einzelschritt – nicht, während man selbst scrollt
+  const asked=performance.now()<followAt,auto=$('bFollow').getAttribute('aria-pressed')==='true'&&(s.slow||s.step||s.pause)&&performance.now()-userAt>8000;
+  if(tgt&&!$('kProg').parentNode.classList.contains('closed')&&(asked||auto))tgt.scrollIntoView({block:'start',behavior:'smooth'});}
+ // Verlauf
+ if(s.run&&s.seq!==logged&&s.no){logged=s.seq;const li=document.createElement('li');li.style.setProperty('--c',c);
+  li.innerHTML=`<span class="n">${s.no}</span><span class="p">${s.ph}</span><span>${s.txt}</span>`;
+  const L=$('log');L.prepend(li);while(L.children.length>14)L.lastChild.remove()}
+}
+// Fortschritt der Phase flüssig weiterzeichnen (Board liefert ihn nur alle 100 ms)
+(function bar(){if(last){let p=last.p;if(last.run&&!last.pause&&!(last.step&&p>=1000))p+=(performance.now()-recvAt)/last.dur*1000;
+ $('bar').firstElementChild.style.width=Math.min(100,p/10)+'%'}requestAnimationFrame(bar)})();
+
+let fails=0;
+async function poll(){
+ try{render(await api.state());fails=0;$('conn').className='ok';$('conn').innerHTML=tr('<span>live</span>','<span>live</span>')}
+ catch(e){if(++fails>=3){$('conn').className='bad';$('conn').textContent=tr('getrennt','offline')}}
+ setTimeout(poll,document.hidden?1500:fails?1000:150)}
+poll();
+
+// ---- Bedienung ----
+const key=c=>api.key(c).catch(()=>{});
+$('bNext').onclick=()=>{if(last&&!last.step)key('T');key('N');followAt=performance.now()+1500};
+$('bRun').onclick=()=>{if(!last)return;if(!last.pause&&!last.step)key('T');else if(last.step)key('T');else key('P')};
+$('bSlow').onclick=()=>key('Z');
+document.querySelectorAll('#progs .btn').forEach(b=>b.onclick=()=>key(b.dataset.k));
+$('bReel').onclick=()=>{if(last&&last.sap)key('M')};$('bSap').onclick=()=>{if(last&&!last.sap)key('M')};
+$('bReset').onclick=()=>key('R');
+$('bFollow').onclick=()=>{const on=$('bFollow').getAttribute('aria-pressed')!=='true';$('bFollow').setAttribute('aria-pressed',String(on));
+ try{localStorage.setItem(KEY+'follow',on?'1':'0')}catch(x){}};
+try{if(localStorage.getItem(KEY+'follow')==='0')$('bFollow').setAttribute('aria-pressed','false')}catch(x){}
+['wheel','touchmove','keydown'].forEach(ev=>addEventListener(ev,()=>userAt=performance.now(),{passive:true}));
+
+// ---- WLAN ----
+function wifiShow(w){
+ if(w.demo){$('wStat').textContent=tr('In der Vorschau auf der Projektseite gibt es kein WLAN – auf dem Board stehen hier Verbindung und Adresse.','The preview on the project page has no Wi-Fi – on the board this shows the connection and address.');
+  document.querySelectorAll('#wForm button,#wForm input').forEach(e=>e.disabled=true);return}
+ let t=w.conn?tr(`Verbunden mit <b>${esc(w.saved)}</b> (${w.rssi} dBm). Adresse: <b>http://${w.host}</b> oder <b>http://${w.ip}</b>.`,`Connected to <b>${esc(w.saved)}</b> (${w.rssi} dBm). Address: <b>http://${w.host}</b> or <b>http://${w.ip}</b>.`)
+  :w.saved?tr(`Heimnetz <b>${esc(w.saved)}</b> gespeichert, aber nicht verbunden – das Board versucht es weiter.`,`Home network <b>${esc(w.saved)}</b> saved but not connected – the board keeps trying.`)
+  :tr('Noch kein Heimnetz gespeichert.','No home network saved yet.');
+ if(w.ap)t+=' '+tr(`Setup-WLAN <b>${esc(w.apssid)}</b> ist offen (http://${w.apip}).`,`Setup Wi-Fi <b>${esc(w.apssid)}</b> is open (http://${w.apip}).`);
+ if(w.ap&&w.here&&w.conn)t+=' '+tr('Es schließt gleich: Verbinde dein Gerät danach wieder mit dem Heimnetz und öffne die Adresse oben.','It closes shortly: then switch your device back to the home network and open the address above.');
+ $('wStat').innerHTML=t;$('wForget').disabled=!w.saved}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const wifiPoll=()=>api.wifi().then(wifiShow).catch(()=>{});
+wifiPoll();setInterval(()=>{if(!$('kWifi').parentNode.classList.contains('closed'))wifiPoll()},4000);
+$('wScan').onclick=async()=>{$('wScan').disabled=true;$('wNets').innerHTML='<span class="small">'+tr('suche …','searching …')+'</span>';
+ let r=await api.scan(true).catch(()=>({busy:0,nets:[]}));for(let i=0;r.busy&&i<30;i++){await new Promise(f=>setTimeout(f,700));r=await api.scan(false).catch(()=>({busy:0,nets:[]}))}
+ const nets=(r.nets||[]).sort((a,b)=>b.r-a.r);$('wNets').innerHTML='';
+ nets.forEach(n=>{const b=document.createElement('button');b.type='button';b.className='btn';b.innerHTML=`<span>${esc(n.s)}${n.o?' '+tr('(offen)','(open)'):''}</span><span>${n.r} dBm</span>`;
+  b.onclick=()=>{$('wS').value=n.s;$('wP').focus()};$('wNets').append(b)});
+ if(!nets.length)$('wNets').innerHTML='<span class="small">'+tr('Keine Netze gefunden.','No networks found.')+'</span>';$('wScan').disabled=false};
+$('wForm').onsubmit=e=>{e.preventDefault();const s=$('wS').value.trim(),p=$('wP').value;
+ if(!s){$('wMsg').textContent=tr('Bitte einen Netznamen eingeben.','Please enter a network name.');return}
+ if(p&&p.length<8){$('wMsg').textContent=tr('Ein WLAN-Passwort hat mindestens 8 Zeichen.','A Wi-Fi password has at least 8 characters.');return}
+ const f=new FormData();f.append('s',s);f.append('p',p);
+ api.wifi(f).then(w=>{$('wP').value='';$('wMsg').textContent=tr('Gespeichert – das Board verbindet sich jetzt. Das dauert einige Sekunden.','Saved – the board is connecting now. This takes a few seconds.');wifiShow(w)})
+  .catch(()=>$('wMsg').textContent=tr('Speichern hat nicht geklappt.','Saving failed.'))};
+$('wForget').onclick=()=>{if(!confirm(tr('Gespeichertes Heimnetz löschen?','Forget the saved home network?')))return;const f=new FormData();f.append('s','');f.append('p','');
+ api.wifi(f).then(w=>{$('wMsg').textContent=tr('Gelöscht. Das Setup-WLAN öffnet sich.','Forgotten. The setup Wi-Fi opens.');wifiShow(w)}).catch(()=>{})};
+</script>
+</body>
+</html>

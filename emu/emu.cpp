@@ -81,3 +81,11 @@ EXPORT(emu_state) uint32_t emu_state() {
 // LED-Farbe wie an die WS2812 geschickt (0..LED_MAX je Kanal), gepackt 0xRRGGBB
 EXPORT(emu_led) uint32_t emu_led() { return (uint32_t(ledR) << 16) | (uint32_t(ledG) << 8) | ledB; }
 EXPORT(emu_led_max) int emu_led_max() { return LED_MAX; }
+
+// Zustand als JSON wie /state auf dem ESP (App::stateJson). Für die Vorschau der
+// Weboberfläche (web/esp/) auf der Projektseite.
+static char json[1024];
+EXPORT(emu_json) const char* emu_json() {
+  if (!app.stateJson(json, sizeof(json))) json[0] = 0;
+  return json;
+}

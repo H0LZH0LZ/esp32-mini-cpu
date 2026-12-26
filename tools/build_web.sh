@@ -24,7 +24,7 @@ PREFIX="${BUILD_PREFIX:-build/}"
 VERSION="${VERSION:-$(python3 tools/version.py)}"
 
 declare -A FQBN=(
-  [esp32c6]="esp32:esp32:esp32c6:CDCOnBoot=cdc"
+  [esp32c6]="esp32:esp32:esp32c6:CDCOnBoot=cdc,PartitionScheme=huge_app"
   [esp32s3]="esp32:esp32:esp32s3:CDCOnBoot=cdc,FlashSize=16M,PSRAM=opi,PartitionScheme=app3M_fat9M_16MB"
   [tdisplays3]="esp32:esp32:lilygo_t_display_s3:USBMode=hwcdc,CDCOnBoot=cdc,PartitionScheme=app3M_fat9M_16MB"
 )
@@ -51,8 +51,9 @@ done
 cp web/font.woff2 web/font-OFL.txt docs/mini_cpu.gif docs/Schnellstart.pdf docs/Quick-start.pdf "$OUT/"
 sed "s/__VERSION__/$VERSION/" web/index.html > "$OUT/index.html"
 cp -r web/ewt "$OUT/"   # ESP Web Tools mit deutschen Texten, siehe tools/ewt-de/build.mjs
-cp web/emu.js "$OUT/"
+cp web/emu.js web/lessons.js "$OUT/"
 bash emu/build.sh "$OUT/emu"   # Mini-CPU als WebAssembly (braucht Zig, siehe emu/build.sh)
+python3 tools/make_esp_page.py --check --demo "$OUT/esp"   # Weboberfläche des Boards: Stand prüfen, Vorschau mit Emulation
 for m in manifest.json manifest-tdisplay-s3.json; do
   sed "s/__VERSION__/$VERSION/" "web/$m" > "$OUT/$m"
 done

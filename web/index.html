@@ -215,6 +215,7 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
 </style>
 <!-- ESP Web Tools (Apache License 2.0): flasht per WebSerial aus dem Browser -->
 <script type="module" src="ewt/install-button.js"></script>
+<script src="lessons.js" defer></script>
 <script src="emu.js" defer></script>
 </head>
 <body>
@@ -405,11 +406,21 @@ pio run -e esp32-c6-lcd -t upload   # Waveshare ESP32-C6-LCD-1.47</code></pre>
   </table></div>
   <p>Über die serielle Konsole (115200 Baud) gibt es weitere Befehle: <code>P</code> Pause, <code>M</code> echter SAP-1-Ablauf (T1–T6) statt
    Reel-Ablauf, <code>1</code>–<code>4</code> Programm, <code>T</code> Einzelschritt, <code>N</code> nächster Schritt,
-   <code>R</code> Neustart, <code>Z</code> Zeitlupe, <code>H</code> Hilfe.</p>
+   <code>R</code> Neustart, <code>Z</code> Zeitlupe, <code>W</code> WLAN und Adresse der Weboberfläche, <code>H</code> Hilfe.</p>
   <p>Beim Programmwechsel nennt der Startbildschirm Nummer und Name des Programms. Danach steht die Nummer (<b>P1–P4</b>) unten
    rechts, in der Farbe der aktuellen Phase.</p>
   <p>Die Kästchen <b>T1–T6</b> oben zeigen, welchem T-Zustand des echten SAP-1 die aktuelle Phase entspricht. Die RGB-LED
    blitzt in der Farbe der Phase – im Automatikbetrieb einmal, im Einzelschritt und in der Zeitlupe als Doppelschlag.</p>
+  <h3>Weboberfläche auf dem Board</h3>
+  <p>Das Board bringt eine eigene Webseite mit: Sie steuert die CPU vom Handy aus und erklärt jeden Schritt in ganzen
+   Sätzen, während er auf dem Display läuft. Dazu zeigt sie alle Bausteine mit ihren Werten, den Verlauf der letzten
+   Schritte und die Lektionen zum laufenden Programm – die passende Lektion ist hinterlegt und scrollt in Zeitlupe und
+   im Einzelschritt von selbst ins Bild (<b>Mitlesen</b>).</p>
+  <p>So kommst du hin: Ohne eingetragenes Heimnetz öffnet das Board das offene WLAN <b>ESP32-Mini-CPU</b>. Verbinde das
+   Handy damit, die Seite öffnet sich von selbst (sonst <b>http://192.168.4.1</b>). Dort kannst du unter <b>WLAN</b>
+   dein Heimnetz eintragen; danach ist die Seite unter <b>http://mini-cpu.local</b> erreichbar. Die Adresse steht auch in
+   der seriellen Konsole (Befehl <code>W</code>).</p>
+  <p><a href="esp/?lang=de">Vorschau der Weboberfläche</a> – hier antwortet statt des Boards die Browser-Emulation.</p>
  </div>
  <div data-l="en">
   <div class="tw"><table>
@@ -421,11 +432,21 @@ pio run -e esp32-c6-lcd -t upload   # Waveshare ESP32-C6-LCD-1.47</code></pre>
   </table></div>
   <p>The serial console (115200 baud) offers more commands: <code>P</code> pause, <code>M</code> real SAP-1 sequence (T1–T6) instead of the
    reel sequence, <code>1</code>–<code>4</code> program, <code>T</code> single step, <code>N</code> next step,
-   <code>R</code> restart, <code>Z</code> slow motion, <code>H</code> help (in German).</p>
+   <code>R</code> restart, <code>Z</code> slow motion, <code>W</code> Wi-Fi and address of the web interface, <code>H</code> help (in German).</p>
   <p>When you switch programs, the start screen shows the number and name of the program. After that, the number (<b>P1–P4</b>)
    stays at the bottom right, in the color of the current phase.</p>
   <p>The boxes <b>T1–T6</b> at the top show which T-state of a real SAP-1 the current phase corresponds to. The RGB LED
    flashes in the color of the phase – once in automatic mode, as a double beat in single-step mode and slow motion.</p>
+  <h3>Web interface on the board</h3>
+  <p>The board serves its own web page: it controls the CPU from your phone and explains every step in plain sentences
+   while it runs on the display. It also shows all components with their values, the last steps and the lessons for the
+   running program – the matching lesson is highlighted and scrolls into view by itself in slow motion and single-step
+   mode (<b>Follow along</b>).</p>
+  <p>How to get there: without a saved home network the board opens the open Wi-Fi <b>ESP32-Mini-CPU</b>. Join it with
+   your phone and the page opens by itself (otherwise <b>http://192.168.4.1</b>). Under <b>Wi-Fi</b> you can enter your
+   home network; after that the page is at <b>http://mini-cpu.local</b>. The address is also printed on the serial
+   console (command <code>W</code>).</p>
+  <p><a href="esp/?lang=en">Preview of the web interface</a> – here the browser emulation answers instead of the board.</p>
  </div>
 </section></div>
 
