@@ -177,8 +177,6 @@
         const k = Math.min(1, m / ledMax);                    // Helligkeit 0..1
         const f = m ? 255 / m : 0;                            // Farbe auf volle Helligkeit
         const rgb = `${Math.round(r * f)},${Math.round(g * f)},${Math.round(b * f)}`;
-        // im gezeichneten Board leuchtet der Umriss (CSS-Filter), im Vollbild der Rahmen
-        cv.style.setProperty('--led', `rgba(${rgb},${(0.25 + 0.75 * k).toFixed(2)})`);
         cv.style.boxShadow = `0 0 0 2px rgba(${rgb},${(0.35 + 0.65 * k).toFixed(2)}),` +
                              `0 0 ${(3 + 14 * k).toFixed(1)}px ${(1 + 3 * k).toFixed(1)}px rgba(${rgb},${(0.15 + 0.6 * k).toFixed(2)})`;
       }
