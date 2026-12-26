@@ -315,7 +315,7 @@ Danach die Zeitlupe mit `Z` wieder ausschalten.
 - **Web-Design** wie https://h0lzh0lz.github.io/ESP32_OscilloscopeClock/ (gleiche CSS-Variablen,
   Hell/Dunkel, Kopfleiste mit Versions-Badge, Seitenmenü mit Sprache/Darstellung, aufklappbare
   Abschnitte, Kacheln), aber **Akzent grau** (hell `#5f6368`, dunkel `#a1a1aa`) und **Standard dunkel**
-  (ohne gespeicherte Wahl). Schrift Raleway (300/400/600/700) von Google Fonts mit `preconnect`. Touch-Flächen mindestens 44 px.
+  (ohne gespeicherte Wahl). Schrift Raleway liegt als `web/font.woff2` (variabel, SIL OFL) bei, nichts wird von Google geladen. Touch-Flächen mindestens 44 px.
 - **Lizenz:** MIT, © 2026 Christian Holz (`LICENSE`: englischer Text, darunter nicht amtliche deutsche Übersetzung). Abschnitt „Herkunft und Lizenzen“ in
   README/README.en und auf der Webseite (Idee: robochacha.pk, SAP-1: Malvino & Brown,
   LovyanGFX FreeBSD, Raleway OFL 1.1, ESP Web Tools Apache 2.0), Fußzeile „© Christian Holz“.

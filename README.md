@@ -1,4 +1,4 @@
-# esp32-mini-cpu
+# Mini-CPU
 
 🇩🇪 **Deutsch** · 🇬🇧 [English](README.en.md)
 
@@ -6,20 +6,21 @@ Eine animierte Mini-CPU auf einem 1,47"-Display: Man sieht live, wie ein
 SAP-1-artiger Prozessor ein kleines Programm abarbeitet – Takt, Programmzähler,
 RAM, Register, ALU und Ausgabe, Schritt für Schritt (TICK → PC → FETCH → DECODE → EXECUTE → PC + 1).
 
+![Animation: Die Mini-CPU rechnet Zweierpotenzen (aus der Emulation, Echtzeit)](docs/mini_cpu.gif)
+
+**[Projektseite mit Installation im Browser](https://h0lzh0lz.github.io/esp32-mini-cpu/?lang=de)**
+
+> **Stand:** am Gerät getestet (ESP32-S3-LCD-1.47 und T-Display-S3). Beim ESP32-C6 sind Chip, LED und Taste geprüft, das Display des Testboards ist defekt.
+
+## Funktionen
+
 > Nachbau dieses [Instagram-Reels von robochacha.pk](https://www.instagram.com/reel/DfaD4hCOQoc/),
 > angepasst an ein 1,47"-Display im Querformat.
 
-![Animation: Die Mini-CPU rechnet Zweierpotenzen (aus der Emulation, Echtzeit)](docs/mini_cpu.gif)
-
-### Links & Dokumente
-- **[Projektseite](https://h0lzh0lz.github.io/esp32-mini-cpu/?lang=de)** – Überblick und komplette
-  Dokumentation im Browser, mit der laufenden CPU zum Ausprobieren
-- **[Ohne Board ausprobieren](https://h0lzh0lz.github.io/esp32-mini-cpu/?lang=de)** – die Firmware läuft
-  als Emulation auf der Projektseite (WebAssembly, derselbe Code wie auf dem Board): Pause,
-  Einzelschritt, Nächster Schritt, Zeitlupe, Programmwahl und Vollbild per Klick aufs Display
-- **[Firmware installieren](https://h0lzh0lz.github.io/esp32-mini-cpu/?lang=de#kap2)** – direkt im Browser
-  auf das Board schreiben (Chrome/Edge am PC), ohne Arduino-Software · erkennt ESP32-S3 und
-  ESP32-C6 selbst
+- **Lebendige CPU:** Takt, Programmzähler, RAM, Register, ALU und Ausgabe, mit wandernden Datenpaketen
+- **Vier Programme:** Zweierpotenzen, Countdown, Zickzack und das Programm aus dem Reel
+- **Zwei Abläufe:** Reel-Modus und SAP-1-Modus mit sechs T-Zuständen, dazu Einzelschritt und Zeitlupe
+- **Emulation im Browser:** Die Demo läuft direkt auf der Projektseite, mit demselben Code wie auf dem Board (WebAssembly)
 - **[Bausteine](#die-bausteine-der-cpu)** und **[Befehle](#die-befehle)** – was PC, MAR, IR, CU,
   ALU … machen und welche Befehle im RAM stehen können
 - **[Hintergrund SAP-1](docs/SAP-1.md)** – T-Zustände und Abweichungen vom Original
@@ -29,6 +30,7 @@ RAM, Register, ALU und Ausgabe, Schritt für Schritt (TICK → PC → FETCH → 
 [SAP-1-Modus mit T1–T6](docs/screenshot_sap1.png).
 
 ## Hardware
+
 Eines dieser Boards – keine Verkabelung nötig. Die Firmware erkennt beim Kompilieren
 am gewählten Arduino-Board, welches Board es ist, und wählt die Pins selbst (`board.h`).
 
@@ -42,28 +44,12 @@ Waveshare: 1,47"-Display (ST7789, 172×320), RGB-LED, microSD, BOOT-Taste.
 LILYGO T-Display-S3: 1,9"-Display (ST7789, 170×320, 8-Bit-Parallelbus), zwei Tasten, keine RGB-LED –
 die Anzeige ist dieselbe, oben und unten fehlt je eine leere Pixelzeile. **Am Gerät getestet.**
 
-## Software
-- Arduino IDE oder arduino-cli
-- Board-Paket „esp32 by Espressif Systems“ ≥ 3.0 (getestet mit 3.3.1)
-- Bibliothek [LovyanGFX](https://github.com/lovyan03/LovyanGFX) ≥ 1.3 (ältere Versionen
-  kompilieren für den ESP32-S3 nicht mit Core 3.3)
+## Installation
 
-## Inhalt
-| Ordner | Zweck |
-|---|---|
-| `display_test/` | Hardware-Check: Farben, Ausrichtung, Rand-Offset, LED |
-| `mini_cpu/` | Die CPU-Animation |
-| `tools/flash.ps1` | Kompilieren + Flashen, erkennt Port und Chip automatisch |
-| `tools/screenshot.ps1` | Holt das aktuelle Bild per USB vom Board als PNG |
-| `tools/emu_gif.py` | Erzeugt das Vorschau-GIF aus der Browser-Emulation, ohne Board |
-| `tools/make_gif.ps1` | Macht aus Screenshots vom Board ein animiertes GIF |
-| `web/`, `tools/build_web.sh` | Web-Flasher-Seite; GitHub Actions baut und veröffentlicht sie bei jedem Push |
-| `emu/` | Browser-Emulation: übersetzt den Firmware-Code nach WebAssembly (Nachbau der benutzten LovyanGFX-/Arduino-Funktionen) |
-| `tools/ewt-de/` | Baut ESP Web Tools mit deutschen Texten nach `web/ewt/` |
-| `tools/compare.ps1` | Legt einen Frame aus dem Original-Reel neben einen Screenshot |
+**Im Browser (am einfachsten):** [Projektseite](https://h0lzh0lz.github.io/esp32-mini-cpu/?lang=de#kap2) in Chrome oder Edge am PC öffnen, ohne Arduino-Software. ESP32-S3 und ESP32-C6
+erkennt die Seite selbst, das T-Display-S3 hat einen eigenen Knopf.
 
-## Schnellstart
-**Mit PowerShell (empfohlen):** Board einstecken, dann im Repo-Ordner
+**Mit PowerShell:** Board einstecken, dann im Repo-Ordner
 ```
 .\tools\flash.ps1
 ```
@@ -87,6 +73,7 @@ Dann `mini_cpu/mini_cpu.ino` öffnen und hochladen. Lässt sich der S3 nicht fla
 BOOT gedrückt halten, Stick einstecken, BOOT loslassen.
 
 ## Bedienung
+
 | Aktion | BOOT-Taste | Serial (115200 Baud) |
 |---|---|---|
 | Pause / Weiter | kurz drücken | `P` |
@@ -120,15 +107,8 @@ einmal und gedimmt, im Einzelschritt und in der Zeitlupe als Doppelschlag („lu
 Konsole erscheint jede Phase, z. B.
 `[T1 PC      ] PC sends addr 03     | PC=03 MAR=03 A=4 B=2 OUT=4 IR=6F`.
 
-## Anpassen
-- **Programme:** `mini_cpu/program.h` – Befehle `LDA n`, `LDB n` (Wert direkt), `ADD`
-  (A + B), `ADD addr` (B = RAM[addr], A = A + B), `SUB addr` (A = A − B), `STA addr`, `OUT`, `JMP n`, `NOP`;
-  Datenzellen mit `DAT(adresse, wert)`
-- **Tempo:** `PHASE_MS` in `mini_cpu/config.h` (Standard 0,5 s pro Phase)
-- **Start:** `DEFAULT_PROGRAM` und `DEFAULT_MODE` in `mini_cpu/config.h`
-- **Überlauf:** `RESTART_ON_OVERFLOW` in `mini_cpu/config.h`
-
 ## Die Bausteine der CPU
+
 Die Mini-CPU ist ein kompletter kleiner Rechner mit 8 Bit. Jeder Kasten auf dem Display ist ein
 Baustein mit einer festen Aufgabe und einer festen Farbe. Leuchtet er, ist er gerade an der Arbeit.
 
@@ -151,6 +131,7 @@ Die bunten Kästchen, die über die Leitungen wandern, sind Datenpakete: Sie zei
 Wert gerade von wo nach wo kopiert wird.
 
 ## Die Befehle
+
 Ein Programm ist eine Folge von Befehlen im RAM, ab Adresse 0. Jeder Befehl ist ein Byte:
 ```
 0001 0101     = LDA 5
@@ -575,9 +556,43 @@ Ein Überlauf ist kein Rechenfehler, sondern eine Grenze der Breite: Mit 16 Bit 
 So zeigt es das Instagram-Video, und so läuft es hier im Standard (Reel-Modus). Im echten SAP-1 zählt der Befehlszähler schon in T2 hoch, direkt nachdem er seine Adresse abgegeben hat – während der Befehl noch geholt wird. Ein Sprung überschreibt den erhöhten Wert dann einfach. Am Board schaltet Serial `M` zwischen beiden Abläufen um; die Webseite zeigt nur den Reel-Modus.
 
 ## Hintergrund
+
 Die Mini-CPU basiert auf dem **SAP-1** („Simple-As-Possible“) aus Malvino & Browns
 Lehrbuch *Digital Computer Electronics*, bekannt durch Ben Eaters 8-Bit-Steckbrett-Rechner.
 Aufbau, Befehlszyklus, Unterschiede zum Original und Quellen: [docs/SAP-1.md](docs/SAP-1.md).
+
+## Selbst bauen
+
+### Software
+
+- Arduino IDE oder arduino-cli
+- Board-Paket „esp32 by Espressif Systems“ ≥ 3.0 (getestet mit 3.3.1)
+- Bibliothek [LovyanGFX](https://github.com/lovyan03/LovyanGFX) ≥ 1.3 (ältere Versionen
+  kompilieren für den ESP32-S3 nicht mit Core 3.3)
+
+### Inhalt
+
+| Ordner | Zweck |
+|---|---|
+| `display_test/` | Hardware-Check: Farben, Ausrichtung, Rand-Offset, LED |
+| `mini_cpu/` | Die CPU-Animation |
+| `tools/flash.ps1` | Kompilieren + Flashen, erkennt Port und Chip automatisch |
+| `tools/screenshot.ps1` | Holt das aktuelle Bild per USB vom Board als PNG |
+| `tools/emu_gif.py` | Erzeugt das Vorschau-GIF aus der Browser-Emulation, ohne Board |
+| `tools/make_gif.ps1` | Macht aus Screenshots vom Board ein animiertes GIF |
+| `web/`, `tools/build_web.sh` | Web-Flasher-Seite; GitHub Actions baut und veröffentlicht sie bei jedem Push |
+| `emu/` | Browser-Emulation: übersetzt den Firmware-Code nach WebAssembly (Nachbau der benutzten LovyanGFX-/Arduino-Funktionen) |
+| `tools/ewt-de/` | Baut ESP Web Tools mit deutschen Texten nach `web/ewt/` |
+| `tools/compare.ps1` | Legt einen Frame aus dem Original-Reel neben einen Screenshot |
+
+### Anpassen
+
+- **Programme:** `mini_cpu/program.h` – Befehle `LDA n`, `LDB n` (Wert direkt), `ADD`
+  (A + B), `ADD addr` (B = RAM[addr], A = A + B), `SUB addr` (A = A − B), `STA addr`, `OUT`, `JMP n`, `NOP`;
+  Datenzellen mit `DAT(adresse, wert)`
+- **Tempo:** `PHASE_MS` in `mini_cpu/config.h` (Standard 0,5 s pro Phase)
+- **Start:** `DEFAULT_PROGRAM` und `DEFAULT_MODE` in `mini_cpu/config.h`
+- **Überlauf:** `RESTART_ON_OVERFLOW` in `mini_cpu/config.h`
 
 ## Herkunft und Lizenzen
 
@@ -596,7 +611,7 @@ Aufbau, Befehlszyklus, Unterschiede zum Original und Quellen: [docs/SAP-1.md](do
 |---|---|---|
 | LovyanGFX | Grafikbibliothek in der Firmware; Zeichenfunktionen auch in der Browser-Emulation | FreeBSD |
 | Spleen (Frederic Cambus) | Pixelschrift auf dem Display (5×8 und 8×16) | BSD-2-Clause (`mini_cpu/LICENSE.Spleen`) |
-| Raleway | Schrift der Web-Flasher-Seite (über Google Fonts) | SIL Open Font License 1.1 |
+| Raleway | Schrift der Web-Flasher-Seite | SIL Open Font License 1.1 |
 | ESP Web Tools | Installation im Browser (Web-Flasher, um deutsche Texte ergänzt) | Apache License 2.0 |
 
 © Christian Holz

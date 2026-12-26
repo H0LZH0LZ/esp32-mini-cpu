@@ -48,7 +48,7 @@ for chip in esp32c6 esp32s3 tdisplays3; do
   cp "$build/mini_cpu.ino.bin"            "$dst/mini_cpu.bin"
 done
 
-cp web/index.html docs/mini_cpu.gif "$OUT/"
+cp web/index.html web/font.woff2 web/font-OFL.txt docs/mini_cpu.gif "$OUT/"
 cp -r web/ewt "$OUT/"   # ESP Web Tools mit deutschen Texten, siehe tools/ewt-de/build.mjs
 cp web/emu.js "$OUT/"
 bash emu/build.sh "$OUT/emu"   # Mini-CPU als WebAssembly (braucht Zig, siehe emu/build.sh)

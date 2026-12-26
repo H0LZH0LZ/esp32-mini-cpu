@@ -5,10 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ESP32 Mini CPU v1.0</title>
 <meta name="description" content="Animierte SAP-1-artige Mini-CPU auf dem Waveshare ESP32-S3/C6-LCD-1.47 und dem LILYGO T-Display-S3 – Firmware direkt im Browser installieren, Bedienung und Hintergrund.">
-<!-- Schrift: Raleway von Google Fonts -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;600;700&display=swap">
 <!-- Sprache und Darstellung vor dem ersten Zeichnen setzen (wie auf der Oscilloscope-Clock-Seite) -->
 <script>
 // Eigene Speicher-Namen: alle Seiten auf h0lzh0lz.github.io teilen sich einen localStorage.
@@ -20,9 +16,10 @@ try{let m=localStorage.getItem(KEY+'theme');if(m!=='light'&&m!=='dark'&&m!=='aut
  const l=localStorage.getItem(KEY+'lang');document.documentElement.lang=l==='de'||l==='en'?l:((navigator.language||'de').slice(0,2)==='de'?'de':'en')}catch(e){}
 {const q=/[?&]lang=(de|en)\b/.exec(location.search);if(q)document.documentElement.lang=q[1]}   // ?lang=en aus README.en (nicht gespeichert)</script>
 <style>
+@font-face{font-family:'Raleway';src:url(font.woff2) format('woff2');font-weight:100 900;font-display:swap}
 /* Design wie https://h0lzh0lz.github.io/ESP32_OscilloscopeClock/ (Kopfleiste, Karten, Menü), aber
    Akzent grau statt grün und Standard-Darstellung dunkel.
-   Schrift: Raleway (SIL OFL 1.1) von Google Fonts (300/400/600/700, siehe <head>) */
+   Schrift: Raleway (SIL OFL 1.1), liegt als font.woff2 neben der Seite */
 :root{--bg:#f2f2f5;--card:#fff;--fg:#000;--mute:#38383d;--line:#e3e3e8;--acc:#5f6368;--accfg:#fff;--card2:#f2f2f5;--hov:#e9e9ee;--rad:4px;
  --sans:'Raleway',system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--card:#1c1c1e;--fg:#fff;--mute:#d0d0d6;--line:#2c2c2e;--acc:#a1a1aa;--accfg:#0b0b0d;--card2:#000;--hov:#2c2c2e}}
@@ -239,7 +236,7 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
  <a href="#kap7"><span data-l="de">Countdown</span><span data-l="en">Countdown</span></a>
  <a href="#kap8"><span data-l="de">Zickzack +4/−2</span><span data-l="en">Zigzag +4/−2</span></a>
  <a href="#kap9"><span data-l="de">Das Programm aus dem Reel</span><span data-l="en">The program from the reel</span></a>
- <a href="#kap10"><span data-l="de">Herkunft und Lizenzen</span><span data-l="en">Origin and licences</span></a>
+ <a href="#kap10"><span data-l="de">Herkunft und Lizenzen</span><span data-l="en">Origin and licenses</span></a>
 </nav>
 <div id="shade"></div>
 
@@ -949,7 +946,7 @@ F  2         ; data cell</pre>
  <p class="small"><span data-l="de">Die Play-Knöpfe ▶ („Ausprobieren“) brauchen die Emulation oben (WebAssembly). Am Board geht dasselbe über Serial: <kbd>T</kbd> schaltet den Einzelschritt ein, <kbd>N</kbd> geht einen Schritt weiter.</span><span data-l="en">The play buttons ▶ (“Try it”) need the emulation above (WebAssembly). On the board, serial does the same: <kbd>T</kbd> turns on single step, <kbd>N</kbd> moves one step on.</span></p>
 </section></div>
 
-<div class="grp"><h2 id="kap10" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">10 Herkunft und Lizenzen</span><span data-l="en">10 Origin and licences</span></h2>
+<div class="grp"><h2 id="kap10" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">10 Herkunft und Lizenzen</span><span data-l="en">10 Origin and licenses</span></h2>
 <section class="doc">
  <div data-l="de">
   <h3>7.1 Lizenz</h3>
@@ -965,7 +962,7 @@ F  2         ; data cell</pre>
    <tr><th>Komponente</th><th>Verwendung</th><th>Lizenz</th></tr>
    <tr><td>LovyanGFX</td><td>Grafikbibliothek in der Firmware; Zeichenfunktionen auch in der Emulation oben</td><td>FreeBSD</td></tr>
    <tr><td>Spleen</td><td>Pixelschrift auf dem Display (Frederic Cambus)</td><td>BSD-2-Clause</td></tr>
-   <tr><td>Raleway</td><td>Schrift dieser Seite (über Google Fonts)</td><td>SIL Open Font License 1.1</td></tr>
+   <tr><td>Raleway</td><td>Schrift dieser Seite</td><td>SIL Open Font License 1.1</td></tr>
    <tr><td>ESP Web Tools</td><td>Installation im Browser (um deutsche Texte ergänzt)</td><td>Apache License 2.0</td></tr>
   </table></div>
  </div>
@@ -983,7 +980,7 @@ F  2         ; data cell</pre>
    <tr><th>Component</th><th>Used for</th><th>Licence</th></tr>
    <tr><td>LovyanGFX</td><td>Graphics library in the firmware; drawing routines also in the emulation above</td><td>FreeBSD</td></tr>
    <tr><td>Spleen</td><td>Pixel font on the display (Frederic Cambus)</td><td>BSD-2-Clause</td></tr>
-   <tr><td>Raleway</td><td>Font of this page (via Google Fonts)</td><td>SIL Open Font License 1.1</td></tr>
+   <tr><td>Raleway</td><td>Font of this page</td><td>SIL Open Font License 1.1</td></tr>
    <tr><td>ESP Web Tools</td><td>Installing from the browser (German texts added)</td><td>Apache License 2.0</td></tr>
   </table></div>
  </div>
