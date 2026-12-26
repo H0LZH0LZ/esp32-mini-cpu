@@ -21,7 +21,7 @@ program live – clock, program counter, RAM, registers, ALU and output, step by
 - **Four programs:** powers of two, countdown, zigzag and the program from the reel
 - **Two sequences:** reel mode and SAP-1 mode with six T-states, plus single step and slow motion
 - **Emulation in the browser:** the demo runs right on the project page, with the same code as on the board (WebAssembly)
-- **[Web interface on the board](#web-interface-on-the-board):** controls the CPU from your phone and explains every step in plain sentences, with lessons that follow along
+- **[Web interface on the board](#web-interface-on-the-board):** shows the display live, controls the CPU from your phone and explains every step in plain sentences, with lessons that follow along, settings and up to 8 Wi-Fi networks
 - **[Building blocks](#the-building-blocks-of-the-cpu)** and **[Instructions](#the-instructions)** –
   what PC, MAR, IR, CU, ALU … do and which instructions can be in RAM
 - **[SAP-1 background](docs/SAP-1.en.md)** – T-states and differences from the original
@@ -94,6 +94,7 @@ powershell -ExecutionPolicy Bypass -File .\tools\flash.ps1
 | Restart CPU | – | `R` |
 | Screenshot | – | `S` (see `tools/screenshot.ps1`) |
 | Slow motion (4× slower) on/off | very long press (from 2 s) | `Z` |
+| Wi-Fi info screen, setup Wi-Fi for 5 minutes | press three times (T-Display-S3: also KEY) | – |
 | Wi-Fi status and address of the web interface | – | `W` |
 
 In **reel mode** (default) every instruction runs like in the original:
@@ -120,18 +121,27 @@ prints every phase, e.g.
 
 ### Web interface on the board
 
-The board serves its own web page. It controls the CPU from your phone (next step, run/stop, slow motion, program,
-reel/SAP-1) and explains every step in plain sentences while it runs on the display. It also shows all components with
-their values in the display colors, the last steps and the lessons for the running program: the lesson for the current
-step is highlighted and scrolls into view by itself in slow motion and single-step mode (**Follow along**).
+The board serves its own web page. It shows the display live, controls the CPU from your phone (next step, run/stop,
+slow motion, program, reel/SAP-1) and explains every step in plain sentences. It also shows the last steps and the
+lessons for the running program: the lesson for the current step is highlighted and scrolls into view by itself in slow
+motion and single-step mode (**Follow along**). In addition:
 
-1. Without a saved home network the board opens the open Wi-Fi **ESP32-Mini-CPU**. Join it with your phone – the page
-   opens by itself (otherwise **http://192.168.4.1**).
-2. Enter your home network under **Wi-Fi**. After that the page is at **http://mini-cpu.local**. If the home network
-   is out of reach for 20 s, the setup Wi-Fi opens again.
-3. The address is also printed on the serial console (command `W`).
+- **Settings** – start program, sequence (reel/SAP-1) and slow motion at power-on, brightness of display and RGB LED,
+  language of the Wi-Fi info screen. They take effect at once and are saved.
+- **Wi-Fi** – up to 8 home networks (the strongest is used), network scan, delete, password for the setup Wi-Fi.
+- **Status**, **Log** (messages as on the serial console) and **Reset** (settings, restart, erase everything).
 
-[Preview of the web interface](https://h0lzh0lz.github.io/esp32-mini-cpu/esp/?lang=en) – there the browser emulation
+1. Without a reachable home network the board opens the Wi-Fi **ESP32-Mini-CPU** (no password by default). Join it with
+   your phone – the page opens by itself (otherwise **http://192.168.4.1**).
+2. Enter your home network under **Wi-Fi**. After that the page is at **http://mini-cpu.local**.
+3. **Pressing BOOT three times** (on the T-Display-S3 also **KEY**) shows Wi-Fi name, password, addresses and IP on the
+   display and opens the setup Wi-Fi for 5 minutes. Any button closes the info screen. The address is also printed on
+   the serial console (command `W`).
+
+Saved passwords stay on the board and are never shown. The page loads nothing from the internet; the live picture is
+drawn by a small emulation in the browser that follows the board step by step.
+
+[Demo of the web interface](https://h0lzh0lz.github.io/esp32-mini-cpu/demo/?lang=en) – there the browser emulation
 answers instead of the board. Wi-Fi can be switched off in `mini_cpu/config.h` (`WEB_ENABLED`).
 
 ## The building blocks of the CPU

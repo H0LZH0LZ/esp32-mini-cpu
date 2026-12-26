@@ -294,7 +294,8 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
 
 <div class="grp"><h2 id="downloads-h" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">Links &amp; Dokumente</span><span data-l="en">Links &amp; documents</span></h2>
 <section class="tiles">
- <a class="row" href="#projekt-h"><span>Demo<small class="note"><span data-l="de">Die Mini-CPU läuft oben auf dieser Seite, ohne Board</span><span data-l="en">The mini CPU runs at the top of this page, no board needed</span></small></span><span>›</span></a>
+ <a class="row" data-l="de" href="demo/?lang=de" target="_blank" rel="noopener"><span>Demo<small class="note">Weboberfläche des Boards ausprobieren, ohne Board</small></span><span>›</span></a>
+ <a class="row" data-l="en" href="demo/?lang=en" target="_blank" rel="noopener"><span>Demo<small class="note">Try the board’s web interface, no board needed</small></span><span>›</span></a>
  <a class="row" data-l="de" href="https://github.com/H0LZH0LZ/esp32-mini-cpu" target="_blank" rel="noopener"><span>GitHub<small class="note">Quellcode und Anleitung</small></span><span>›</span></a>
  <a class="row" data-l="en" href="https://github.com/H0LZH0LZ/esp32-mini-cpu/blob/main/README.en.md" target="_blank" rel="noopener"><span>GitHub<small class="note">Source code and guide</small></span><span>›</span></a>
  <a class="row" data-l="de" href="Schnellstart.pdf" target="_blank"><span>Schnellstart (PDF)<small class="note">Zwei Seiten A4 zum Ausdrucken</small></span><span>›</span></a>
@@ -403,6 +404,7 @@ pio run -e esp32-c6-lcd -t upload   # Waveshare ESP32-C6-LCD-1.47</code></pre>
    <tr><td>doppelt klicken</td><td>Programm wechseln: Zweierpotenzen → Countdown → Zickzack → Programm aus dem Reel</td></tr>
    <tr><td>lang drücken (0,7–2 s)</td><td>Einzelschritt-Modus an / aus (beim Loslassen)</td></tr>
    <tr><td>sehr lang drücken (ab 2 s)</td><td>Zeitlupe (4× langsamer) an / aus</td></tr>
+   <tr><td>dreimal kurz drücken</td><td>WLAN-Infoschirm: WLAN-Name, Passwort und Adressen; öffnet das Setup-WLAN für 5 Minuten (T-Display-S3: auch Taste KEY)</td></tr>
   </table></div>
   <p>Über die serielle Konsole (115200 Baud) gibt es weitere Befehle: <code>P</code> Pause, <code>M</code> echter SAP-1-Ablauf (T1–T6) statt
    Reel-Ablauf, <code>1</code>–<code>4</code> Programm, <code>T</code> Einzelschritt, <code>N</code> nächster Schritt,
@@ -412,15 +414,19 @@ pio run -e esp32-c6-lcd -t upload   # Waveshare ESP32-C6-LCD-1.47</code></pre>
   <p>Die Kästchen <b>T1–T6</b> oben zeigen, welchem T-Zustand des echten SAP-1 die aktuelle Phase entspricht. Die RGB-LED
    blitzt in der Farbe der Phase – im Automatikbetrieb einmal, im Einzelschritt und in der Zeitlupe als Doppelschlag.</p>
   <h3>Weboberfläche auf dem Board</h3>
-  <p>Das Board bringt eine eigene Webseite mit: Sie steuert die CPU vom Handy aus und erklärt jeden Schritt in ganzen
-   Sätzen, während er auf dem Display läuft. Dazu zeigt sie alle Bausteine mit ihren Werten, den Verlauf der letzten
-   Schritte und die Lektionen zum laufenden Programm – die passende Lektion ist hinterlegt und scrollt in Zeitlupe und
-   im Einzelschritt von selbst ins Bild (<b>Mitlesen</b>).</p>
-  <p>So kommst du hin: Ohne eingetragenes Heimnetz öffnet das Board das offene WLAN <b>ESP32-Mini-CPU</b>. Verbinde das
-   Handy damit, die Seite öffnet sich von selbst (sonst <b>http://192.168.4.1</b>). Dort kannst du unter <b>WLAN</b>
-   dein Heimnetz eintragen; danach ist die Seite unter <b>http://mini-cpu.local</b> erreichbar. Die Adresse steht auch in
-   der seriellen Konsole (Befehl <code>W</code>).</p>
-  <p><a href="esp/?lang=de" target="_blank" rel="noopener">Vorschau der Weboberfläche</a> – hier antwortet statt des Boards die Browser-Emulation.</p>
+  <p>Das Board bringt eine eigene Webseite mit: Sie zeigt das Display live, steuert die CPU vom Handy aus und erklärt
+   jeden Schritt in ganzen Sätzen. Dazu kommen der Verlauf der letzten Schritte und die Lektionen zum laufenden Programm –
+   die passende Lektion ist hinterlegt und scrollt in Zeitlupe und im Einzelschritt von selbst ins Bild (<b>Mitlesen</b>).
+   Unter <b>Einstellungen</b> stellst du Startprogramm, Ablauf, Zeitlupe beim Einschalten und die Helligkeit von Display
+   und LED ein; das wirkt sofort und bleibt gespeichert. Dazu kommen <b>WLAN</b>, <b>Status</b>, <b>Protokoll</b> und
+   <b>Zurücksetzen</b>.</p>
+  <p>So kommst du hin: Ohne erreichbares Heimnetz öffnet das Board das WLAN <b>ESP32-Mini-CPU</b> (ab Werk ohne Passwort).
+   Verbinde das Handy damit, die Seite öffnet sich von selbst (sonst <b>http://192.168.4.1</b>). Dort trägst du unter
+   <b>WLAN</b> bis zu 8 Heimnetze ein, das Board nimmt das stärkste; danach ist die Seite unter
+   <b>http://mini-cpu.local</b> erreichbar. Dreimal kurz <b>BOOT</b> (beim T-Display-S3 auch <b>KEY</b>) zeigt WLAN-Name,
+   Passwort und Adressen auf dem Display und öffnet das Setup-WLAN für 5 Minuten; jede Taste schließt den Infoschirm.
+   Die Adresse steht auch in der seriellen Konsole (Befehl <code>W</code>).</p>
+  <p><a href="demo/?lang=de" target="_blank" rel="noopener">Demo der Weboberfläche</a> – hier antwortet statt des Boards die Browser-Emulation.</p>
  </div>
  <div data-l="en">
   <div class="tw"><table>
@@ -429,6 +435,7 @@ pio run -e esp32-c6-lcd -t upload   # Waveshare ESP32-C6-LCD-1.47</code></pre>
    <tr><td>double click</td><td>Switch program: powers of two → countdown → zigzag → program from the reel</td></tr>
    <tr><td>long press (0.7–2 s)</td><td>Single-step mode on / off (on release)</td></tr>
    <tr><td>very long press (from 2 s)</td><td>Slow motion (4× slower) on / off</td></tr>
+   <tr><td>three short presses</td><td>Wi-Fi info screen: Wi-Fi name, password and addresses; opens the setup Wi-Fi for 5 minutes (T-Display-S3: also the KEY button)</td></tr>
   </table></div>
   <p>The serial console (115200 baud) offers more commands: <code>P</code> pause, <code>M</code> real SAP-1 sequence (T1–T6) instead of the
    reel sequence, <code>1</code>–<code>4</code> program, <code>T</code> single step, <code>N</code> next step,
@@ -438,15 +445,18 @@ pio run -e esp32-c6-lcd -t upload   # Waveshare ESP32-C6-LCD-1.47</code></pre>
   <p>The boxes <b>T1–T6</b> at the top show which T-state of a real SAP-1 the current phase corresponds to. The RGB LED
    flashes in the color of the phase – once in automatic mode, as a double beat in single-step mode and slow motion.</p>
   <h3>Web interface on the board</h3>
-  <p>The board serves its own web page: it controls the CPU from your phone and explains every step in plain sentences
-   while it runs on the display. It also shows all components with their values, the last steps and the lessons for the
-   running program – the matching lesson is highlighted and scrolls into view by itself in slow motion and single-step
-   mode (<b>Follow along</b>).</p>
-  <p>How to get there: without a saved home network the board opens the open Wi-Fi <b>ESP32-Mini-CPU</b>. Join it with
-   your phone and the page opens by itself (otherwise <b>http://192.168.4.1</b>). Under <b>Wi-Fi</b> you can enter your
-   home network; after that the page is at <b>http://mini-cpu.local</b>. The address is also printed on the serial
-   console (command <code>W</code>).</p>
-  <p><a href="esp/?lang=en" target="_blank" rel="noopener">Preview of the web interface</a> – here the browser emulation answers instead of the board.</p>
+  <p>The board serves its own web page: it shows the display live, controls the CPU from your phone and explains every
+   step in plain sentences. It also shows the last steps and the lessons for the running program – the matching lesson
+   is highlighted and scrolls into view by itself in slow motion and single-step mode (<b>Follow along</b>). Under
+   <b>Settings</b> you choose the start program, sequence, slow motion at power-on and the brightness of display and LED;
+   changes take effect at once and are saved. There are also <b>Wi-Fi</b>, <b>Status</b>, <b>Log</b> and <b>Reset</b>.</p>
+  <p>How to get there: without a reachable home network the board opens the Wi-Fi <b>ESP32-Mini-CPU</b> (no password by
+   default). Join it with your phone and the page opens by itself (otherwise <b>http://192.168.4.1</b>). Under
+   <b>Wi-Fi</b> you can enter up to 8 home networks, the board uses the strongest; after that the page is at
+   <b>http://mini-cpu.local</b>. Pressing <b>BOOT</b> three times (on the T-Display-S3 also <b>KEY</b>) shows Wi-Fi name,
+   password and addresses on the display and opens the setup Wi-Fi for 5 minutes; any button closes the info screen.
+   The address is also printed on the serial console (command <code>W</code>).</p>
+  <p><a href="demo/?lang=en" target="_blank" rel="noopener">Demo of the web interface</a> – here the browser emulation answers instead of the board.</p>
  </div>
 </section></div>
 

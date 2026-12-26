@@ -15,6 +15,8 @@ class App {
 public:
   App(LGFX_Sprite& canvas, int ledPin);
 
+  // Gespeicherte Einstellungen vor begin(): Startprogramm (0..3), Ablauf, Zeitlupe
+  void configure(uint8_t program, CpuMode mode, bool slow);
   void begin(uint32_t now);       // Startbildschirm beginnt (auch nach jedem Programmwechsel)
   void update(uint32_t now);      // ein Frame: Zeit weiterzählen, ggf. Takt, zeichnen, LED
 
@@ -47,6 +49,19 @@ public:
 
   static void printHelp();
 
+  // WLAN-Infoschirm: Dreifachklick ruft den Handler (net.cpp öffnet das Setup-WLAN und liefert den Text).
+  // Der Text hat eine Titelzeile, danach Zeilen "Bezeichnung\tWert"; jede Taste schließt ihn.
+  void setInfoHandler(void (*handler)(App& app, uint32_t now)) { infoHandler_ = handler; }
+  void showInfo(const char* text, uint32_t now, uint32_t ms);
+
+  // Nur für das Live-Bild der Weboberfläche (Emulation folgt dem Board): kein eigener Takt,
+  // Schritte nur über requestStep(); Pause/Einzelschritt/Zeitlupe wie am Board, ohne Serial-Ausgabe
+  void setLedMax(uint8_t m) { led_.setMax(m); }
+  void setExternalClock(bool on) { externalClock_ = on; }
+  // Springt ohne Animation auf Schritt no des Programms (wie /api/state: prog 0..3, Ablauf, Schritt seit Start)
+  void follow(uint8_t program, bool sap, uint32_t no, uint32_t now);
+  void setFlags(bool paused, bool singleStep, bool slow) { ui_.paused = paused; ui_.singleStep = singleStep; slowMotion_ = slow; }
+
 private:
   void start(uint32_t now);       // nach dem Startbildschirm
   void doStep(uint32_t newStepStart, uint32_t realNow);
@@ -71,6 +86,10 @@ private:
 
   bool     stepRequested_ = false;
   uint32_t stepNo_ = 0, seq_ = 0;
+  bool     externalClock_ = false;
+  void   (*infoHandler_)(App&, uint32_t) = nullptr;
+  char     info_[320] = "";
+  uint32_t infoUntil_ = 0;          // 0 = kein Infoschirm
   bool     slowMotion_    = false;   // Animationszeit läuft mit SLOW_MOTION_DIV-tel Tempo
   uint32_t slowRemainder_ = 0;       // Rest der ganzzahligen Teilung
 };

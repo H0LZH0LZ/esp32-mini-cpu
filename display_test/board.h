@@ -41,7 +41,7 @@ constexpr int LCD_OFFSET_X = 35;        // (240 - 170) / 2
 constexpr uint32_t LCD_FREQ = 20000000; // Schreibtakt des Parallelbusses (max. 80 MHz)
 constexpr int LED_PIN  = -1;            // keine RGB-LED (nur Lade-LED)
 constexpr int BTN_PIN  = 0;             // BOOT-Taste (linke Taste, USB unten)
-constexpr int BTN2_PIN = 14;            // zweite Taste (noch ungenutzt)
+constexpr int BTN2_PIN = 14;            // KEY: WLAN-Infoschirm und Setup-WLAN (wie Dreifachklick auf BOOT)
 }  // namespace board
 
 #elif defined(CONFIG_IDF_TARGET_ESP32S3)
@@ -65,6 +65,7 @@ constexpr int LCD_PANEL_W  = 172;
 constexpr int LCD_OFFSET_X = 34;        // (240 - 172) / 2
 constexpr int LED_PIN  = 38;            // WS2812 (bestätigt)
 constexpr int BTN_PIN  = 0;             // BOOT-Taste (bestätigt)
+constexpr int BTN2_PIN = -1;            // keine zweite Taste
 }  // namespace board
 
 #elif defined(CONFIG_IDF_TARGET_ESP32C6)
@@ -90,6 +91,7 @@ constexpr int LCD_PANEL_W  = 172;
 constexpr int LCD_OFFSET_X = 34;        // (240 - 172) / 2
 constexpr int LED_PIN  = 8;             // WS2812 (bestätigt)
 constexpr int BTN_PIN  = 9;             // BOOT-Taste (bestätigt)
+constexpr int BTN2_PIN = -1;            // keine zweite Taste
 }  // namespace board
 
 #else

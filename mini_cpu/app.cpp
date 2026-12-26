@@ -24,7 +24,7 @@ App::App(LGFX_Sprite& canvas, int ledPin)
     : renderer_(canvas),
       programIndex_(DEFAULT_PROGRAM),
       cpu_(PROGRAMS[DEFAULT_PROGRAM], DEFAULT_MODE, RESTART_ON_OVERFLOW),
-      led_(ledPin) {}
+      led_(ledPin) { led_.setMax(LED_MAX); }
 
 // --------------------------------------------------------------------------
 // Serial-Ausgabe
@@ -49,6 +49,31 @@ void App::logStep(const CpuState& s) {
 // --------------------------------------------------------------------------
 // Ablauf
 // --------------------------------------------------------------------------
+void App::configure(uint8_t program, CpuMode mode, bool slow) {
+  programIndex_ = program % PROGRAM_COUNT;
+  cpu_.load(PROGRAMS[programIndex_]);
+  if (cpu_.mode() != mode) cpu_.setMode(mode);
+  slowMotion_ = slow;
+}
+
+void App::follow(uint8_t program, bool sap, uint32_t no, uint32_t now) {
+  programIndex_ = program % PROGRAM_COUNT;
+  const CpuMode mode = sap ? CpuMode::Sap1 : CpuMode::Reel;
+  if (cpu_.mode() != mode) cpu_.setMode(mode);
+  cpu_.load(PROGRAMS[programIndex_]);
+  started_ = greeted_ = true;
+  clockTrace_.clear();
+  for (uint32_t i = 1; i < no; i++) cpu_.step();   // CPU ist deterministisch: einfach nachrechnen
+  stepNo_     = no ? no - 1 : 0;
+  lastMillis_ = now;
+  doStep(simNow_, now);                            // letzter Schritt mit Animation
+}
+
+void App::showInfo(const char* text, uint32_t now, uint32_t ms) {
+  snprintf(info_, sizeof(info_), "%s", text);
+  infoUntil_ = (now + ms) | 1;
+}
+
 void App::begin(uint32_t now) {
   led_.begin();
   splashStart_ = now;
@@ -97,7 +122,7 @@ void App::update(uint32_t now) {
     }
   }
 
-  if (ui_.singleStep) {
+  if (ui_.singleStep || externalClock_) {
     // Am Ende des Schritts stehen bleiben, bis der nächste angefordert wird
     if (simNow_ - stepStart_ > STEP_MS) simNow_ = stepStart_ + STEP_MS;
     if (stepRequested_) doStep(simNow_, now);
@@ -108,7 +133,9 @@ void App::update(uint32_t now) {
 
   const float progress = min(1.0f, float(simNow_ - stepStart_) / STEP_MS);
   ui_.program = programIndex_ + 1;
-  renderer_.drawFrame(cpu_, progress, simNow_, clockTrace_, ui_);
+  if (infoUntil_ && int32_t(now - infoUntil_) >= 0) infoUntil_ = 0;
+  if (infoUntil_) renderer_.drawInfo(info_);   // CPU läuft darunter weiter
+  else renderer_.drawFrame(cpu_, progress, simNow_, clockTrace_, ui_);
   led_.update(now);
 }
 
@@ -181,8 +208,10 @@ void App::toggleSlowMotion() {
 // Eingaben
 // --------------------------------------------------------------------------
 void App::onButton(ButtonEvent ev, uint32_t now) {
-  if (!started_) return;
+  if (!started_ || ev == ButtonEvent::None) return;
+  if (infoUntil_) { infoUntil_ = 0; return; }   // Infoschirm: jede Taste schließt ihn
   switch (ev) {
+    case ButtonEvent::Triple: if (infoHandler_) infoHandler_(*this, now); break;
     case ButtonEvent::Short:
       if (ui_.singleStep) requestStep();
       else                togglePause();

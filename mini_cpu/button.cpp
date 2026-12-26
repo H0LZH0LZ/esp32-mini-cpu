@@ -22,29 +22,26 @@ ButtonEvent Button::poll(uint32_t now) {
     } else if (!longFired_ && now - pressStart_ >= BTN_LONG_MS) {
       // losgelassen nach 0,7..2 s: langer Druck (erst beim Loslassen, damit er
       // sich vom sehr langen Druck unterscheiden lässt)
-      pendingShort_ = false;
+      clicks_ = 0;
       return ButtonEvent::Long;
-    } else if (!longFired_) {            // losgelassen, war kurz
-      if (pendingShort_ && now - firstRelease_ <= BTN_DOUBLE_MS) {
-        pendingShort_ = false;
-        return ButtonEvent::Double;
-      }
-      pendingShort_ = true;
-      firstRelease_ = now;
+    } else if (!longFired_) {            // losgelassen, war kurz: Klick zählen
+      clicks_      = clicks_ && now - lastRelease_ <= BTN_DOUBLE_MS ? clicks_ + 1 : 1;
+      lastRelease_ = now;
     }
   }
 
   // Sehr langer Druck: löst schon beim Halten aus
   if (stable_ && !longFired_ && now - pressStart_ >= BTN_VERY_LONG_MS) {
-    longFired_    = true;
-    pendingShort_ = false;
+    longFired_ = true;
+    clicks_    = 0;
     return ButtonEvent::VeryLong;
   }
 
-  // Kein zweiter Klick gekommen: es war ein einfacher kurzer Druck
-  if (pendingShort_ && !stable_ && now - firstRelease_ > BTN_DOUBLE_MS) {
-    pendingShort_ = false;
-    return ButtonEvent::Short;
+  // Kein weiterer Klick gekommen: einfach, doppelt oder dreifach
+  if (clicks_ && !stable_ && now - lastRelease_ > BTN_DOUBLE_MS) {
+    const uint8_t n = clicks_;
+    clicks_ = 0;
+    return n == 1 ? ButtonEvent::Short : n == 2 ? ButtonEvent::Double : ButtonEvent::Triple;
   }
   return ButtonEvent::None;
 }

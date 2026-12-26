@@ -4,7 +4,7 @@
 #   bash emu/build.sh [ausgabeordner]
 #
 # Übersetzt den Firmware-Code aus mini_cpu/ unverändert (app, cpu, render,
-# seg7, led – ohne mini_cpu.ino, das nur die Hardware bedient; seine Rolle
+# seg7, led, button – ohne mini_cpu.ino, das nur die Hardware bedient; seine Rolle
 # übernimmt emu/emu.cpp). Nur lgfx_config.h, board.h und Arduino.h kommen aus emu/ (Nachbau der benutzten LovyanGFX- und
 # Arduino-Funktionen). Compiler: Zig (bringt clang und die WASI-libc mit),
 # z. B. "pip install ziglang" – dann reicht ZIG="python3 -m ziglang".
@@ -27,5 +27,5 @@ $ZIG c++ -target wasm32-wasi -O2 -std=c++17 -fno-exceptions -fno-rtti \
   -Wall -Wno-unused-function -Wl,--strip-all \
   -o "$OUT/mini_cpu.wasm" \
   "$TMP"/emu.cpp "$TMP"/app.cpp "$TMP"/cpu.cpp "$TMP"/render.cpp \
-  "$TMP"/seg7.cpp "$TMP"/led.cpp
+  "$TMP"/seg7.cpp "$TMP"/led.cpp "$TMP"/button.cpp
 echo "Fertig: $OUT/mini_cpu.wasm ($(wc -c < "$OUT/mini_cpu.wasm") Bytes)"

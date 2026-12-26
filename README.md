@@ -21,7 +21,7 @@ RAM, Register, ALU und Ausgabe, Schritt für Schritt (TICK → PC → FETCH → 
 - **Vier Programme:** Zweierpotenzen, Countdown, Zickzack und das Programm aus dem Reel
 - **Zwei Abläufe:** Reel-Modus und SAP-1-Modus mit sechs T-Zuständen, dazu Einzelschritt und Zeitlupe
 - **Emulation im Browser:** Die Demo läuft direkt auf der Projektseite, mit demselben Code wie auf dem Board (WebAssembly)
-- **[Weboberfläche auf dem Board](#weboberfläche-auf-dem-board):** steuert die CPU vom Handy aus und erklärt jeden Schritt in ganzen Sätzen, mit mitlaufenden Lektionen
+- **[Weboberfläche auf dem Board](#weboberfläche-auf-dem-board):** zeigt das Display live, steuert die CPU vom Handy aus und erklärt jeden Schritt in ganzen Sätzen, mit mitlaufenden Lektionen, Einstellungen und bis zu 8 WLANs
 - **[Bausteine](#die-bausteine-der-cpu)** und **[Befehle](#die-befehle)** – was PC, MAR, IR, CU,
   ALU … machen und welche Befehle im RAM stehen können
 - **[Hintergrund SAP-1](docs/SAP-1.md)** – T-Zustände und Abweichungen vom Original
@@ -94,6 +94,7 @@ powershell -ExecutionPolicy Bypass -File .\tools\flash.ps1
 | CPU neu starten | – | `R` |
 | Screenshot | – | `S` (siehe `tools/screenshot.ps1`) |
 | Zeitlupe (4× langsamer) an/aus | sehr lang drücken (ab 2 s) | `Z` |
+| WLAN-Infoschirm, Setup-WLAN für 5 Minuten | dreimal kurz drücken (T-Display-S3: auch KEY) | – |
 | WLAN-Zustand und Adresse der Weboberfläche | – | `W` |
 
 Im **Reel-Modus** (Standard) läuft jeder Befehl wie im Vorbild ab:
@@ -120,19 +121,28 @@ Konsole erscheint jede Phase, z. B.
 
 ### Weboberfläche auf dem Board
 
-Das Board bringt eine eigene Webseite mit. Sie steuert die CPU vom Handy aus (Nächster Schritt, Automatisch/Anhalten,
-Zeitlupe, Programm, Reel/SAP-1) und erklärt jeden Schritt in ganzen Sätzen, während er auf dem Display läuft. Dazu zeigt
-sie alle Bausteine mit ihren Werten in den Farben des Displays, den Verlauf der letzten Schritte und die Lektionen zum
-laufenden Programm: Die Lektion zum aktuellen Schritt ist hinterlegt und scrollt in Zeitlupe und im Einzelschritt von
-selbst ins Bild (**Mitlesen**).
+Das Board bringt eine eigene Webseite mit. Sie zeigt das Display live, steuert die CPU vom Handy aus (Nächster Schritt,
+Automatisch/Anhalten, Zeitlupe, Programm, Reel/SAP-1) und erklärt jeden Schritt in ganzen Sätzen. Dazu kommen der Verlauf
+der letzten Schritte und die Lektionen zum laufenden Programm: Die Lektion zum aktuellen Schritt ist hinterlegt und scrollt
+in Zeitlupe und im Einzelschritt von selbst ins Bild (**Mitlesen**). Außerdem:
 
-1. Ohne eingetragenes Heimnetz öffnet das Board das offene WLAN **ESP32-Mini-CPU**. Handy damit verbinden – die Seite
-   öffnet sich von selbst (sonst **http://192.168.4.1**).
-2. Unter **WLAN** das Heimnetz eintragen. Danach ist die Seite unter **http://mini-cpu.local** erreichbar. Ist das
-   Heimnetz 20 s lang nicht erreichbar, öffnet sich das Setup-WLAN wieder.
-3. Die Adresse steht auch in der seriellen Konsole (Befehl `W`).
+- **Einstellungen** – Startprogramm, Ablauf (Reel/SAP-1) und Zeitlupe beim Einschalten, Helligkeit von Display und
+  RGB-LED, Sprache des WLAN-Infoschirms. Wirken sofort und bleiben gespeichert.
+- **WLAN** – bis zu 8 Heimnetze (das stärkste wird genommen), Netzsuche, Löschen, Passwort für das Setup-WLAN.
+- **Status**, **Protokoll** (Meldungen wie in der seriellen Konsole) und **Zurücksetzen** (Einstellungen, Neustart,
+  alles löschen).
 
-[Vorschau der Weboberfläche](https://h0lzh0lz.github.io/esp32-mini-cpu/esp/?lang=de) – dort antwortet statt des Boards
+1. Ohne erreichbares Heimnetz öffnet das Board das WLAN **ESP32-Mini-CPU** (ab Werk ohne Passwort). Handy damit
+   verbinden – die Seite öffnet sich von selbst (sonst **http://192.168.4.1**).
+2. Unter **WLAN** das Heimnetz eintragen. Danach ist die Seite unter **http://mini-cpu.local** erreichbar.
+3. **Dreimal kurz BOOT** (beim T-Display-S3 auch **KEY**) zeigt WLAN-Name, Passwort, Adressen und IP auf dem Display und
+   öffnet das Setup-WLAN für 5 Minuten. Jede Taste schließt den Infoschirm. Die Adresse steht auch in der seriellen
+   Konsole (Befehl `W`).
+
+Gespeicherte Passwörter bleiben auf dem Board und werden nie angezeigt. Die Seite lädt nichts aus dem Internet; das
+Live-Bild zeichnet eine kleine Emulation im Browser, die dem Board Schritt für Schritt folgt.
+
+[Demo der Weboberfläche](https://h0lzh0lz.github.io/esp32-mini-cpu/demo/?lang=de) – dort antwortet statt des Boards
 die Browser-Emulation. Ein- und ausschalten lässt sich das WLAN in `mini_cpu/config.h` (`WEB_ENABLED`).
 
 ## Die Bausteine der CPU

@@ -36,6 +36,9 @@ public:
   void drawFrame(const Cpu& cpu, float progress, uint32_t simNow,
                  const ClockTrace& clock, const UiStatus& ui);
 
+  // WLAN-Infoschirm: erste Zeile Titel, danach Zeilen "Bezeichnung\tWert" (siehe App::showInfo)
+  void drawInfo(const char* text);
+
 private:
   void drawClock(const CpuState& s, float progress, uint32_t simNow, const ClockTrace& clock,
                  const UiStatus& ui);

@@ -38,6 +38,7 @@ LGFX        lcd;
 LGFX_Sprite canvas(&lcd);
 App         app(canvas, CFG_LED_PIN);
 Button      bootButton(CFG_BTN_PIN);
+Button      keyButton(board::BTN2_PIN);   // nur T-Display-S3 (KEY), sonst -1
 
 // Das Bild ist immer 320x172 (layout.h). Ist das Display niedriger (T-Display-S3:
 // 170 Zeilen), wird es mittig übertragen: oben und unten fällt je eine Zeile weg.
@@ -72,7 +73,8 @@ void setup() {
 
   lcd.init();
   lcd.setRotation(LCD_ROTATION);
-  lcd.setBrightness(LCD_BRIGHTNESS);
+  const Settings cfg = net::load();      // Einstellungen der Weboberfläche (NVS)
+  lcd.setBrightness(cfg.bright);
 
   canvas.setColorDepth(16);
   if (!canvas.createSprite(L::SCREEN_W, L::SCREEN_H)) {
@@ -81,8 +83,11 @@ void setup() {
   canvasY = (lcd.height() - L::SCREEN_H) / 2;   // 0 bei 172 Zeilen, -1 bei 170
 
   bootButton.begin();
+  if (board::BTN2_PIN >= 0) keyButton.begin();
+  app.configure(cfg.prog, cfg.sap ? CpuMode::Sap1 : CpuMode::Reel, cfg.slow);
+  app.setLedMax(cfg.led);
   app.begin(millis());   // Startbildschirm läuft in loop(), ohne Warteschleife
-  net::begin();          // WLAN und Weboberfläche (eigener Task)
+  net::begin(app);       // WLAN und Weboberfläche (eigener Task), Dreifachklick = WLAN-Infoschirm
 }
 
 void loop() {
@@ -93,6 +98,10 @@ void loop() {
   const uint32_t now = millis();
 
   app.onButton(bootButton.poll(now), now);
+  if (board::BTN2_PIN >= 0) {   // KEY: kurz = WLAN-Infoschirm (wie Dreifachklick auf BOOT)
+    const ButtonEvent k = keyButton.poll(now);
+    if (k != ButtonEvent::None) app.onButton(ButtonEvent::Triple, now);
+  }
   while (Serial.available()) {
     const char c = Serial.read();
     if (toupper(c) == 'S') screenshotRequested = true;
@@ -100,7 +109,11 @@ void loop() {
     else app.onChar(c, now);
   }
 
-  net::poll(app, now);   // Befehle der Weboberfläche, Zustand für die Seite
+  Settings changed;
+  if (net::poll(app, now, &changed)) {   // Befehle der Weboberfläche, Zustand für die Seite
+    lcd.setBrightness(changed.bright);
+    app.setLedMax(changed.led);
+  }
   app.update(now);
   canvas.pushSprite(0, canvasY);
 
@@ -111,7 +124,9 @@ void loop() {
 
   frames++;
   if (FPS_REPORT_MS && now - fpsStart >= FPS_REPORT_MS) {
-    Serial.printf("FPS: %.1f\n", frames * 1000.0f / (now - fpsStart));
+    const float f = frames * 1000.0f / (now - fpsStart);
+    Serial.printf("FPS: %.1f\n", f);
+    net::setFps(f);
     frames   = 0;
     fpsStart = now;
   }

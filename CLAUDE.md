@@ -40,7 +40,7 @@ LED (GPIO 38, WS2812) und BOOT-Taste (GPIO 0) vom Nutzer am S3 bestätigt.
 - Offset 34 pixelgenau: `.\tools\flash.ps1 -Sketch display_test` (weißer Rahmen an allen Kanten)
 
 ## Programme im RAM (`mini_cpu/program.h`)
-Umschalten: Doppelklick BOOT oder Serial `1` – `4`. Zeitlupe: BOOT sehr lang (ab 2 s) oder Serial `Z`. Start: `DEFAULT_PROGRAM` in `config.h`.
+Umschalten: Doppelklick BOOT oder Serial `1` – `4`. Zeitlupe: BOOT sehr lang (ab 2 s) oder Serial `Z`. Start: `DEFAULT_PROGRAM` in `config.h`, überschrieben von der Einstellung der Weboberfläche (NVS). Dreifachklick BOOT: WLAN-Infoschirm.
 
 **1 – Zweierpotenzen (Standard)**
 ```
@@ -127,9 +127,9 @@ bzw. `docs/SAP-1.en.md` (bei Änderungen an Befehlssatz oder Phasen mitpflegen).
 | `render.h/.cpp` | Zeichnet nur den `CpuState` in einen 320×172-Sprite (16 bit) |
 | `led.h/.cpp` | Blitz in der Phasenfarbe: Automatik ein gedimmter Schlag, Einzelschritt und Zeitlupe Doppelschlag |
 | `seg7.h/.cpp` | Eigene 7-Segment-Ziffern; unbeleuchtete Segmente werden in die echte Hintergrundfarbe gemischt |
-| `button.h/.cpp` | BOOT-Taste entprellt: kurz, doppelt, lang (0,7–2 s, beim Loslassen → Einzelschritt), sehr lang (ab 2 s, beim Halten → Zeitlupe) |
+| `button.h/.cpp` | BOOT-Taste entprellt: kurz, doppelt, dreifach (→ WLAN-Infoschirm), lang (0,7–2 s, beim Loslassen → Einzelschritt), sehr lang (ab 2 s, beim Halten → Zeitlupe); auch in der Emulation (Demo-Tasten) |
 | `lgfx_config.h` | LovyanGFX-Setup, Pins aus `board.h` (identisch in `display_test/`) |
-| `net.h/.cpp` | WLAN (Heimnetz in NVS „minicpu“, offenes Setup-WLAN `ESP32-Mini-CPU` mit Captive Portal, mDNS `mini-cpu.local`) und Webserver in eigenem Task; spricht mit `App` nur über eine Tasten-Warteschlange und eine JSON-Kopie (`net::poll` in `loop()`). Nicht in der Emulation |
+| `net.h/.cpp` | WLAN nach dem gemeinsamen Standard (bis zu 8 Netze, Setup-WLAN, mDNS), Einstellungen (NVS), Protokoll und Webserver in eigenem Task; spricht mit `App` nur über Tasten-Warteschlange, JSON-Kopie und `Settings` (`net::poll` in `loop()`). Nicht in der Emulation, Einzelheiten unten |
 | `web_page.h` | **Erzeugt** von `tools/make_esp_page.py` (Seite gzip + Raleway), nie von Hand ändern |
 
 Wichtige Konventionen:
@@ -237,7 +237,7 @@ Die Webseite zeigt statt des GIFs die laufende Firmware (WebAssembly, ~80 KB); i
   **Nutzt `render.cpp` eine neue
   LovyanGFX-Funktion, muss sie hier nachgebaut werden**, sonst bricht der Web-Build ab.
 - `emu/emu.cpp`: Exporte für JS (`emu_frame` → `App::update` + RGBA, `emu_key` → `App::onChar`,
-  `emu_state` → Zustandsbits für die Knöpfe, `emu_led`, `emu_json` → Zustand wie `/state` für die Vorschau `esp/`), Zeit und Serial-Ausgabe als Importe.
+  `emu_state` → Zustandsbits für die Knöpfe, `emu_led`, `emu_json` → Zustand wie `/api/state`; für die Weboberfläche außerdem `emu_button`, `emu_lang`, `emu_set_led`, `emu_ext`, `emu_flags`, `emu_follow`), Zeit und Serial-Ausgabe als Importe.
 - `web/emu.js`: Canvas, Knöpfe für Pause / Einzelschritt / Nächster Schritt, Programm 1–4,
   Zeitlupe (bewusst schlank: kein BOOT, keine LED, kein Reel/SAP-1-Umschalter); Vollbild wie auf
   der Oszilloskop-Seite per Klick aufs Display oder Knopf unten rechts; im Vollbild keine Knöpfe,
@@ -247,22 +247,31 @@ Die Webseite zeigt statt des GIFs die laufende Firmware (WebAssembly, ~80 KB); i
   Helligkeit der RGB-LED (`emu_led`), ersetzt die LED. Ohne WebAssembly oder bei Ladefehler wird das GIF gezeigt.
 - Lokal: `bash emu/build.sh` (→ `web/emu/`, ignoriert), `web/` mit `python -m http.server` ausliefern.
 
-## Weboberfläche auf dem ESP (`web/esp/`, seit 2026-12-26)
-- Quelle `web/esp/index.html`; `python3 tools/make_esp_page.py` baut daraus `mini_cpu/web_page.h` (**nach jeder Änderung an
-  `web/esp/`, `web/lessons.js`, `web/font.woff2` oder den Lektionen in `web/index.html` ausführen und mitcommitten**;
-  `tools/build_web.sh` prüft mit `--check` und bricht sonst ab). Die Lektionen werden aus Kapitel 6–9 von `web/index.html`
-  übernommen (ohne `.lab` und Play-Knöpfe), die Zuordnung Schritt → Lektion steht in `web/lessons.js` (gemeinsam mit `emu.js`).
-- Routen (`net.cpp`): `/` Seite, `/font.woff2`, `/state` (JSON aus `App::stateJson`, alle 150 ms abgefragt), `/key?k=X`
-  (P, T, N, R, 1–4, M, Z wie Serial), `/wifi` (GET Zustand, POST `s`/`p` speichern, leeres `s` = löschen), `/scan`.
-  Ohne Heimnetz oder 20 s ohne Verbindung (`WIFI_AP_AFTER_MS`) offenes Setup-WLAN; nach erfolgreicher Verbindung bleibt es
-  höchstens 2 min offen, solange jemand verbunden ist. Schalter `WEB_ENABLED` in `config.h`. Serial `W` zeigt die Adresse.
-- Seite: Live-Leiste (sticky, immer dunkel, Phasenwort in Phasenfarbe, Fortschritt, Erklärung des Schritts in ganzen Sätzen
-  aus den JSON-Feldern – `sentence()`, DE/EN), Knöpfe Nächster Schritt / Automatisch–Anhalten / Zeitlupe; Bausteine als Kacheln
-  in den Display-Farben (aktiv = Bits `act`, wie `Part`); Programm 1–4, Reel/SAP-1, Neustart; Lektionen des laufenden Programms,
-  aktuelle hinterlegt (`.now`), „Mitlesen“ scrollt in Zeitlupe/Einzelschritt/Pause hin (nicht 8 s nach eigenem Scrollen,
-  nach „Nächster Schritt“ immer); Verlauf der letzten 14 Schritte; WLAN mit Netzsuche.
-- Vorschau auf der Projektseite: `site/esp/` (`--demo`), dort ersetzt `web/esp/demo.js` das Board durch die Emulation
-  (Export `emu_json` in `emu/emu.cpp`). Am Gerät noch nicht getestet (Stand 2026-12-26).
+## Weboberfläche auf dem ESP (`web/esp/`, seit 2026-12-26, an den gemeinsamen Standard angeglichen)
+- Quelle `web/esp/index.html`; `python3 tools/make_esp_page.py` baut daraus `mini_cpu/web_page.h` (Seite gzip, Raleway und
+  **die Browser-Emulation gzip** für das Live-Bild, ~36 KB). Vorher `bash emu/build.sh` (sonst fehlt `web/emu/mini_cpu.wasm`).
+  **Nach jeder Änderung an `web/esp/`, `web/lessons.js`, `web/font.woff2`, den Lektionen in `web/index.html` oder am
+  Emulationscode (`mini_cpu/` außer `.ino`/`net.*`, `emu/`) ausführen und mitcommitten**; `tools/build_web.sh` prüft mit `--check`
+  (vergleicht entpackt, die Emulation aus dem CI-Build) und bricht sonst ab. Die Lektionen kommen aus Kapitel 6–9 von
+  `web/index.html` (ohne `.lab` und Play-Knöpfe), die Zuordnung Schritt → Lektion aus `web/lessons.js` (gemeinsam mit `emu.js`).
+- WLAN (`net.cpp`, Ablauf aus DigitalRain `FormulaRain/net.cpp` übernommen): bis zu 8 Heimnetze in NVS `mc-wifi`, Suche und
+  das stärkste zuerst; keins erreichbar → Setup-WLAN `ESP32-Mini-CPU` (ab Werk offen, optional Passwort 8–63, gilt ab dem
+  nächsten Öffnen) mit Captive Portal; nach dem Verbinden bleibt es 2 min offen. **Dreifachklick BOOT** (T-Display-S3 auch
+  **KEY**, GPIO 14) öffnet es für 5 min und zeigt den WLAN-Infoschirm (`App::showInfo` → `Renderer::drawInfo`, 20 s, jede
+  Taste schließt; Sprache aus den Einstellungen). mDNS `mini-cpu.local`. Einstellungen in NVS `mc-cfg` (`Settings` in
+  `net.h`: Startprogramm, Reel/SAP-1, Zeitlupe beim Start, Helligkeit Display/LED, Sprache des Infoschirms).
+- Webserver in eigenem Task (Kern 0); mit `App` nur über Tasten-Warteschlange, JSON-Kopie und `Settings` (`net::poll` in `loop()`).
+- Routen: `/`, `/font.woff2`, `/emu.wasm`, `/api/state` (JSON aus `App::stateJson`, alle 150 ms), `/api/key` (POST `k`: P, T, N, R,
+  1–4, M, Z wie Serial), `/api/status`, `/api/scan` (Start, dann `?poll=1`), `/api/wifi` (POST `ssid`/`pw` → `r` ok/invalid/full),
+  `/api/wifi/delete`, `/api/appass`, `/api/config` (GET/POST), `/api/defaults`, `/api/log?since=` (Ringpuffer, `net::log`),
+  `/api/restart`, `/api/factory`. Passwörter werden nie ausgeliefert. Schalter `WEB_ENABLED` in `config.h`. Serial `W`.
+- Seite: Live-Bild (eigene Emulation, folgt dem Board: `emu_ext`, `emu_flags`, `emu_follow` springt nach `prog`/`sap`/`no`,
+  sonst `N` je neuem `seq`; Rahmen in LED-Farbe) in der Live-Leiste (sticky, immer dunkel, Phasenwort, Fortschritt, Erklärung in
+  ganzen Sätzen – `sentence()`, DE/EN), Knöpfe Nächster Schritt / Automatisch–Anhalten / Zeitlupe; Abschnitte 1 Programm und
+  Erklärung (Lektionen, `.now`, „Mitlesen“), 2 Verlauf, 3 Einstellungen, 4 WLAN, 5 Status, 6 Protokoll, 7 Zurücksetzen, 8 Über.
+- Demo auf der Projektseite: `site/demo/` (`--demo`), dort ersetzt `web/esp/demo.js` das Board durch die Emulation (gleiche
+  API-Namen, Einstellungen/WLAN nur im Speicher) und zeigt Tasten BOOT und KEY (`emu_button`). Am Gerät noch nicht getestet
+  (Stand 2026-12-26).
 
 ## Screenshots ohne Display
 ```
@@ -347,7 +356,53 @@ Danach die Zeitlupe mit `Z` wieder ausschalten.
 - Nur für größere Schritte die Grundversion `FIRMWARE_VERSION` in `mini_cpu/config.h` setzen, letzte Stelle dabei `0` (neue Funktion: `1.3.0`, großer Umbau: `2.0.0`).
 - Commits des automatischen Baus enthalten „neu gebaut“ und zählen nicht. Diese Worte sonst in keiner Commit-Nachricht verwenden.
 
-## Projektseite (gilt für alle ESP-Projekte)
+## Gemeinsamer Standard (gilt für alle meine ESP-Projekte)
+
+### Hardware: LILYGO T-Display-S3
+- ESP32-S3R8, 16 MB Flash, 8 MB PSRAM, 1,9"-LCD ST7789 mit 320×170 Pixeln am 8-Bit-Parallelbus. **Nicht** die AMOLED-, Pro- oder Long-Version.
+- Pins:
+
+| Funktion | GPIO |
+|---|---|
+| Daten D0 bis D7 | 39, 40, 41, 42, 45, 46, 47, 48 |
+| WR / RD / DC / CS / RST | 8 / 9 / 7 / 6 / 5 |
+| Hintergrundlicht | 38 |
+| Display-Strom | 15, muss vor dem Start des Displays HIGH sein |
+| Tasten | BOOT = 0, KEY = 14 |
+| Akku-Messung | 4 |
+| Touch (nur Touch-Version) | SDA 18, SCL 17, INT 16, RST 21 |
+
+- Panel: Breite 170, Offset 35, Farben invertiert, Bustakt 20 MHz. Touch höchstens als Zugabe, alles muss mit den zwei Tasten gehen.
+
+### Meine vorhandenen Projekte als Vorbild
+Alle sind öffentlich. Bitte zuerst ansehen und bewährten Code aus den MIT-Projekten übernehmen, statt ihn neu zu erfinden:
+
+| Repository | Was dort abzuschauen ist |
+|---|---|
+| `H0LZH0LZ/esp32-DigitalRain-Matrix` (MIT) | Schlankster Aufbau: Zeichencode ohne Hardware-Abhängigkeit, derselbe Code als WebAssembly (`emu/`, `tools/build_web.sh`), WLAN mit bis zu 8 Netzen (`FormulaRain/net.*`), Weboberfläche (`web/`, `FormulaRain/web.*`), Demo mit nachgebildeter Schnittstelle (`web/mock-api.js`), LovyanGFX-Konfiguration (`FormulaRain/board.h`, `lgfx_config.h`). Noch nicht am Board getestet. |
+| `H0LZH0LZ/esp32-mini-cpu` (MIT) | GitHub Actions für Bau und Veröffentlichung (`.github/workflows/web-flasher.yml`), ESP Web Tools auf Deutsch (`tools/ewt-de/`, `web/ewt/`), Projektseite, Regeln in `CLAUDE.md` |
+| `H0LZH0LZ/esp32-textdisplay` | Uhrzeit, Segmentschrift, Demo |
+| `H0LZH0LZ/esp32-air-traffic-monitor` (**CC BY-NC-SA 4.0**) | Läuft auf dem Board. Vorbild für Aussehen, Bedienung, Weboberfläche und Projektseite, Protokoll, HTTPS mit Zertifikatsprüfung. **Nur ansehen, keinen Code kopieren:** Er baut auf FlightScnr auf und steht unter dessen Lizenz, die sich nicht mit MIT verträgt. |
+
+Das neue Projekt bleibt trotzdem **eigenständig**: Übernommener Code wird hineinkopiert, es gibt keine Abhängigkeit von einem anderen Repository.
+
+### Firmware
+- PlatformIO mit Arduino, feste Versionen. Bewährt sind `espressif32@6.9.0` mit Board `lilygo-t-display-s3` und LovyanGFX 1.3.1.
+- Zeichencode vom Rest trennen: Er schreibt in einen RGB565-Bildspeicher (320×170) und kennt weder WLAN noch Arduino. So laufen Board, PC-Tests und Browser-Demo mit demselben Code.
+- Netzwerk und Zeichnen dürfen sich nicht blockieren, die Animation muss auch während einer Abfrage flüssig bleiben.
+- Schriften mit Umlauten und geglätteten Kanten, nur mit freier Lizenz (z. B. SIL OFL).
+- Einstellungen dauerhaft speichern (NVS). Keine Zugangsdaten im Quelltext.
+- HTTPS-Zertifikate prüfen, nicht mit `setInsecure()` umgehen.
+
+### Weboberfläche am Gerät
+- Ohne bekanntes WLAN öffnet das Gerät ein Setup-WLAN mit Einrichtungsseite unter `http://192.168.4.1`. Bis zu 8 Netze speichern, das stärkste nehmen, Suche nach Netzen in Reichweite, optionales Passwort fürs Setup-WLAN.
+- Im Heimnetz erreichbar unter einem Namen mit `.local`.
+- Live-Bild des Displays, Status, Einstellungen (wirken sofort und werden gespeichert), Protokoll, Zurücksetzen.
+- Zugangsdaten werden nie wieder angezeigt. Für Handys optimiert, Tippflächen mindestens 44 px.
+
+### Projektseite (GitHub Pages)
+- Adresse `https://h0lzh0lz.github.io/<repository>/`, gleicher Aufbau und gleiches Aussehen wie meine anderen Projektseiten (Code aus `esp32-mini-cpu`): Kopfleiste, Seitenmenü mit Sprache und Darstellung, aufklappbare Abschnitte, Kacheln, hell/dunkel/automatisch, Schrift Raleway.
+- Abschnitte: Projekt, Links & Dokumente, Überblick, Hardware, Installation, Bedienung, Technik, Fehlersuche, Herkunft und Lizenzen.
 - **Links & Dokumente** in fester Reihenfolge: Demo, GitHub, Schnellstart (PDF), „Installieren“ (Im Browser, Arduino IDE, PlatformIO), „Vorbilder und Quellen“. Die Demo steht nur dort als Kachel, kein eigener Knopf.
 - **Schnellstart:** zweiseitige PDFs `docs/Schnellstart.pdf` und `docs/Quick-start.pdf`, Quelle `docs/schnellstart/`, Schrift Raleway. Ändern sich Bedienung oder Einstellungen: Texte dort anpassen und `node tools/make_schnellstart.js` laufen lassen.
 - **Querformat ist Standard** (Wunsch des Nutzers): Grundeinstellung, Demo, Bilder und Anleitungen zeigen das Display quer, USB-Buchse rechts, KEY oben, BOOT unten.
@@ -356,3 +411,28 @@ Danach die Zeitlupe mit `Z` wieder ausschalten.
 - **Schnellstart ohne Installationswege:** Schritt 1 verweist nur auf die Links der Projektseite.
 - **Links**, die von der Seite wegführen, öffnen einen neuen Tab, Sprünge innerhalb der Seite nicht.
 - **Drei Lademöglichkeiten** immer anbieten, in README und Projektseite: im Browser, Arduino IDE, PlatformIO.
+- Das ZIP für die Arduino IDE baut `tools/make_arduino.py`. Der Code muss mit Arduino-Core 3.3.x **und** mit dem Core von PlatformIO laufen; GitHub Actions prüft beides.
+- **Installation im Browser** mit ESP Web Tools. Bootloader, Partitionen, boot_app0 und Firmware getrennt schreiben (0x0, 0x8000, 0xE000, 0x10000), damit gespeicherte Einstellungen bei einem Update erhalten bleiben.
+
+### Demo-Seite
+- Unter `/demo/`: die echte Einstellungsseite des Geräts mit simuliertem Display und den Tasten BOOT und KEY, ohne Board nutzbar.
+- Das Display läuft als WebAssembly aus dem unveränderten Zeichencode der Firmware (Zig: `pip install ziglang`, Ziel `wasm32-wasi`).
+
+### Zwei Sprachen
+- Deutsch und Englisch für Projektseite, Demo, Weboberfläche, Display-Texte und README (`README.md` und `README.en.md`, gegenseitig verlinkt).
+- Umschaltbar im Menü, `?lang=de` und `?lang=en` in der Adresse erzwingen die Sprache. Jede inhaltliche Änderung in beiden Sprachen.
+- Code-Kommentare und Commit-Texte auf Deutsch.
+
+### Automatischer Bau und Tests
+- GitHub Actions baut bei jedem Push auf `main` Firmware, Demo und Projektseite und veröffentlicht sie.
+- Tests am PC ohne Hardware. Vorschaubilder und ein GIF für die README aus dem echten Zeichencode erzeugen.
+- Die Webseiten in Chromium prüfen: Handy und Desktop, hell und dunkel, beide Sprachen, keine JavaScript-Fehler.
+
+### Zusammenarbeit
+- Antworte auf Deutsch und eher knapp.
+- Kleine Schritte: nach jedem lauffähigen Stand committen und mir ein Bild oder die Demo zeigen.
+- Ich teste selbst am Board. Schreibe **nie** „am Gerät getestet“, bevor ich es bestätigt habe.
+- Dieser Standard kommt in die `CLAUDE.md` des Repositorys, damit er auch in späteren Sitzungen gilt.
+- Lizenz MIT, sofern übernommener Code nichts anderes verlangt. Abschnitt „Herkunft und Lizenzen“ mit allen Vorbildern, Bibliotheken, Schriften und Datenquellen.
+- Kleine Entscheidungen triffst du selbst und nennst sie kurz. Frage nur, wenn es ohne mich nicht weitergeht.
+

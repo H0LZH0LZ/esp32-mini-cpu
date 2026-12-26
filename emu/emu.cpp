@@ -8,6 +8,7 @@
 #include "Arduino.h"
 #include "config.h"
 #include "app.h"
+#include "button.h"
 
 #define EXPORT(name) extern "C" __attribute__((export_name(#name)))
 #define IMPORT(name) extern "C" __attribute__((import_module("env"), import_name(#name)))
@@ -18,9 +19,11 @@ IMPORT(js_serial) void js_serial(const char* s, int len);  // Serial-Ausgabe
 // ---- Arduino-Ersatz -------------------------------------------------------
 static uint8_t ledR = 0, ledG = 0, ledB = 0;
 
+static bool btnDown[2] = {false, false};   // BOOT, KEY – in der Demo als Knöpfe (emu_button)
+
 uint32_t millis() { return uint32_t(js_now()); }
 void pinMode(int, int) {}
-int  digitalRead(int) { return HIGH; }   // BOOT-Taste gibt es im Browser nicht
+int  digitalRead(int pin) { return pin == board::BTN_PIN ? !btnDown[0] : pin == board::BTN2_PIN ? !btnDown[1] : HIGH; }
 void rgbLedWrite(int, uint8_t r, uint8_t g, uint8_t b) { ledR = r; ledG = g; ledB = b; }
 
 EmuSerial Serial;
@@ -40,6 +43,15 @@ int EmuSerial::read() { return -1; }
 static LGFX_Sprite canvas;
 static App         app(canvas, board::LED_PIN);
 static bool        begun = false;
+static Button      bootButton(board::BTN_PIN), keyButton(board::BTN2_PIN);
+static int         infoLang = 0;   // Sprache des WLAN-Infoschirms (emu_lang)
+
+// WLAN-Infoschirm (Dreifachklick / KEY): in der Demo gibt es kein WLAN, nur die Beispielwerte
+static void demoInfo(App& a, uint32_t now) {
+  a.showInfo(infoLang ? "WI-FI\nSetup\tESP32-Mini-CPU\nPassword\t(open)\nAddress\thttp://192.168.4.1\nHome\t(demo)\nAddress\thttp://mini-cpu.local\nIP\t-"
+                      : "WLAN\nSetup-WLAN\tESP32-Mini-CPU\nPasswort\t(offen)\nAdresse\thttp://192.168.4.1\nHeimnetz\t(Demo)\nAdresse\thttp://mini-cpu.local\nIP\t-",
+             now, 20000);
+}
 static uint32_t    rgba[EMU_W * EMU_H];
 
 EXPORT(emu_width)  int emu_width()  { return EMU_W; }
@@ -50,10 +62,14 @@ EXPORT(emu_frame) uint32_t* emu_frame() {
   if (!begun) {
     canvas.setColorDepth(16);
     canvas.createSprite(EMU_W, EMU_H);
+    app.setInfoHandler(demoInfo);
     app.begin(millis());
     begun = true;
   }
-  app.update(millis());
+  const uint32_t now = millis();
+  app.onButton(bootButton.poll(now), now);
+  if (keyButton.poll(now) != ButtonEvent::None) app.onButton(ButtonEvent::Triple, now);
+  app.update(now);
 
   // RGB565 -> RGBA (Bytefolge R, G, B, A im Speicher)
   const uint16_t* src = canvas.pixels();
@@ -89,3 +105,14 @@ EXPORT(emu_json) const char* emu_json() {
   if (!app.stateJson(json, sizeof(json))) json[0] = 0;
   return json;
 }
+
+// Tasten der Demo: which 0 = BOOT, 1 = KEY; down 1 = gedrückt (entprellt wie am Board)
+EXPORT(emu_button) void emu_button(int which, int down) { if (which == 0 || which == 1) btnDown[which] = down; }
+EXPORT(emu_lang) void emu_lang(int en) { infoLang = en; }
+
+// Live-Bild der Weboberfläche: diese Emulation folgt dem Board (web/esp/index.html, follow()).
+// Kein eigener Takt, Schritte nur über emu_key('N'); Pause, Einzelschritt und Zeitlupe wie am Board.
+EXPORT(emu_ext) void emu_ext(int on) { app.setExternalClock(on); }
+EXPORT(emu_flags) void emu_flags(int paused, int step, int slow) { app.setFlags(paused, step, slow); }
+EXPORT(emu_follow) void emu_follow(int prog, int sap, int no) { app.follow(uint8_t(prog), sap, uint32_t(no), millis()); }
+EXPORT(emu_set_led) void emu_set_led(int m) { app.setLedMax(uint8_t(m)); }

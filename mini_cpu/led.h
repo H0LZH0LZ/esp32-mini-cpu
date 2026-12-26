@@ -17,6 +17,7 @@ public:
   void beat(uint32_t now, LedColor color, bool doubleBeat);   // Taktflanke
   void update(uint32_t now);                 // in jedem loop() aufrufen
   void off();
+  void setMax(uint8_t m) { max_ = m; last_ = 0xFFFFFFFF; }   // Helligkeit (Einstellung der Weboberfläche)
 
 private:
   void write(float level);
@@ -27,4 +28,5 @@ private:
   bool     beating_   = false;
   bool     double_    = false;   // Doppelschlag (Einzelschritt, Zeitlupe) oder einfacher Schlag
   uint32_t last_      = 0xFFFFFFFF;   // zuletzt geschriebener Wert (r,g,b gepackt)
+  uint8_t  max_       = 40;           // Maximalwert je Kanal, Standard LED_MAX (config.h)
 };

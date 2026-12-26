@@ -41,9 +41,9 @@ void HeartbeatLed::update(uint32_t now) {
   write(level);
 }
 
-// Farbe mit Helligkeit level (0..1) und LED_MAX ausgeben – nur bei Änderung
+// Farbe mit Helligkeit level (0..1) und max_ (Standard LED_MAX) ausgeben – nur bei Änderung
 void HeartbeatLed::write(float level) {
-  const float k = level * LED_MAX / 255.0f;
+  const float k = level * max_ / 255.0f;
   const uint8_t r = uint8_t(color_.r * k + 0.5f);
   const uint8_t g = uint8_t(color_.g * k + 0.5f);
   const uint8_t b = uint8_t(color_.b * k + 0.5f);

@@ -6,7 +6,8 @@
 <title>ESP32 Mini CPU</title>
 <!-- Weboberfläche auf dem ESP (mini_cpu/net.cpp). Quelle für mini_cpu/web_page.h – nach Änderungen
      python3 tools/make_esp_page.py ausführen. Platzhalter füllt das Skript: Lektionen aus web/index.html
-     (Kapitel 6–9), Zuordnung aus web/lessons.js, in der Vorschau auf der Projektseite zusätzlich demo.js. -->
+     (Kapitel 6–9), Zuordnung aus web/lessons.js, Adresse der Emulation (Live-Bild), in der Demo auf der
+     Projektseite (/demo/) zusätzlich demo.js – dort antwortet die Emulation statt des Boards. -->
 <script>
 var KEY='esp32-mini-cpu.';
 try{let m=localStorage.getItem(KEY+'theme');if(m!=='light'&&m!=='dark'&&m!=='auto')m='dark';   // Standard: dunkel
@@ -61,43 +62,21 @@ button{font:600 13px/1 var(--sans);letter-spacing:.01em;color:var(--fg);cursor:p
 #live{position:sticky;top:calc(env(safe-area-inset-top) + 64px);z-index:15;margin:0 -16px 16px;padding:12px 16px 10px;
  background:#0b0b0d;color:#e4e7ec;border-bottom:1px solid #2c2c2e;--ph:#7a8294}
 #live .lrow{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-#ph{font:700 22px/1.1 var(--mono);letter-spacing:.04em;color:var(--ph);text-shadow:0 0 10px var(--ph);transition:color .15s}
+#ph{font:700 16px/1.1 var(--mono);letter-spacing:.04em;color:var(--ph);text-shadow:0 0 10px var(--ph);transition:color .15s}
 #live .chip{font:600 12px/1 var(--mono);padding:3px 6px;border:1px solid #3a3f4b;border-radius:var(--rad);color:#c4c8d0}
 #live .meta{margin-left:auto;font-size:12.5px;color:#9aa0ac;text-align:right}
 #bar{height:3px;margin:8px 0 8px;background:#1f2229;border-radius:2px;overflow:hidden}
 #bar i{display:block;height:100%;width:0;background:var(--ph);box-shadow:0 0 6px var(--ph)}
-#say{margin:0 0 10px;min-height:3em;font-size:15px;line-height:1.45;color:#f2f3f5}
+#say{margin:0 0 10px;min-height:4.4em;font-size:14.5px;line-height:1.45;color:#f2f3f5}
 #say b{color:#fff}
 #live .seg .btn{background:#16181d;border-color:#2c2f36;color:#e4e7ec}
 #live .seg .btn:hover{background:#22252c}
 #live .seg .btn[aria-pressed="true"]{background:#a1a1aa;border-color:#a1a1aa;color:#0b0b0d}
 #live .run .on,#live .run[aria-pressed="true"] .off{display:none}#live .run[aria-pressed="true"] .on{display:inline}
 
-/* Bausteine wie auf dem Display: feste Farbe je Baustein, aktiv hell mit Glow, sonst gedimmt */
-.board{display:grid;grid-template-columns:minmax(118px,34%) minmax(0,1fr);gap:10px;padding:12px;margin:4px -6px 8px;background:#0b0b0d;border-radius:var(--rad);color:#c4c8d0}
-.tiles{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-content:start}
-.tile{--c:#c8ccd4;position:relative;min-height:62px;padding:6px 8px 6px;border:1px solid color-mix(in srgb,var(--c) 40%,transparent);border-radius:6px;
- opacity:.62;transition:opacity .2s,box-shadow .2s,border-color .2s}
-.tile.on{opacity:1;border:2px solid var(--c);padding:5px 7px 5px;box-shadow:0 0 12px color-mix(in srgb,var(--c) 55%,transparent),inset 0 0 8px color-mix(in srgb,var(--c) 25%,transparent)}
-.tile .lb{display:block;font:600 11px/1 var(--mono);color:var(--c);letter-spacing:.04em}
-.tile .v{display:block;margin-top:4px;font:700 20px/1.1 var(--mono);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tile .sub{display:block;font:11px/1.3 var(--mono);color:#8a92a3;white-space:nowrap}
-.tile.chg .v{animation:flash .7s}
-@keyframes flash{0%{color:var(--c);text-shadow:0 0 10px var(--c)}100%{color:#fff;text-shadow:none}}
-.tile.wide{grid-column:1/-1}
-@media (max-width:379.98px){.board{grid-template-columns:minmax(0,1fr)}#cells{display:grid;grid-template-columns:1fr 1fr;column-gap:6px}.tile .v{font-size:18px}}
-.ram{border:1px solid color-mix(in srgb,#ffc21f 40%,transparent);border-radius:6px;padding:6px 6px 8px;opacity:.75;transition:opacity .2s,box-shadow .2s}
-.ram.on{opacity:1;border:2px solid #ffc21f;padding:5px 5px 7px;box-shadow:0 0 12px rgba(255,194,31,.5)}
-.ram .lb{display:block;font:600 11px/1 var(--mono);color:#ffc21f;margin:0 0 6px 2px}
-.cell{display:flex;gap:8px;padding:3px 6px;margin:1px 0;border:1px solid transparent;border-radius:4px;font:13px/1.3 var(--mono);color:#c4c8d0;white-space:nowrap}
-.cell .ad{color:#8a92a3}
-.cell.dat{color:#9ad0ff}
-.cell.pc{box-shadow:inset 3px 0 0 #00e5ff;color:#fff}
-.cell.mar{border-color:#ffc21f}
-.cell.chg{animation:cflash .8s}
-@keyframes cflash{0%{background:rgba(255,194,31,.45)}100%{background:transparent}}
-.legend{font-size:12.5px;color:var(--mute);margin:4px 0}
-
+/* Live-Bild: eigene Emulation, die dem Board Schritt für Schritt folgt (follow()); Rahmen in der Farbe der RGB-LED */
+#screen{display:block;width:min(100%,calc(21vh * 320 / 172));max-width:480px;height:auto;aspect-ratio:320/172;margin:0 auto 10px;
+ background:#000;border-radius:var(--rad);image-rendering:pixelated;border:2px solid #222;transition:box-shadow .08s,border-color .08s}
 /* Lektionen (aus web/index.html, Kapitel 6–9): die zum laufenden Schritt ist hinterlegt */
 .doc{font-size:15px;line-height:1.5}
 .doc p,.doc ul,.doc ol{margin:10px 0}
@@ -124,6 +103,16 @@ button{font:600 13px/1 var(--sans);letter-spacing:.01em;color:var(--fg);cursor:p
 :root[data-theme="dark"] #log .p{filter:none}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #log .p{filter:none}}
 
+/* Einstellungen, Status, Protokoll */
+.set label{display:flex;justify-content:space-between;gap:10px;margin:14px 0 4px;font-size:14px;color:var(--mute)}
+.set label output{font:600 13px var(--mono);color:var(--fg)}
+.set input[type=range]{width:100%;min-height:44px;accent-color:var(--acc)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:6px 0;font-size:14px}
+.kv dt{color:var(--mute)}.kv dd{margin:0;font:13px/1.45 var(--mono);word-break:break-all}
+#logbox{max-height:260px;overflow:auto;margin:6px 0;padding:8px;background:var(--card2);border:1px solid var(--line);border-radius:var(--rad);
+ font:12px/1.45 var(--mono);white-space:pre-wrap;word-break:break-word}
+.netrow{display:flex;align-items:center;gap:8px;padding:4px 0;border-top:1px solid var(--line);font-size:14.5px}
+.netrow:first-child{border-top:0}.netrow span{flex:1;word-break:break-all}
 /* WLAN */
 .wl label{display:block;margin:12px 0 4px;font-size:14px;color:var(--mute)}
 .wl input{width:100%;min-height:44px;padding:0 10px;font:16px var(--sans);color:var(--fg);background:var(--card2);border:1px solid var(--line);border-radius:var(--rad)}
@@ -159,8 +148,10 @@ button{font:600 13px/1 var(--sans);letter-spacing:.01em;color:var(--fg);cursor:p
  footer.copy{margin-left:280px}}
 footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;padding:8px 16px calc(24px + env(safe-area-inset-bottom))}
 /* Vorschau auf der Projektseite: Display der Emulation über der Live-Leiste (demo.js) */
-#demo canvas{display:block;width:100%;max-width:480px;margin:12px auto 0;aspect-ratio:320/172;background:#000;border-radius:var(--rad);image-rendering:pixelated}
-#demo p{margin:8px 0 12px;font-size:13px;color:var(--mute)}
+#demo{margin:0 0 12px;font-size:14px;color:var(--mute)}#demo p{margin:0 0 8px}
+#keys{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#keys .btn{flex-direction:column;gap:2px;line-height:1.2;touch-action:none;user-select:none;-webkit-user-select:none}
+#keys .btn small{font-weight:400;font-size:11px;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -172,16 +163,21 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
  <div class="navopt"><label for="sTheme"><span data-l="de">Darstellung</span><span data-l="en">Appearance</span></label>
   <select id="sTheme"><option value="auto">Automatisch</option><option value="light">Hell</option><option value="dark">Dunkel</option></select></div>
  <h3><span data-l="de">Inhalt</span><span data-l="en">Contents</span></h3>
- <a href="#kBoard"><span data-l="de">Bausteine</span><span data-l="en">Components</span></a>
  <a href="#kProg"><span data-l="de">Programm und Erklärung</span><span data-l="en">Program and explanation</span></a>
  <a href="#kLog"><span data-l="de">Verlauf</span><span data-l="en">History</span></a>
+ <a href="#kSet"><span data-l="de">Einstellungen</span><span data-l="en">Settings</span></a>
  <a href="#kWifi"><span data-l="de">WLAN</span><span data-l="en">Wi-Fi</span></a>
+ <a href="#kStat"><span data-l="de">Status</span><span data-l="en">Status</span></a>
+ <a href="#kLogs"><span data-l="de">Protokoll</span><span data-l="en">Log</span></a>
+ <a href="#kReset"><span data-l="de">Zurücksetzen</span><span data-l="en">Reset</span></a>
  <a href="#kAbout"><span data-l="de">Über diese Seite</span><span data-l="en">About this page</span></a>
 </nav>
 <div id="shade"></div>
 <main>
 <!--DEMO-->
+<!--DEMOKEYS-->
 <div id="live">
+ <canvas id="screen" width="320" height="172" aria-label="Display / display"></canvas>
  <div class="lrow"><b id="ph">–</b><span class="chip" id="tst" hidden></span><span class="meta" id="meta"></span></div>
  <div id="bar"><i></i></div>
  <p id="say" aria-live="polite"></p>
@@ -192,24 +188,7 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
  </div>
 </div>
 
-<div class="grp"><h2 id="kBoard" class="coll" tabindex="0" aria-expanded="true"><span data-l="de">1 Bausteine</span><span data-l="en">1 Components</span></h2><section>
- <div class="board">
-  <div class="ram" id="tRAM"><span class="lb">RAM</span><div id="cells"></div></div>
-  <div class="tiles">
-   <div class="tile" id="tPC" style="--c:#00e5ff"><span class="lb">PC</span><b class="v"></b><span class="sub"></span></div>
-   <div class="tile" id="tMAR" style="--c:#ffc21f"><span class="lb">MAR</span><b class="v"></b><span class="sub"></span></div>
-   <div class="tile" id="tIR" style="--c:#3a7bff"><span class="lb">IR</span><b class="v"></b><span class="sub"></span></div>
-   <div class="tile" id="tCU" style="--c:#ff9a1f"><span class="lb">CU</span><b class="v"></b><span class="sub"></span></div>
-   <div class="tile" id="tA" style="--c:#a050ff"><span class="lb">A</span><b class="v"></b><span class="sub"></span></div>
-   <div class="tile" id="tB" style="--c:#a050ff"><span class="lb">B</span><b class="v"></b><span class="sub"></span></div>
-   <div class="tile" id="tALU" style="--c:#4cff3a"><span class="lb">ALU</span><b class="v"></b><span class="sub"></span></div>
-   <div class="tile" id="tOUT" style="--c:#ffe020"><span class="lb">OUT</span><b class="v"></b><span class="sub"></span></div>
-  </div>
- </div>
- <p class="legend"><span data-l="de">Leuchtende Bausteine arbeiten im laufenden Schritt, genau wie auf dem Display. Im RAM markiert der blaue Strich die Zelle, auf die der <b>Befehlszähler</b> (PC) zeigt, der gelbe Rahmen die Zelle im <b>Adressregister</b> (MAR).</span><span data-l="en">Glowing components are working in the current step, just like on the display. In the RAM the blue bar marks the cell the <b>program counter</b> (PC) points to, the yellow frame the cell in the <b>memory address register</b> (MAR).</span></p>
-</section></div>
-
-<div class="grp"><h2 id="kProg" class="coll" tabindex="0" aria-expanded="true"><span data-l="de">2 Programm und Erklärung</span><span data-l="en">2 Program and explanation</span></h2><section class="doc">
+<div class="grp"><h2 id="kProg" class="coll" tabindex="0" aria-expanded="true"><span data-l="de">1 Programm und Erklärung</span><span data-l="en">1 Program and explanation</span></h2><section class="doc">
  <span class="cap"><span data-l="de">Programm</span><span data-l="en">Program</span></span>
  <div class="seg" id="progs">
   <button type="button" class="btn" data-k="1" aria-pressed="false">1</button><button type="button" class="btn" data-k="2" aria-pressed="false">2</button>
@@ -227,27 +206,71 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
  <div id="lessons"><!--LESSONS--></div>
 </section></div>
 
-<div class="grp"><h2 id="kLog" class="coll" tabindex="0" aria-expanded="true"><span data-l="de">3 Verlauf</span><span data-l="en">3 History</span></h2><section>
+<div class="grp"><h2 id="kLog" class="coll" tabindex="0" aria-expanded="true"><span data-l="de">2 Verlauf</span><span data-l="en">2 History</span></h2><section>
  <ol id="log" reversed></ol>
+</section></div>
+
+<div class="grp"><h2 id="kSet" class="coll" tabindex="0" aria-expanded="true"><span data-l="de">3 Einstellungen</span><span data-l="en">3 Settings</span></h2><section class="set">
+ <p class="small"><span data-l="de">Wirken sofort und bleiben gespeichert. Programm, Ablauf und Zeitlupe gelten ab dem nächsten Einschalten – umschalten geht jederzeit oben.</span><span data-l="en">Take effect at once and are saved. Program, sequence and slow motion apply from the next power-on – you can switch any time above.</span></p>
+ <span class="cap"><span data-l="de">Programm beim Einschalten</span><span data-l="en">Program at power-on</span></span>
+ <div class="seg" id="cProg"><button type="button" class="btn" data-v="1">1</button><button type="button" class="btn" data-v="2">2</button><button type="button" class="btn" data-v="3">3</button><button type="button" class="btn" data-v="4">4</button></div>
+ <span class="cap"><span data-l="de">Ablauf beim Einschalten</span><span data-l="en">Sequence at power-on</span></span>
+ <div class="seg" id="cSap"><button type="button" class="btn" data-v="0">Reel</button><button type="button" class="btn" data-v="1">SAP-1</button></div>
+ <span class="cap"><span data-l="de">Zeitlupe beim Einschalten</span><span data-l="en">Slow motion at power-on</span></span>
+ <div class="seg" id="cSlow"><button type="button" class="btn" data-v="0"><span data-l="de">aus</span><span data-l="en">off</span></button><button type="button" class="btn" data-v="1"><span data-l="de">an</span><span data-l="en">on</span></button></div>
+ <label for="cBright"><span><span data-l="de">Helligkeit Display</span><span data-l="en">Display brightness</span></span><output id="oBright"></output></label>
+ <input type="range" id="cBright" min="10" max="255" step="1">
+ <div id="ledRow"><label for="cLed"><span><span data-l="de">Helligkeit RGB-LED</span><span data-l="en">RGB LED brightness</span></span><output id="oLed"></output></label>
+ <input type="range" id="cLed" min="0" max="120" step="1"></div>
+ <span class="cap"><span data-l="de">Sprache des WLAN-Infoschirms</span><span data-l="en">Language of the Wi-Fi info screen</span></span>
+ <div class="seg" id="cLang"><button type="button" class="btn" data-v="0">Deutsch</button><button type="button" class="btn" data-v="1">English</button></div>
 </section></div>
 
 <div class="grp"><h2 id="kWifi" class="coll" tabindex="0" aria-expanded="true"><span data-l="de">4 WLAN</span><span data-l="en">4 Wi-Fi</span></h2><section class="wl">
  <p id="wStat">–</p>
+ <span class="cap"><span data-l="de">Gespeicherte Heimnetze</span><span data-l="en">Saved home networks</span></span>
+ <div id="wSaved"></div>
  <form id="wForm" autocomplete="off">
+  <span class="cap"><span data-l="de">Netz hinzufügen</span><span data-l="en">Add network</span></span>
   <div class="row"><button type="button" class="btn" id="wScan"><span data-l="de">Netze suchen</span><span data-l="en">Find networks</span></button></div>
   <div id="wNets"></div>
   <label for="wS"><span data-l="de">Netzname (SSID)</span><span data-l="en">Network name (SSID)</span></label>
   <input id="wS" maxlength="32" autocapitalize="off" spellcheck="false">
   <label for="wP"><span data-l="de">Passwort</span><span data-l="en">Password</span></label>
-  <input id="wP" type="password" maxlength="64">
-  <div class="row"><button type="submit" class="btn" id="wSave"><span data-l="de">Speichern und verbinden</span><span data-l="en">Save and connect</span></button>
-   <button type="button" class="btn" id="wForget"><span data-l="de">Heimnetz löschen</span><span data-l="en">Forget home network</span></button></div>
+  <input id="wP" type="password" maxlength="63">
+  <div class="row"><button type="submit" class="btn" id="wSave"><span data-l="de">Speichern und verbinden</span><span data-l="en">Save and connect</span></button></div>
   <p id="wMsg" aria-live="polite"></p>
  </form>
- <p class="small"><span data-l="de">Ohne Heimnetz öffnet das Board das offene WLAN <b>ESP32-Mini-CPU</b>; beim Verbinden öffnet sich diese Seite von selbst (sonst <b>http://192.168.4.1</b>). Im Heimnetz heißt sie <b>http://mini-cpu.local</b>. Das Passwort bleibt auf dem Board und wird nie angezeigt. Die Adresse steht auch in der seriellen Konsole (Befehl <code>W</code>).</span><span data-l="en">Without a home network the board opens the open Wi-Fi <b>ESP32-Mini-CPU</b>; when you join it, this page opens by itself (otherwise <b>http://192.168.4.1</b>). In your home network it is <b>http://mini-cpu.local</b>. The password stays on the board and is never shown. The address is also printed on the serial console (command <code>W</code>).</span></p>
+ <form id="aForm" autocomplete="off">
+  <span class="cap"><span data-l="de">Passwort des Setup-WLANs</span><span data-l="en">Setup Wi-Fi password</span></span>
+  <p class="small" id="aStat"></p>
+  <label for="aP"><span data-l="de">Neues Passwort (8–63 Zeichen, leer = offen)</span><span data-l="en">New password (8–63 characters, empty = open)</span></label>
+  <input id="aP" type="password" maxlength="63">
+  <div class="row"><button type="submit" class="btn"><span data-l="de">Übernehmen</span><span data-l="en">Apply</span></button></div>
+  <p id="aMsg" aria-live="polite"></p>
+ </form>
+ <p class="small"><span data-l="de">Ohne erreichbares Heimnetz öffnet das Board das WLAN <b>ESP32-Mini-CPU</b>; beim Verbinden öffnet sich diese Seite von selbst (sonst <b>http://192.168.4.1</b>). Im Heimnetz heißt sie <b>http://mini-cpu.local</b>. Dreimal kurz auf <b>BOOT</b> (beim T-Display-S3 auch <b>KEY</b>) zeigt WLAN-Name, Passwort und Adressen auf dem Display und öffnet das Setup-WLAN für 5 Minuten. Bis zu 8 Heimnetze, das stärkste wird genommen. Passwörter bleiben auf dem Board und werden nie angezeigt.</span><span data-l="en">Without a reachable home network the board opens the Wi-Fi <b>ESP32-Mini-CPU</b>; when you join it, this page opens by itself (otherwise <b>http://192.168.4.1</b>). In your home network it is <b>http://mini-cpu.local</b>. Pressing <b>BOOT</b> three times (on the T-Display-S3 also <b>KEY</b>) shows Wi-Fi name, password and addresses on the display and opens the setup Wi-Fi for 5 minutes. Up to 8 home networks, the strongest is used. Passwords stay on the board and are never shown.</span></p>
 </section></div>
 
-<div class="grp"><h2 id="kAbout" class="coll" tabindex="0" aria-expanded="true"><span data-l="de">5 Über diese Seite</span><span data-l="en">5 About this page</span></h2><section class="doc">
+<div class="grp"><h2 id="kStat" class="coll" tabindex="0" aria-expanded="true"><span data-l="de">5 Status</span><span data-l="en">5 Status</span></h2><section>
+ <dl class="kv" id="stat"></dl>
+</section></div>
+
+<div class="grp"><h2 id="kLogs" class="coll" tabindex="0" aria-expanded="true"><span data-l="de">6 Protokoll</span><span data-l="en">6 Log</span></h2><section>
+ <p class="small"><span data-l="de">Meldungen des Boards (WLAN, Einstellungen, Neustart), wie in der seriellen Konsole.</span><span data-l="en">Messages from the board (Wi-Fi, settings, restart), as on the serial console (in German).</span></p>
+ <div id="logbox"></div>
+</section></div>
+
+<div class="grp"><h2 id="kReset" class="coll" tabindex="0" aria-expanded="true"><span data-l="de">7 Zurücksetzen</span><span data-l="en">7 Reset</span></h2><section>
+ <div class="row" style="display:grid;gap:8px">
+  <button type="button" class="btn" id="rDef"><span data-l="de">Einstellungen auf Standard</span><span data-l="en">Settings to default</span></button>
+  <button type="button" class="btn" id="rBoot"><span data-l="de">Board neu starten</span><span data-l="en">Restart board</span></button>
+  <button type="button" class="btn" id="rAll"><span data-l="de">Alles löschen (auch WLAN) und neu starten</span><span data-l="en">Erase everything (incl. Wi-Fi) and restart</span></button>
+ </div>
+ <p id="rMsg" class="small" aria-live="polite"></p>
+</section></div>
+
+<div class="grp"><h2 id="kAbout" class="coll" tabindex="0" aria-expanded="true"><span data-l="de">8 Über diese Seite</span><span data-l="en">8 About this page</span></h2><section class="doc">
  <p><span data-l="de">Diese Seite kommt direkt vom ESP32 und steuert die Mini-CPU auf dem Display: Die Knöpfe wirken wie die Befehle der seriellen Konsole, die Live-Leiste erklärt jeden Schritt in ganzen Sätzen. Ausführliche Anleitung, Firmware und Browser-Emulation: <a href="https://h0lzh0lz.github.io/esp32-mini-cpu/?lang=de">Projektseite</a> (braucht Internet).</span><span data-l="en">This page comes straight from the ESP32 and controls the mini CPU on the display: the buttons work like the serial console commands, the live bar explains every step in plain sentences. Full guide, firmware and browser emulation: <a href="https://h0lzh0lz.github.io/esp32-mini-cpu/?lang=en">project page</a> (needs internet).</span></p>
  <p class="small"><span data-l="de">Schrift Raleway (SIL Open Font License 1.1).</span><span data-l="en">Font Raleway (SIL Open Font License 1.1).</span></p>
 </section></div>
@@ -282,13 +305,15 @@ $('sTheme').onchange=e=>{const m=e.target.value;if(m==='auto'){delete root.datas
 // Höhe der Live-Leiste: Abstand beim Hinscrollen zu Abschnitten und Lektionen
 new ResizeObserver(()=>root.style.setProperty('--live',$('live').offsetHeight+'px')).observe($('live'));
 
-// ---- Verbindung zum Board: /state (Zustand als JSON, App::stateJson) und /key (Befehle wie über Serial) ----
-// Die Vorschau auf der Projektseite (demo.js) ersetzt beides durch die Browser-Emulation.
+// ---- Verbindung zum Board: /api/... (net.cpp). In der Demo auf der Projektseite (demo.js) antwortet die Emulation.
+const get=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw r.status;return r.json()});
+const post=(u,o)=>{const f=new URLSearchParams();for(const k in o||{})f.append(k,o[k]);return fetch(u,{method:'POST',body:f}).then(r=>{if(!r.ok)throw r.status;return r.json()})};
 const api=window.MiniCpuDemo||{
- state:()=>fetch('state',{cache:'no-store'}).then(r=>{if(!r.ok)throw r.status;return r.json()}),
- key:c=>fetch('key?k='+c,{method:'POST'}),
- wifi:body=>fetch('wifi',body?{method:'POST',body}:{cache:'no-store'}).then(r=>{if(!r.ok)throw r.status;return r.json()}),
- scan:start=>fetch('scan'+(start?'?start=1':''),{cache:'no-store'}).then(r=>r.json())};
+ state:()=>get('api/state'),key:c=>post('api/key',{k:c}),status:()=>get('api/status'),
+ scan:start=>get('api/scan'+(start?'':'?poll=1')),wifi:(ssid,pw)=>post('api/wifi',{ssid,pw}),wifiDelete:ssid=>post('api/wifi/delete',{ssid}),
+ apPass:pw=>post('api/appass',{pw}),config:o=>o?post('api/config',o):get('api/config'),defaults:()=>post('api/defaults'),
+ log:since=>get('api/log?since='+since),restart:()=>post('api/restart'),factory:()=>post('api/factory')};
+const DEMO=!!window.MiniCpuDemo;
 
 const PHC={'TICK':'#ffe020','PC':'#00e5ff','FETCH':'#39ff14','DECODE':'#ffb020','EXECUTE':'#ff2bd6','PC + 1':'#00e5ff','JUMP':'#00e5ff','IDLE':'#7a8294','OVERFLOW':'#ff3030'};
 const MN=['NOP','LDA','LDB','ADD','OUT','JMP','STA','ADD','SUB'],WITH=[0,1,1,0,0,1,1,1,1];
@@ -343,12 +368,9 @@ function sentence(s){
 
 // ---- Anzeige ----
 let last=null,recvAt=0,shown='',followAt=0,userAt=0,logged=0;
-function tile(id,on,v,sub,changed){const t=$(id);t.classList.toggle('on',!!on);const b=t.querySelector('.v');
- if(b.textContent!==v){b.textContent=v;if(changed){t.classList.remove('chg');void t.offsetWidth;t.classList.add('chg')}}
- t.querySelector('.sub').textContent=sub}
 function render(s,force){
  const prev=last,newStep=force||!prev||prev.seq!==s.seq||prev.run!==s.run;last=s;recvAt=performance.now();
- $('ver').textContent='v'+s.v;
+ $('ver').textContent='v'+s.v;screen.sync(s);
  const c=s.run?PHC[s.ph]||'#7a8294':'#7a8294';$('live').style.setProperty('--ph',c);
  $('ph').textContent=s.run?s.ph:'START';
  $('tst').hidden=!s.t;$('tst').textContent='T'+s.t;
@@ -359,17 +381,6 @@ function render(s,force){
  $('bRun').setAttribute('aria-pressed',String(run));$('bSlow').setAttribute('aria-pressed',String(!!s.slow));
  document.querySelectorAll('#progs .btn').forEach((b,i)=>{b.setAttribute('aria-pressed',String(s.prog===i+1));b.textContent=(i+1)+' '+NAMES[en()?'en':'de'][i]});
  $('bReel').setAttribute('aria-pressed',String(!s.sap));$('bSap').setAttribute('aria-pressed',String(!!s.sap));
- // Bausteine (Bits wie Part in cpu.h)
- const A=s.act,ch=prev&&newStep;
- tile('tPC',A&1,p2(s.pc),bin(s.pc,4),ch);tile('tMAR',A&512,p2(s.mar),bin(s.mar,4),ch);
- tile('tIR',A&4,s.run?ins(s.ir):'–',bits(s.ir),ch);tile('tCU',A&8,s.show?s.op:'–',tr('Steuerwerk','control unit'),ch);
- tile('tA',A&16,String(s.a),bin(s.a,8),ch);tile('tB',A&32,String(s.b),bin(s.b,8),ch);
- tile('tALU',A&64,s.tr===8?`${s.pa}${s.sub?'−':'+'}${s.pb}`:(s.sub?'A−B':'A+B'),s.tr===8?'= '+s.a:tr('Rechenwerk','arithmetic unit'),ch);
- tile('tOUT',A&128,String(s.out),bin(s.out,8),ch);
- $('tRAM').classList.toggle('on',!!(A&2));
- let h='';for(let a=0;a<16;a++)if(s.used>>a&1){const d=s.dat>>a&1;
-  h+=`<div class="cell${d?' dat':''}${s.run&&s.pc===a?' pc':''}${s.run&&A&2&&s.mar===a?' mar':''}${ch&&prev.ram[a]!==s.ram[a]?' chg':''}"><span class="ad">${hex(a)}</span><span>${d?s.ram[a]:ins(s.ram[a])}</span></div>`}
- $('cells').innerHTML=h;
  // Lektionen des laufenden Programms; die zum Schritt hinterlegen
  document.querySelectorAll('.lset').forEach(d=>d.hidden=+d.dataset.p!==s.prog);
  $('sapNote').hidden=!s.sap;
@@ -409,33 +420,91 @@ $('bFollow').onclick=()=>{const on=$('bFollow').getAttribute('aria-pressed')!=='
 try{if(localStorage.getItem(KEY+'follow')==='0')$('bFollow').setAttribute('aria-pressed','false')}catch(x){}
 ['wheel','touchmove','keydown'].forEach(ev=>addEventListener(ev,()=>userAt=performance.now(),{passive:true}));
 
-// ---- WLAN ----
-function wifiShow(w){
- if(w.demo){$('wStat').textContent=tr('In der Vorschau auf der Projektseite gibt es kein WLAN – auf dem Board stehen hier Verbindung und Adresse.','The preview on the project page has no Wi-Fi – on the board this shows the connection and address.');
-  document.querySelectorAll('#wForm button,#wForm input').forEach(e=>e.disabled=true);return}
- let t=w.conn?tr(`Verbunden mit <b>${esc(w.saved)}</b> (${w.rssi} dBm). Adresse: <b>http://${w.host}</b> oder <b>http://${w.ip}</b>.`,`Connected to <b>${esc(w.saved)}</b> (${w.rssi} dBm). Address: <b>http://${w.host}</b> or <b>http://${w.ip}</b>.`)
-  :w.saved?tr(`Heimnetz <b>${esc(w.saved)}</b> gespeichert, aber nicht verbunden – das Board versucht es weiter.`,`Home network <b>${esc(w.saved)}</b> saved but not connected – the board keeps trying.`)
+// ---- Live-Bild ----
+// Auf dem Board: eigene Emulation (emu.wasm aus der Firmware), die dem Board folgt – kein Videostrom,
+// das Board schickt nur den Zustand (/api/state). In der Demo: die Emulation von demo.js direkt.
+const screen=(()=>{const cv=$('screen'),ctx=cv.getContext('2d');let ex=null,img=null,ok=false,lastLed=-1,seq=-1,key='';
+ const start=e=>{ex=e;img=new ImageData(ex.emu_width(),ex.emu_height());
+  (function frame(t){if(DEMO)MiniCpuDemo.clock(t);const p=ex.emu_frame();img.data.set(new Uint8ClampedArray(ex.memory.buffer,p,img.data.length));ctx.putImageData(img,0,0);
+   // Rahmen in Farbe und Helligkeit der RGB-LED
+   const c=ex.emu_led();if(c!==lastLed){lastLed=c;const r=c>>16&255,g=c>>8&255,b=c&255,m=Math.max(r,g,b),k=Math.min(1,m/40),f=m?255/m:0,rgb=`${Math.round(r*f)},${Math.round(g*f)},${Math.round(b*f)}`;
+    cv.style.borderColor=m?`rgba(${rgb},${(.35+.65*k).toFixed(2)})`:'#222';cv.style.boxShadow=m?`0 0 ${(3+14*k).toFixed(1)}px ${(1+3*k).toFixed(1)}px rgba(${rgb},${(.15+.6*k).toFixed(2)})`:'none'}
+   requestAnimationFrame(frame)})(performance.now())};
+ if(DEMO)MiniCpuDemo.ex.then(start);
+ else WebAssembly.instantiateStreaming(fetch('emu.wasm'),{env:{js_now:()=>performance.now(),js_serial:()=>{}}})
+  .then(({instance})=>{instance.exports._initialize();instance.exports.emu_ext(1);ok=true;start(instance.exports)}).catch(()=>cv.hidden=true);
+ return{sync(s){if(DEMO||!ok)return;ex.emu_flags(s.pause?1:0,s.step?1:0,s.slow?1:0);if(!s.run)return;
+  // nächster Schritt: weiter; sonst (Programmwechsel, verpasste Schritte, Seite neu) auf den Schritt des Boards springen
+  const k=s.prog+'/'+s.sap;if(k===key&&s.seq===seq+1)ex.emu_key(78);else if(k!==key||s.seq!==seq)ex.emu_follow(s.prog-1,s.sap,s.no);key=k;seq=s.seq}}})();
+if(DEMO){$('keys').hidden=false;document.querySelectorAll('#keys .btn').forEach((b,i)=>{const d=v=>e=>{e.preventDefault();MiniCpuDemo.button(i,v)};
+ b.onpointerdown=d(1);b.onpointerup=b.onpointerleave=b.onpointercancel=d(0);b.oncontextmenu=e=>e.preventDefault()})}
+
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const closed=id=>$(id).parentNode.classList.contains('closed');
+
+// ---- Einstellungen (wirken sofort, das Board speichert sie) ----
+let cfg=null;
+function cfgShow(c){cfg=c;[['cProg','prog'],['cSap','sap'],['cSlow','slow'],['cLang','lang']].forEach(([id,k])=>
+ $(id).querySelectorAll('.btn').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===c[k]))));
+ $('cBright').value=c.bright;$('oBright').textContent=Math.round(c.bright/2.55)+' %';$('cLed').value=c.led;$('oLed').textContent=Math.round(c.led/1.2)+' %';$('ledRow').hidden=!c.hasLed}
+api.config().then(cfgShow).catch(()=>{});
+[['cProg','prog'],['cSap','sap'],['cSlow','slow'],['cLang','lang']].forEach(([id,k])=>$(id).querySelectorAll('.btn').forEach(b=>b.onclick=()=>api.config({[k]:b.dataset.v}).then(cfgShow).catch(()=>{})));
+let slideT=0;
+[['cBright','bright','oBright',2.55],['cLed','led','oLed',1.2]].forEach(([id,k,o,f])=>{$(id).oninput=e=>{$(o).textContent=Math.round(e.target.value/f)+' %';
+ clearTimeout(slideT);slideT=setTimeout(()=>api.config({[k]:e.target.value}).then(cfgShow).catch(()=>{}),150)}});
+
+// ---- WLAN und Status ----
+function up(sec){const d=Math.floor(sec/86400),h=Math.floor(sec/3600)%24,m=Math.floor(sec/60)%60;return(d?d+' d ':'')+(d||h?h+' h ':'')+m+' min'}
+function statusShow(w){
+ let t=w.online?tr(`Verbunden mit <b>${esc(w.ssid)}</b> (${w.rssi} dBm). Adresse: <b>http://${w.host}</b> oder <b>http://${w.ip}</b>.`,`Connected to <b>${esc(w.ssid)}</b> (${w.rssi} dBm). Address: <b>http://${w.host}</b> or <b>http://${w.ip}</b>.`)
+  :w.nets.length?tr('Nicht verbunden – das Board versucht die gespeicherten Netze weiter.','Not connected – the board keeps trying the saved networks.')
   :tr('Noch kein Heimnetz gespeichert.','No home network saved yet.');
  if(w.ap)t+=' '+tr(`Setup-WLAN <b>${esc(w.apssid)}</b> ist offen (http://${w.apip}).`,`Setup Wi-Fi <b>${esc(w.apssid)}</b> is open (http://${w.apip}).`);
- if(w.ap&&w.here&&w.conn)t+=' '+tr('Es schließt gleich: Verbinde dein Gerät danach wieder mit dem Heimnetz und öffne die Adresse oben.','It closes shortly: then switch your device back to the home network and open the address above.');
- $('wStat').innerHTML=t;$('wForget').disabled=!w.saved}
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const wifiPoll=()=>api.wifi().then(wifiShow).catch(()=>{});
-wifiPoll();setInterval(()=>{if(!$('kWifi').parentNode.classList.contains('closed'))wifiPoll()},4000);
+ if(w.ap&&w.here&&w.online)t+=' '+tr('Es schließt bald: Verbinde dein Gerät danach wieder mit dem Heimnetz und öffne die Adresse oben.','It closes soon: then switch your device back to the home network and open the address above.');
+ if(w.demo)t+=' '+tr('(Demo: Beispielwerte, nichts wird gespeichert.)','(Demo: sample values, nothing is saved.)');
+ $('wStat').innerHTML=t;
+ const sv=$('wSaved');sv.innerHTML='';
+ w.nets.forEach(n=>{const r=document.createElement('div');r.className='netrow';r.innerHTML=`<span>${esc(n)}${w.online&&n===w.ssid?' ✓':''}</span>`;
+  const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=tr('Löschen','Delete');
+  b.onclick=()=>{if(confirm(tr(`„${n}“ löschen?`,`Delete "${n}"?`)))api.wifiDelete(n).then(statusPoll).catch(()=>{})};r.append(b);sv.append(r)});
+ if(!w.nets.length)sv.innerHTML='<p class="small">'+tr('keine','none')+'</p>';
+ $('aStat').textContent=w.appass?tr('Das Setup-WLAN hat ein Passwort.','The setup Wi-Fi has a password.'):tr('Das Setup-WLAN ist offen (ohne Passwort).','The setup Wi-Fi is open (no password).');
+ const rows=[[tr('Firmware','Firmware'),'v'+(w.v||(last&&last.v)||'')],['Board',w.board],[tr('WLAN','Wi-Fi'),w.online?`${esc(w.ssid)} · ${w.rssi} dBm`:tr('nicht verbunden','not connected')],
+  [tr('Adresse','Address'),w.online?`http://${w.host}<br>http://${w.ip}`:'–'],[tr('Setup-WLAN','Setup Wi-Fi'),w.ap?tr('offen','open')+` · http://${w.apip}`:tr('geschlossen','closed')],
+  [tr('Gespeicherte Netze','Saved networks'),`${w.nets.length} / ${w.max}`],[tr('Bilder pro Sekunde','Frames per second'),w.fps||'–'],
+  [tr('Freier Speicher','Free memory'),w.heap?`${w.heap} KB (min. ${w.minheap} KB)`:'–'],[tr('Läuft seit','Uptime'),up(w.up)]];
+ $('stat').innerHTML=rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}
+const statusPoll=()=>api.status().then(statusShow).catch(()=>{});
+statusPoll();setInterval(()=>{if(!closed('kWifi')||!closed('kStat'))statusPoll()},4000);
+const MSG={ok:['Gespeichert – das Board verbindet sich jetzt. Das dauert einige Sekunden.','Saved – the board is connecting now. This takes a few seconds.'],
+ invalid:['Bitte Netznamen (bis 32 Zeichen) und Passwort (8–63 Zeichen oder leer) prüfen.','Please check network name (up to 32 characters) and password (8–63 characters or empty).'],
+ full:['Schon 8 Netze gespeichert – bitte erst eins löschen.','8 networks already saved – please delete one first.']};
+const msg=(r,id)=>{const m=MSG[r]||['Das hat nicht geklappt.','That did not work.'];$(id).textContent=tr(m[0],m[1])};
 $('wScan').onclick=async()=>{$('wScan').disabled=true;$('wNets').innerHTML='<span class="small">'+tr('suche …','searching …')+'</span>';
- let r=await api.scan(true).catch(()=>({busy:0,nets:[]}));for(let i=0;r.busy&&i<30;i++){await new Promise(f=>setTimeout(f,700));r=await api.scan(false).catch(()=>({busy:0,nets:[]}))}
- const nets=(r.nets||[]).sort((a,b)=>b.r-a.r);$('wNets').innerHTML='';
- nets.forEach(n=>{const b=document.createElement('button');b.type='button';b.className='btn';b.innerHTML=`<span>${esc(n.s)}${n.o?' '+tr('(offen)','(open)'):''}</span><span>${n.r} dBm</span>`;
-  b.onclick=()=>{$('wS').value=n.s;$('wP').focus()};$('wNets').append(b)});
+ const none={running:0,networks:[]};let r=await api.scan(true).catch(()=>none);for(let i=0;r.running&&i<30;i++){await new Promise(f=>setTimeout(f,700));r=await api.scan(false).catch(()=>none)}
+ const nets=(r.networks||[]).sort((a,b)=>b.rssi-a.rssi);$('wNets').innerHTML='';
+ nets.forEach(n=>{const b=document.createElement('button');b.type='button';b.className='btn';b.innerHTML=`<span>${esc(n.ssid)}${n.open?' '+tr('(offen)','(open)'):''}</span><span>${n.rssi} dBm</span>`;
+  b.onclick=()=>{$('wS').value=n.ssid;$('wP').focus()};$('wNets').append(b)});
  if(!nets.length)$('wNets').innerHTML='<span class="small">'+tr('Keine Netze gefunden.','No networks found.')+'</span>';$('wScan').disabled=false};
 $('wForm').onsubmit=e=>{e.preventDefault();const s=$('wS').value.trim(),p=$('wP').value;
- if(!s){$('wMsg').textContent=tr('Bitte einen Netznamen eingeben.','Please enter a network name.');return}
- if(p&&p.length<8){$('wMsg').textContent=tr('Ein WLAN-Passwort hat mindestens 8 Zeichen.','A Wi-Fi password has at least 8 characters.');return}
- const f=new FormData();f.append('s',s);f.append('p',p);
- api.wifi(f).then(w=>{$('wP').value='';$('wMsg').textContent=tr('Gespeichert – das Board verbindet sich jetzt. Das dauert einige Sekunden.','Saved – the board is connecting now. This takes a few seconds.');wifiShow(w)})
-  .catch(()=>$('wMsg').textContent=tr('Speichern hat nicht geklappt.','Saving failed.'))};
-$('wForget').onclick=()=>{if(!confirm(tr('Gespeichertes Heimnetz löschen?','Forget the saved home network?')))return;const f=new FormData();f.append('s','');f.append('p','');
- api.wifi(f).then(w=>{$('wMsg').textContent=tr('Gelöscht. Das Setup-WLAN öffnet sich.','Forgotten. The setup Wi-Fi opens.');wifiShow(w)}).catch(()=>{})};
+ if(!s||(p&&p.length<8)){msg('invalid','wMsg');return}
+ api.wifi(s,p).then(r=>{msg(r.r,'wMsg');if(r.r==='ok'){$('wP').value='';$('wS').value='';statusPoll()}}).catch(()=>msg('','wMsg'))};
+$('aForm').onsubmit=e=>{e.preventDefault();const p=$('aP').value;if(p&&p.length<8){msg('invalid','aMsg');return}
+ api.apPass(p).then(r=>{$('aMsg').textContent=r.r==='ok'?tr('Übernommen – gilt ab dem nächsten Öffnen des Setup-WLANs.','Applied – takes effect the next time the setup Wi-Fi opens.'):'';if(r.r!=='ok')msg(r.r,'aMsg');$('aP').value='';statusPoll()}).catch(()=>msg('','aMsg'))};
+
+// ---- Protokoll ----
+let logSeq=0;
+const logPoll=()=>api.log(logSeq).then(r=>{if(r.seq<logSeq){logSeq=0;$('logbox').textContent=''}
+ if(r.lines.length){const b=$('logbox'),end=b.scrollTop+b.clientHeight>=b.scrollHeight-4;b.textContent+=r.lines.join('\n')+'\n';
+  const l=b.textContent.split('\n');if(l.length>120)b.textContent=l.slice(-120).join('\n');if(end)b.scrollTop=b.scrollHeight}logSeq=r.seq}).catch(()=>{});
+logPoll();setInterval(()=>{if(!closed('kLogs'))logPoll()},3000);
+
+// ---- Zurücksetzen ----
+const done=t=>()=>{$('rMsg').textContent=t;setTimeout(()=>location.reload(),DEMO?300:6000)};
+$('rDef').onclick=()=>{if(confirm(tr('Einstellungen auf Standard setzen? Die WLANs bleiben.','Reset settings to default? Wi-Fi networks stay.')))api.defaults().then(c=>{cfgShow(c);$('rMsg').textContent=tr('Einstellungen zurückgesetzt.','Settings reset.')}).catch(()=>{})};
+$('rBoot').onclick=()=>{if(confirm(tr('Board neu starten?','Restart the board?')))api.restart().then(done(tr('Startet neu … die Seite lädt gleich neu.','Restarting … the page reloads in a moment.'))).catch(()=>{})};
+$('rAll').onclick=()=>{if(confirm(tr('Alle Einstellungen und alle WLANs löschen und neu starten? Danach öffnet das Board das Setup-WLAN.','Erase all settings and Wi-Fi networks and restart? The board then opens the setup Wi-Fi.')))
+ api.factory().then(done(tr('Gelöscht, startet neu. Verbinde dich danach mit dem WLAN ESP32-Mini-CPU.','Erased, restarting. Then join the Wi-Fi ESP32-Mini-CPU.'))).catch(()=>{})};
 </script>
 </body>
 </html>

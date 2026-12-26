@@ -53,7 +53,7 @@ sed "s/__VERSION__/$VERSION/" web/index.html > "$OUT/index.html"
 cp -r web/ewt "$OUT/"   # ESP Web Tools mit deutschen Texten, siehe tools/ewt-de/build.mjs
 cp web/emu.js web/lessons.js "$OUT/"
 bash emu/build.sh "$OUT/emu"   # Mini-CPU als WebAssembly (braucht Zig, siehe emu/build.sh)
-python3 tools/make_esp_page.py --check --demo "$OUT/esp"   # Weboberfläche des Boards: Stand prüfen, Vorschau mit Emulation
+python3 tools/make_esp_page.py --check --wasm "$OUT/emu/mini_cpu.wasm" --demo "$OUT/demo"   # Weboberfläche des Boards: Stand prüfen, Demo mit Emulation
 for m in manifest.json manifest-tdisplay-s3.json; do
   sed "s/__VERSION__/$VERSION/" "web/$m" > "$OUT/$m"
 done

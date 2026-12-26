@@ -242,6 +242,41 @@ void Renderer::drawSplash(float t, uint8_t programNo, const char* programName) {
   }
 }
 
+void Renderer::drawInfo(const char* text) {
+  g_.fillScreen(C::BG);
+  g_.setTextSize(1);
+  g_.setFont(FONT_L);
+  g_.setTextDatum(textdatum_t::top_left);
+  constexpr int X = 26, VX = 118, LINE = 19;   // Abstand zu den runden Ecken (CORNER_INSET)
+  int y = 12, n = 0;
+  const char* p = text;
+  char line[64];
+  while (*p && y < SCREEN_H - 16) {
+    const char* e = strchr(p, '\n');
+    const size_t len = e ? size_t(e - p) : strlen(p);
+    snprintf(line, sizeof(line), "%.*s", int(len), p);
+    char* tab = strchr(line, '\t');
+    if (n == 0) {                                // Titel
+      g_.setTextColor(C::GREEN);
+      g_.drawString(line, X, y);
+      y += LINE + 6;
+    } else if (tab) {
+      *tab = 0;
+      g_.setTextColor(C::DIM_TEXT);
+      g_.drawString(line, X, y);
+      g_.setTextColor(C::VALUE);
+      g_.drawString(tab + 1, VX, y);
+      y += LINE;
+    } else {
+      g_.setTextColor(C::TEXT);
+      g_.drawString(line, X, y);
+      y += LINE;
+    }
+    n++;
+    p = e ? e + 1 : p + len;
+  }
+}
+
 void Renderer::drawFrame(const Cpu& cpu, float progress, uint32_t simNow,
                          const ClockTrace& clock, const UiStatus& ui) {
   const CpuState& s = cpu.state();

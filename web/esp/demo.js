@@ -1,38 +1,54 @@
-// Vorschau der Weboberfläche auf der Projektseite (esp/): statt des Boards antwortet die
-// Browser-Emulation (../emu/mini_cpu.wasm) – mit demselben JSON wie /state auf dem ESP
-// (App::stateJson über emu_json). Das Display der Emulation steht über der Live-Leiste.
-// Wird nur in die Vorschau eingebaut (tools/make_esp_page.py --demo), nicht in die Firmware.
+// Demo der Weboberfläche auf der Projektseite (/demo/): statt des Boards antwortet die
+// Browser-Emulation (../emu/mini_cpu.wasm) – mit demselben JSON wie /api/state auf dem ESP
+// (App::stateJson über emu_json). Das Live-Bild der Seite zeigt diese Emulation direkt
+// (MiniCpuDemo.ex), auf dem Board folgt dort eine eigene Emulation dem Board.
+// Wird nur in die Demo eingebaut (tools/make_esp_page.py --demo), nicht in die Firmware.
 (() => {
-  let simMs = 0, lastReal = 0, ex = null;
-  const box = document.createElement('div');
-  box.id = 'demo';
-  box.innerHTML = '<canvas width="320" height="172"></canvas><p><span data-l="de">Vorschau: So sieht die Seite aus, die das Board über WLAN liefert. Hier antwortet die Browser-Emulation, das Bild oben steht für das Display.</span><span data-l="en">Preview: this is the page the board serves over Wi-Fi. Here the browser emulation answers; the picture above stands in for the display.</span></p>';
-  document.currentScript.after(box);
-  const ctx = box.firstChild.getContext('2d');
-
+  let ex = null, nowMs = 0;
   const ready = WebAssembly.instantiateStreaming(fetch('../emu/mini_cpu.wasm', { cache: 'no-cache' }),
-    { env: { js_now: () => simMs, js_serial: () => {} } }).then(({ instance }) => {
+    { env: { js_now: () => nowMs, js_serial: () => {} } }).then(({ instance }) => {
     ex = instance.exports;
     ex._initialize();
-    const img = new ImageData(ex.emu_width(), ex.emu_height());
-    (function frame(t) {
-      simMs += lastReal ? Math.min(t - lastReal, 100) : 0;
-      lastReal = t;
-      const p = ex.emu_frame();
-      img.data.set(new Uint8Array(ex.memory.buffer, p, img.data.length));
-      ctx.putImageData(img, 0, 0);
-      requestAnimationFrame(frame);
-    })(performance.now());
+    return ex;
   });
-
   const json = () => {
     const p = ex.emu_json(), m = new Uint8Array(ex.memory.buffer, p, 1024);
     return JSON.parse(new TextDecoder().decode(m.subarray(0, m.indexOf(0))));
   };
+  // Einstellungen und WLAN nur zum Ausprobieren, im Speicher dieser Seite
+  const DEF = { prog: 1, sap: 0, slow: 0, bright: 200, led: 40, lang: 0 };
+  const cfg = { ...DEF, hasLed: 1 };
+  let nets = ['Heimnetz'], appass = 0;
+  const logLines = ['[Demo] Browser-Emulation statt Board'];
+  const log = t => logLines.push(t);
+  const status = () => ({ v: '', board: 'Browser-Emulation', online: nets.length ? 1 : 0, ssid: nets[0] || '', ip: '192.168.178.42',
+    rssi: -58, host: 'mini-cpu.local', ap: nets.length ? 0 : 1, apssid: 'ESP32-Mini-CPU', apip: '192.168.4.1', appass, here: 0,
+    fps: 60, heap: 0, minheap: 0, up: Math.round(performance.now() / 1000), max: 8, nets: nets.slice(), demo: 1 });
+  const ok = r => Promise.resolve({ r });
   window.MiniCpuDemo = {
+    ex: ready,
+    clock: t => { nowMs = t; },             // Zeit der Emulation (Bildschleife der Seite)
     state: () => ready.then(json),
     key: c => ready.then(() => ex.emu_key(c.charCodeAt(0))),
-    wifi: () => Promise.resolve({ demo: 1 }),
-    scan: () => Promise.resolve({ busy: 0, nets: [] }),
+    status: () => Promise.resolve(status()),
+    scan: () => Promise.resolve({ running: 0, networks: [{ ssid: 'Heimnetz', rssi: -58, open: 0 }, { ssid: 'Café', rssi: -74, open: 1 }, { ssid: 'Nachbar', rssi: -81, open: 0 }] }),
+    wifi: (ssid, pw) => {
+      if (!ssid || ssid.length > 32 || (pw && (pw.length < 8 || pw.length > 63))) return ok('invalid');
+      if (!nets.includes(ssid)) { if (nets.length >= 8) return ok('full'); nets.push(ssid); }
+      log(`[WLAN] Netz gespeichert: "${ssid}"`);
+      return ok('ok');
+    },
+    wifiDelete: ssid => { nets = nets.filter(n => n !== ssid); log(`[WLAN] Netz gelöscht: "${ssid}"`); return ok('ok'); },
+    apPass: pw => { if (pw && (pw.length < 8 || pw.length > 63)) return ok('invalid'); appass = pw ? 1 : 0; return ok('ok'); },
+    config: body => {
+      if (body) for (const [k, v] of Object.entries(body)) cfg[k] = +v;
+      ready.then(() => { ex.emu_lang(cfg.lang); ex.emu_set_led(cfg.led); });
+      return Promise.resolve({ ...cfg });
+    },
+    defaults: () => MiniCpuDemo.config(DEF),
+    log: since => Promise.resolve({ seq: logLines.length, lines: logLines.slice(since > logLines.length ? 0 : since) }),
+    restart: () => { ready.then(() => ex.emu_key(48 + cfg.prog)); log('[System] Neustart (Demo)'); return ok('ok'); },
+    factory: () => { nets = []; appass = 0; log('[System] Werkseinstellungen (Demo)'); return MiniCpuDemo.defaults().then(() => ({ r: 'ok' })); },
+    button: (which, down) => ready.then(() => ex.emu_button(which, down ? 1 : 0)),
   };
 })();
