@@ -268,8 +268,8 @@ Die Webseite zeigt statt des GIFs die laufende Firmware (WebAssembly, ~80 KB); i
   `/api/restart`, `/api/factory`. Passwörter werden nie ausgeliefert. Schalter `WEB_ENABLED` in `config.h`. Serial `W`.
 - Seite: Live-Bild (eigene Emulation, folgt dem Board: `emu_ext`, `emu_flags`, `emu_follow` springt nach `prog`/`sap`/`no`,
   sonst `N` je neuem `seq`; Rahmen in LED-Farbe) in der Live-Leiste (sticky, immer dunkel, Phasenwort, Fortschritt, Erklärung in
-  ganzen Sätzen – `sentence()`, DE/EN), Knöpfe Nächster Schritt / Automatisch–Anhalten / Zeitlupe; Abschnitte 1 Programm und
-  Erklärung (Lektionen, `.now`, „Mitlesen“), 2 Verlauf, 3 Einstellungen, 4 WLAN, 5 Status, 6 Protokoll, 7 Zurücksetzen, 8 Über.
+  ganzen Sätzen – `sentence()`, DE/EN), Knöpfe Nächster Schritt / Automatisch–Anhalten / Zeitlupe; Abschnitte Programm und
+  Erklärung (Lektionen, `.now`, „Mitlesen“), Verlauf, Einstellungen, WLAN, Status, Protokoll, Zurücksetzen, dazu „Über diese Seite“ unter Hilfe.
 - Demo auf der Projektseite: `site/demo/` (`--demo`), dort ersetzt `web/esp/demo.js` das Board durch die Emulation (gleiche
   API-Namen, Einstellungen/WLAN nur im Speicher) und zeigt Tasten BOOT und KEY (`emu_button`). Am Gerät noch nicht getestet
   (Stand 2026-12-26).
@@ -408,6 +408,7 @@ Das neue Projekt bleibt trotzdem **eigenständig**: Übernommener Code wird hine
 - **Schnellstart:** zweiseitige PDFs `docs/Schnellstart.pdf` und `docs/Quick-start.pdf`, Quelle `docs/schnellstart/`, Schrift Raleway. Ändern sich Bedienung oder Einstellungen: Texte dort anpassen und `node tools/make_schnellstart.js` laufen lassen.
 - **Querformat ist Standard** (Wunsch des Nutzers): Grundeinstellung, Demo, Bilder und Anleitungen zeigen das Display quer, USB-Buchse rechts, KEY oben, BOOT unten.
 - **Projektseite ohne Board** (Wunsch des Nutzers): Die Mini-CPU läuft auf mehreren Boards, darum steht die Anzeige oben ohne gezeichnetes Board, auch im README.
+- **Menü der Einstellungsseite in allen Projekten gleich** (Wunsch des Nutzers, nur die Oszi-Uhr darf abweichen): Sprache, Darstellung, dann „Abschnitte“ mit dem Eigenen des Projekts, danach WLAN, Status, Protokoll, Zurücksetzen, zuletzt „Hilfe“ mit dem Link zur Projektseite.
 - **WLAN in allen Projekten gleich:** bis zu 8 Netze, das stärkste zuerst; der eigene Hotspot bleibt hier immer an. Kein Neustart nach Änderungen.
 - **Mehrere Boards im selben Netz nummerieren sich** (Wunsch des Nutzers). `names.h/.cpp` ist in allen Projekten dieselbe Datei: `<Name>-1.local`, `-2.local` …, auf `<Name>.local` hört das erste. Änderungen daran in alle Projekte übernehmen; der Test liegt in `esp32-DigitalRain-Matrix/tests/names/`.
 - **Board zeichnen:** T-Display-S3 wie auf den Produktfotos: Platine schwarz, blau ist nur der Streifen am Display. Die Zeichnung steckt als SVG in `docs/schnellstart/*.html` und als CSS-Hintergrund der Anzeige auf der Projektseite, von dort kopieren.

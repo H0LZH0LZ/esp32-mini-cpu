@@ -162,7 +162,7 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
   <select id="sLang"><option value="de">Deutsch</option><option value="en">English</option></select></div>
  <div class="navopt"><label for="sTheme"><span data-l="de">Darstellung</span><span data-l="en">Appearance</span></label>
   <select id="sTheme"><option value="auto">Automatisch</option><option value="light">Hell</option><option value="dark">Dunkel</option></select></div>
- <h3><span data-l="de">Inhalt</span><span data-l="en">Contents</span></h3>
+ <h3><span data-l="de">Abschnitte</span><span data-l="en">Sections</span></h3>
  <a href="#kProg"><span data-l="de">Programm und Erklärung</span><span data-l="en">Program and explanation</span></a>
  <a href="#kLog"><span data-l="de">Verlauf</span><span data-l="en">History</span></a>
  <a href="#kSet"><span data-l="de">Einstellungen</span><span data-l="en">Settings</span></a>
@@ -170,7 +170,9 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
  <a href="#kStat"><span data-l="de">Status</span><span data-l="en">Status</span></a>
  <a href="#kLogs"><span data-l="de">Protokoll</span><span data-l="en">Log</span></a>
  <a href="#kReset"><span data-l="de">Zurücksetzen</span><span data-l="en">Reset</span></a>
+ <h3><span data-l="de">Hilfe</span><span data-l="en">Help</span></h3>
  <a href="#kAbout"><span data-l="de">Über diese Seite</span><span data-l="en">About this page</span></a>
+ <a href="https://h0lzh0lz.github.io/esp32-mini-cpu/" target="_blank" rel="noopener"><span data-l="de">Projektseite ↗</span><span data-l="en">Project page ↗</span></a>
 </nav>
 <div id="shade"></div>
 <main>
@@ -188,7 +190,7 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
  </div>
 </div>
 
-<div class="grp"><h2 id="kProg" class="coll" tabindex="0" aria-expanded="true"><span data-l="de">1 Programm und Erklärung</span><span data-l="en">1 Program and explanation</span></h2><section class="doc">
+<div class="grp"><h2 id="kProg" class="coll" tabindex="0" aria-expanded="true"><span data-l="de">Programm und Erklärung</span><span data-l="en">Program and explanation</span></h2><section class="doc">
  <span class="cap"><span data-l="de">Programm</span><span data-l="en">Program</span></span>
  <div class="seg" id="progs">
   <button type="button" class="btn" data-k="1" aria-pressed="false">1</button><button type="button" class="btn" data-k="2" aria-pressed="false">2</button>
@@ -206,11 +208,11 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
  <div id="lessons"><!--LESSONS--></div>
 </section></div>
 
-<div class="grp"><h2 id="kLog" class="coll" tabindex="0" aria-expanded="true"><span data-l="de">2 Verlauf</span><span data-l="en">2 History</span></h2><section>
+<div class="grp"><h2 id="kLog" class="coll" tabindex="0" aria-expanded="true"><span data-l="de">Verlauf</span><span data-l="en">History</span></h2><section>
  <ol id="log" reversed></ol>
 </section></div>
 
-<div class="grp"><h2 id="kSet" class="coll" tabindex="0" aria-expanded="true"><span data-l="de">3 Einstellungen</span><span data-l="en">3 Settings</span></h2><section class="set">
+<div class="grp"><h2 id="kSet" class="coll" tabindex="0" aria-expanded="true"><span data-l="de">Einstellungen</span><span data-l="en">Settings</span></h2><section class="set">
  <p class="small"><span data-l="de">Wirken sofort und bleiben gespeichert. Programm, Ablauf und Zeitlupe gelten ab dem nächsten Einschalten – umschalten geht jederzeit oben.</span><span data-l="en">Take effect at once and are saved. Program, sequence and slow motion apply from the next power-on – you can switch any time above.</span></p>
  <span class="cap"><span data-l="de">Programm beim Einschalten</span><span data-l="en">Program at power-on</span></span>
  <div class="seg" id="cProg"><button type="button" class="btn" data-v="1">1</button><button type="button" class="btn" data-v="2">2</button><button type="button" class="btn" data-v="3">3</button><button type="button" class="btn" data-v="4">4</button></div>
@@ -226,7 +228,7 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
  <div class="seg" id="cLang"><button type="button" class="btn" data-v="0">Deutsch</button><button type="button" class="btn" data-v="1">English</button></div>
 </section></div>
 
-<div class="grp"><h2 id="kWifi" class="coll" tabindex="0" aria-expanded="true"><span data-l="de">4 WLAN</span><span data-l="en">4 Wi-Fi</span></h2><section class="wl">
+<div class="grp"><h2 id="kWifi" class="coll" tabindex="0" aria-expanded="true"><span data-l="de">WLAN</span><span data-l="en">Wi-Fi</span></h2><section class="wl">
  <p id="wStat">–</p>
  <span class="cap"><span data-l="de">Gespeicherte Heimnetze</span><span data-l="en">Saved home networks</span></span>
  <div id="wSaved"></div>
@@ -259,16 +261,16 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
  <p class="small"><span data-l="de">Das Board spannt immer seinen eigenen Hotspot <b>ESP32-Mini-CPU</b> auf; beim Verbinden öffnet sich diese Seite von selbst (sonst <b>http://192.168.4.1</b>). Internet braucht die Mini-CPU nicht. Ein Heimnetz ist nur eine Zugabe: Dann bleibt dein Handy im Heimnetz und erreicht die Seite unter <b>http://mini-cpu.local</b>. Bis zu 8 Heimnetze, das stärkste wird genommen. Dreimal kurz auf <b>BOOT</b> (beim T-Display-S3 auch <b>KEY</b>) zeigt WLAN-Name, Passwort und Adressen auf dem Display. Passwörter der Heimnetze bleiben auf dem Board und werden nie angezeigt.</span><span data-l="en">The board always runs its own hotspot <b>ESP32-Mini-CPU</b>; when you join it, this page opens by itself (otherwise <b>http://192.168.4.1</b>). The mini CPU needs no internet. A home network is just a bonus: your phone stays in your home network and reaches the page at <b>http://mini-cpu.local</b>. Up to 8 home networks, the strongest is used. Pressing <b>BOOT</b> three times (on the T-Display-S3 also <b>KEY</b>) shows Wi-Fi name, password and addresses on the display. Home network passwords stay on the board and are never shown.</span></p>
 </section></div>
 
-<div class="grp"><h2 id="kStat" class="coll" tabindex="0" aria-expanded="true"><span data-l="de">5 Status</span><span data-l="en">5 Status</span></h2><section>
+<div class="grp"><h2 id="kStat" class="coll" tabindex="0" aria-expanded="true"><span data-l="de">Status</span><span data-l="en">Status</span></h2><section>
  <dl class="kv" id="stat"></dl>
 </section></div>
 
-<div class="grp"><h2 id="kLogs" class="coll" tabindex="0" aria-expanded="true"><span data-l="de">6 Protokoll</span><span data-l="en">6 Log</span></h2><section>
+<div class="grp"><h2 id="kLogs" class="coll" tabindex="0" aria-expanded="true"><span data-l="de">Protokoll</span><span data-l="en">Log</span></h2><section>
  <p class="small"><span data-l="de">Meldungen des Boards (WLAN, Einstellungen, Neustart), wie in der seriellen Konsole.</span><span data-l="en">Messages from the board (Wi-Fi, settings, restart), as on the serial console (in German).</span></p>
  <div id="logbox"></div>
 </section></div>
 
-<div class="grp"><h2 id="kReset" class="coll" tabindex="0" aria-expanded="true"><span data-l="de">7 Zurücksetzen</span><span data-l="en">7 Reset</span></h2><section>
+<div class="grp"><h2 id="kReset" class="coll" tabindex="0" aria-expanded="true"><span data-l="de">Zurücksetzen</span><span data-l="en">Reset</span></h2><section>
  <div class="row" style="display:grid;gap:8px">
   <button type="button" class="btn" id="rDef"><span data-l="de">Einstellungen auf Standard</span><span data-l="en">Settings to default</span></button>
   <button type="button" class="btn" id="rBoot"><span data-l="de">Board neu starten</span><span data-l="en">Restart board</span></button>
@@ -277,7 +279,7 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
  <p id="rMsg" class="small" aria-live="polite"></p>
 </section></div>
 
-<div class="grp"><h2 id="kAbout" class="coll" tabindex="0" aria-expanded="true"><span data-l="de">8 Über diese Seite</span><span data-l="en">8 About this page</span></h2><section class="doc">
+<div class="grp"><h2 id="kAbout" class="coll" tabindex="0" aria-expanded="true"><span data-l="de">Über diese Seite</span><span data-l="en">About this page</span></h2><section class="doc">
  <p><span data-l="de">Diese Seite kommt direkt vom ESP32 und steuert die Mini-CPU auf dem Display: Die Knöpfe wirken wie die Befehle der seriellen Konsole, die Live-Leiste erklärt jeden Schritt in ganzen Sätzen. Ausführliche Anleitung, Firmware und Browser-Emulation: <a href="https://h0lzh0lz.github.io/esp32-mini-cpu/?lang=de">Projektseite</a> (braucht Internet).</span><span data-l="en">This page comes straight from the ESP32 and controls the mini CPU on the display: the buttons work like the serial console commands, the live bar explains every step in plain sentences. Full guide, firmware and browser emulation: <a href="https://h0lzh0lz.github.io/esp32-mini-cpu/?lang=en">project page</a> (needs internet).</span></p>
  <p class="small"><span data-l="de">Schrift Raleway (SIL Open Font License 1.1).</span><span data-l="en">Font Raleway (SIL Open Font License 1.1).</span></p>
 </section></div>
@@ -298,7 +300,7 @@ wideNav.addEventListener('change',syncNav);syncNav();
 $('menuBtn').onclick=()=>{if(wideNav.matches){const off=root.classList.toggle('navoff');try{localStorage.setItem(KEY+'navoff',off?'1':'0')}catch(x){}syncNav()}
  else menu(!$('nav').classList.contains('open'))};
 $('shade').onclick=()=>menu(false);
-document.querySelectorAll('#nav a').forEach(a=>a.addEventListener('click',()=>{menu(false);const t=document.querySelector(a.getAttribute('href'));if(t)openSec(t.parentNode,true)}));
+document.querySelectorAll('#nav a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{menu(false);const t=document.querySelector(a.getAttribute('href'));if(t)openSec(t.parentNode,true)}));
 function openSec(g,o){g.classList.toggle('closed',!o);g.firstElementChild.setAttribute('aria-expanded',String(o))}
 document.querySelectorAll('h2.coll').forEach(h=>{h.onclick=()=>openSec(h.parentNode,h.parentNode.classList.contains('closed'));
  h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();h.onclick()}}});
