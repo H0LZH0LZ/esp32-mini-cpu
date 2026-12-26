@@ -5,13 +5,13 @@
 #include "net.h"
 #include "app.h"
 #include "config.h"
+#include "names.h"
 #include "program.h"    // PROGRAM_COUNT
 #include "web_page.h"   // erzeugt von tools/make_esp_page.py aus web/esp/
 #include <Arduino.h>
 #include <WiFi.h>
 #include <WebServer.h>
 #include <DNSServer.h>
-#include <ESPmDNS.h>
 #include <Preferences.h>
 #include <stdarg.h>
 
@@ -165,7 +165,7 @@ void manage(uint32_t now) {
       if (connected) {
         state = State::Online;
         since = now;
-        net::log("[WLAN] verbunden mit \"%s\": http://%s.local oder http://%s", WiFi.SSID().c_str(), WIFI_HOSTNAME,
+        net::log("[WLAN] verbunden mit \"%s\": http://%s.local oder http://%s", WiFi.SSID().c_str(), names::host().c_str(),
                  WiFi.localIP().toString().c_str());
       } else if (now - since > JOIN_MS) {
         joinNext(now);
@@ -234,7 +234,7 @@ void result(const char* code) { json(String("{\"r\":\"") + code + "\"}"); }   //
 bool captive() {
   const String host = server.hostHeader();
   const String ip   = WiFi.softAPIP().toString();
-  if (host == ip || host == String(WIFI_HOSTNAME) + ".local" || (online() && host == WiFi.localIP().toString())) return false;
+  if (host == ip || host == names::base() + ".local" || host == names::host() + ".local" || (online() && host == WiFi.localIP().toString())) return false;
   server.sendHeader("Location", String("http://") + ip + "/");
   server.send(302, "text/plain", "");
   return true;
@@ -297,7 +297,7 @@ void sendStatus() {
   const bool on = online();
   String j = String("{\"v\":\"" FIRMWARE_VERSION "\",\"board\":\"" BOARD_NAME "\",\"online\":") + (on ? 1 : 0) +
              ",\"ssid\":" + quote(on ? WiFi.SSID() : String()) + ",\"ip\":\"" + (on ? WiFi.localIP().toString() : String()) +
-             "\",\"rssi\":" + (on ? int(WiFi.RSSI()) : 0) + ",\"host\":\"" WIFI_HOSTNAME ".local\",\"ap\":1" +
+             "\",\"rssi\":" + (on ? int(WiFi.RSSI()) : 0) + "," + names::json() + ",\"ap\":1" +
              ",\"apssid\":\"" WIFI_AP_SSID "\",\"apip\":\"" + WiFi.softAPIP().toString() + "\",\"appass\":" +
              (apPassword.length() ? 1 : 0) + ",\"here\":" + (server.client().localIP() == WiFi.softAPIP() ? 1 : 0) +
              ",\"fps\":" + String(fps, 1) + ",\"heap\":" + ESP.getFreeHeap() / 1024 + ",\"minheap\":" +
@@ -384,6 +384,7 @@ void postFactory() {                               // Einstellungen und WLANs lÃ
   Preferences p;
   if (p.begin("mc-cfg", false)) { p.clear(); p.end(); }
   if (p.begin("mc-wifi", false)) { p.clear(); p.end(); }
+  names::erase();
   net::log("[System] Werkseinstellungen, Neustart");
   result("ok");
   restartAt = millis() + 500;
@@ -406,7 +407,7 @@ void infoScreen(App& app, uint32_t now) {
            apPassword.length() ? apPassword.c_str() : (en ? "(open)" : "(offen)"), en ? "Address" : "Adresse",
            en ? "Home" : "Heimnetz",
            on ? WiFi.SSID().c_str() : netCount ? (en ? "not connected" : "nicht verbunden") : (en ? "none saved" : "keins gespeichert"),
-           en ? "Address" : "Adresse", WIFI_HOSTNAME, on ? WiFi.localIP().toString().c_str() : "-");
+           en ? "Address" : "Adresse", names::host().c_str(), on ? WiFi.localIP().toString().c_str() : "-");
   app.showInfo(t, now, 20000);
   net::log("[WLAN] Infoschirm");
 }
@@ -447,11 +448,10 @@ void begin(App& app) {
   loadNets();
   WiFi.persistent(false);                         // Zugangsdaten verwaltet die Firmware selbst (NVS "mc-wifi")
   WiFi.setAutoReconnect(false);
-  WiFi.setHostname(WIFI_HOSTNAME);
+  names::begin(WIFI_HOSTNAME);
   WiFi.mode(WIFI_AP_STA);                         // Hotspot und Heimnetz gleichzeitig
   apStart();
   dns.start(53, "*", WiFi.softAPIP());            // jeder Name -> Board (Captive Portal)
-  if (MDNS.begin(WIFI_HOSTNAME)) MDNS.addService("http", "tcp", 80);
   if (!netCount) log("[WLAN] noch kein Heimnetz eingetragen");
   reconnect();
 
@@ -471,6 +471,7 @@ void begin(App& app) {
   server.on("/api/wifi", HTTP_POST, postWifi);
   server.on("/api/wifi/delete", HTTP_POST, postWifiDelete);
   server.on("/api/appass", HTTP_POST, postApPass);
+  server.on("/api/host", HTTP_POST, [] { result(names::set(server.arg("name")) ? "ok" : "badname"); });
   server.on("/api/log", HTTP_GET, sendLog);
   server.on("/api/restart", HTTP_POST, postRestart);
   server.on("/api/factory", HTTP_POST, postFactory);
@@ -512,7 +513,7 @@ void printInfo() {
   if (!WEB_ENABLED) { Serial.println(F("[WLAN] aus (WEB_ENABLED in config.h)")); return; }
   if (online())
     Serial.printf("[WLAN] verbunden mit \"%s\" (%d dBm): http://%s.local  (http://%s)\n", WiFi.SSID().c_str(),
-                  int(WiFi.RSSI()), WIFI_HOSTNAME, WiFi.localIP().toString().c_str());
+                  int(WiFi.RSSI()), names::host().c_str(), WiFi.localIP().toString().c_str());
   else
     Serial.printf("[WLAN] nicht verbunden, %d Heimnetz(e) gespeichert\n", netCount);
   Serial.printf("[WLAN] Hotspot \"%s\" (%s, %d Geraete): http://%s\n", WIFI_AP_SSID,

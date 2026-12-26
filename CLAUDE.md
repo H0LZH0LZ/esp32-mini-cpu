@@ -408,6 +408,8 @@ Das neue Projekt bleibt trotzdem **eigenständig**: Übernommener Code wird hine
 - **Schnellstart:** zweiseitige PDFs `docs/Schnellstart.pdf` und `docs/Quick-start.pdf`, Quelle `docs/schnellstart/`, Schrift Raleway. Ändern sich Bedienung oder Einstellungen: Texte dort anpassen und `node tools/make_schnellstart.js` laufen lassen.
 - **Querformat ist Standard** (Wunsch des Nutzers): Grundeinstellung, Demo, Bilder und Anleitungen zeigen das Display quer, USB-Buchse rechts, KEY oben, BOOT unten.
 - **Projektseite ohne Board** (Wunsch des Nutzers): Die Mini-CPU läuft auf mehreren Boards, darum steht die Anzeige oben ohne gezeichnetes Board, auch im README.
+- **WLAN in allen Projekten gleich:** bis zu 8 Netze, das stärkste zuerst; der eigene Hotspot bleibt hier immer an. Kein Neustart nach Änderungen.
+- **Mehrere Boards im selben Netz nummerieren sich** (Wunsch des Nutzers). `names.h/.cpp` ist in allen Projekten dieselbe Datei: `<Name>-1.local`, `-2.local` …, auf `<Name>.local` hört das erste. Änderungen daran in alle Projekte übernehmen; der Test liegt in `esp32-DigitalRain-Matrix/tests/names/`.
 - **Board zeichnen:** T-Display-S3 wie auf den Produktfotos: Platine schwarz, blau ist nur der Streifen am Display. Die Zeichnung steckt als SVG in `docs/schnellstart/*.html` und als CSS-Hintergrund der Anzeige auf der Projektseite, von dort kopieren.
 - **Schnellstart ohne Installationswege:** Schritt 1 verweist nur auf die Links der Projektseite.
 - **Links**, die von der Seite wegführen, öffnen einen neuen Tab, Sprünge innerhalb der Seite nicht.

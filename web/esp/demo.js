@@ -18,11 +18,11 @@
   // Einstellungen und WLAN nur zum Ausprobieren, im Speicher dieser Seite
   const DEF = { prog: 1, sap: 0, slow: 0, bright: 200, led: 40, lang: 0 };
   const cfg = { ...DEF, hasLed: 1 };
-  let nets = ['Heimnetz'], appass = 0;
+  let nets = ['Heimnetz'], appass = 0, host = 'mini-cpu';
   const logLines = ['[Demo] Browser-Emulation statt Board'];
   const log = t => logLines.push(t);
   const status = () => ({ v: '', board: 'Browser-Emulation', online: nets.length ? 1 : 0, ssid: nets[0] || '', ip: '192.168.178.42',
-    rssi: -58, host: 'mini-cpu.local', ap: 1, apssid: 'ESP32-Mini-CPU', apip: '192.168.4.1', appass, here: 0,
+    rssi: -58, base: host, host: host + '-1', boards: [], ap: 1, apssid: 'ESP32-Mini-CPU', apip: '192.168.4.1', appass, here: 0,
     fps: 60, heap: 0, minheap: 0, up: Math.round(performance.now() / 1000), max: 8, nets: nets.slice(), demo: 1 });
   const ok = r => Promise.resolve({ r });
   window.MiniCpuDemo = {
@@ -40,6 +40,7 @@
     },
     wifiDelete: ssid => { nets = nets.filter(n => n !== ssid); log(`[WLAN] Netz gelöscht: "${ssid}"`); return ok('ok'); },
     apPass: pw => { if (pw && (pw.length < 8 || pw.length > 63)) return ok('invalid'); appass = pw ? 1 : 0; return ok('ok'); },
+    host: name => { if (!/^[a-z0-9]([a-z0-9-]{0,30}[a-z0-9])?$/i.test(name)) return ok('badname'); host = name.toLowerCase(); log(`[Name] http://${host}-1.local`); return ok('ok'); },
     config: body => {
       if (body) for (const [k, v] of Object.entries(body)) cfg[k] = +v;
       ready.then(() => { ex.emu_lang(cfg.lang); ex.emu_set_led(cfg.led); });

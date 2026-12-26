@@ -137,6 +137,7 @@ in Zeitlupe und im Einzelschritt von selbst ins Bild (**Mitlesen**). Außerdem:
    selbst (sonst **http://192.168.4.1**). Internet braucht die Mini-CPU nicht.
 2. Optional unter **WLAN** das Heimnetz eintragen. Dann bleibt das Handy im Heimnetz und erreicht die Seite unter
    **http://mini-cpu.local**; der Hotspot bleibt trotzdem an.
+   Mehrere Boards im selben Netz nummerieren sich selbst: Das erste heißt `mini-cpu-1.local`, das zweite `mini-cpu-2.local`. Auf `mini-cpu.local` hört das erste.
 3. **Dreimal kurz BOOT** (beim T-Display-S3 auch **KEY**) zeigt Hotspot, Passwort, Adressen und IP auf dem Display.
    Jede Taste schließt den Infoschirm. Die Adresse steht auch in der seriellen Konsole (Befehl `W`).
 

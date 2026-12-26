@@ -136,6 +136,7 @@ motion and single-step mode (**Follow along**). In addition:
    (otherwise **http://192.168.4.1**). The mini CPU needs no internet.
 2. Optionally enter your home network under **Wi-Fi**. Your phone then stays in your home network and reaches the page
    at **http://mini-cpu.local**; the hotspot stays on anyway.
+   Several boards on the same network number themselves: the first is called `mini-cpu-1.local`, the second `mini-cpu-2.local`. The first one also answers to `mini-cpu.local`.
 3. **Pressing BOOT three times** (on the T-Display-S3 also **KEY**) shows hotspot, password, addresses and IP on the
    display. Any button closes the info screen. The address is also printed on the serial console (command `W`).
 

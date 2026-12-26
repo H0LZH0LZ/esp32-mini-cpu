@@ -2,7 +2,7 @@
 // Nach dem gemeinsamen Standard der ESP-Projekte (Vorlage: esp32-DigitalRain-Matrix, net.* und web.*):
 //  - Hotspot WIFI_AP_SSID immer an (wie beim esp32-textdisplay; ab Werk offen, optional mit Passwort),
 //    Captive Portal unter http://192.168.4.1 – die Mini-CPU braucht kein Internet
-//  - zusätzlich bis zu 8 Heimnetze im NVS, das stärkste zuerst: dann auch unter http://WIFI_HOSTNAME.local
+//  - zusätzlich bis zu 8 Heimnetze im NVS, das stärkste zuerst: dann auch unter http://WIFI_HOSTNAME.local, mehrere Boards nummerieren sich (names.*)
 //  - Dreifachklick auf BOOT (T-Display-S3 auch KEY) zeigt WLAN-Name, Passwort, Adressen und IP auf dem Display
 //
 // Webserver und WLAN laufen in einem eigenen Task. Mit der Ablaufsteuerung (App) sprechen sie nur

@@ -249,6 +249,13 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
   <div class="row"><button type="submit" class="btn"><span data-l="de">Übernehmen</span><span data-l="en">Apply</span></button></div>
   <p id="aMsg" aria-live="polite"></p>
  </form>
+ <form id="nForm" autocomplete="off">
+  <span class="cap"><span data-l="de">Name im Netz</span><span data-l="en">Name in the network</span></span>
+  <input id="nN" maxlength="32" autocapitalize="off" spellcheck="false" aria-label="Name im Netz / Name in the network">
+  <p class="small"><span data-l="de">Buchstaben, Ziffern und Bindestrich. Mehrere Boards im selben Netz nummerieren sich selbst: Das erste heißt …-1.local, das nächste -2. Auf den Namen ohne Nummer hört das erste.</span><span data-l="en">Letters, digits and hyphens. Several boards on the same network number themselves: the first is called …-1.local, the next -2. The first one also answers to the name without a number.</span></p>
+  <div class="row"><button type="submit" class="btn"><span data-l="de">Übernehmen</span><span data-l="en">Apply</span></button></div>
+  <p id="nMsg" aria-live="polite"></p>
+ </form>
  <p class="small"><span data-l="de">Das Board spannt immer seinen eigenen Hotspot <b>ESP32-Mini-CPU</b> auf; beim Verbinden öffnet sich diese Seite von selbst (sonst <b>http://192.168.4.1</b>). Internet braucht die Mini-CPU nicht. Ein Heimnetz ist nur eine Zugabe: Dann bleibt dein Handy im Heimnetz und erreicht die Seite unter <b>http://mini-cpu.local</b>. Bis zu 8 Heimnetze, das stärkste wird genommen. Dreimal kurz auf <b>BOOT</b> (beim T-Display-S3 auch <b>KEY</b>) zeigt WLAN-Name, Passwort und Adressen auf dem Display. Passwörter der Heimnetze bleiben auf dem Board und werden nie angezeigt.</span><span data-l="en">The board always runs its own hotspot <b>ESP32-Mini-CPU</b>; when you join it, this page opens by itself (otherwise <b>http://192.168.4.1</b>). The mini CPU needs no internet. A home network is just a bonus: your phone stays in your home network and reaches the page at <b>http://mini-cpu.local</b>. Up to 8 home networks, the strongest is used. Pressing <b>BOOT</b> three times (on the T-Display-S3 also <b>KEY</b>) shows Wi-Fi name, password and addresses on the display. Home network passwords stay on the board and are never shown.</span></p>
 </section></div>
 
@@ -311,7 +318,7 @@ const post=(u,o)=>{const f=new URLSearchParams();for(const k in o||{})f.append(k
 const api=window.MiniCpuDemo||{
  state:()=>get('api/state'),key:c=>post('api/key',{k:c}),status:()=>get('api/status'),
  scan:start=>get('api/scan'+(start?'':'?poll=1')),wifi:(ssid,pw)=>post('api/wifi',{ssid,pw}),wifiDelete:ssid=>post('api/wifi/delete',{ssid}),
- apPass:pw=>post('api/appass',{pw}),config:o=>o?post('api/config',o):get('api/config'),defaults:()=>post('api/defaults'),
+ apPass:pw=>post('api/appass',{pw}),host:name=>post('api/host',{name}),config:o=>o?post('api/config',o):get('api/config'),defaults:()=>post('api/defaults'),
  log:since=>get('api/log?since='+since),restart:()=>post('api/restart'),factory:()=>post('api/factory')};
 const DEMO=!!window.MiniCpuDemo;
 
@@ -456,7 +463,7 @@ let slideT=0;
 // ---- WLAN und Status ----
 function up(sec){const d=Math.floor(sec/86400),h=Math.floor(sec/3600)%24,m=Math.floor(sec/60)%60;return(d?d+' d ':'')+(d||h?h+' h ':'')+m+' min'}
 function statusShow(w){
- let t=w.online?tr(`Verbunden mit <b>${esc(w.ssid)}</b> (${w.rssi} dBm). Adresse: <b>http://${w.host}</b> oder <b>http://${w.ip}</b>.`,`Connected to <b>${esc(w.ssid)}</b> (${w.rssi} dBm). Address: <b>http://${w.host}</b> or <b>http://${w.ip}</b>.`)
+ let t=w.online?tr(`Verbunden mit <b>${esc(w.ssid)}</b> (${w.rssi} dBm). Adresse: <b>http://${w.host}.local</b> oder <b>http://${w.ip}</b>.`,`Connected to <b>${esc(w.ssid)}</b> (${w.rssi} dBm). Address: <b>http://${w.host}.local</b> or <b>http://${w.ip}</b>.`)
   :w.nets.length?tr('Nicht mit dem Heimnetz verbunden – das Board versucht es weiter.','Not connected to the home network – the board keeps trying.')
   :tr('Kein Heimnetz eingetragen – nicht nötig, der Hotspot reicht.','No home network saved – not needed, the hotspot is enough.');
  t+=' '+tr(`Hotspot <b>${esc(w.apssid)}</b>: http://${w.apip}.`,`Hotspot <b>${esc(w.apssid)}</b>: http://${w.apip}.`);
@@ -467,15 +474,16 @@ function statusShow(w){
   const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=tr('Löschen','Delete');
   b.onclick=()=>{if(confirm(tr(`„${n}“ löschen?`,`Delete "${n}"?`)))api.wifiDelete(n).then(statusPoll).catch(()=>{})};r.append(b);sv.append(r)});
  if(!w.nets.length)sv.innerHTML='<p class="small">'+tr('keine','none')+'</p>';
+ if(document.activeElement!==$('nN'))$('nN').value=w.base;
  $('aStat').textContent=w.appass?tr('Der Hotspot hat ein Passwort.','The hotspot has a password.'):tr('Der Hotspot ist offen (ohne Passwort).','The hotspot is open (no password).');
  const rows=[[tr('Firmware','Firmware'),'v'+(w.v||(last&&last.v)||'')],['Board',w.board],[tr('WLAN','Wi-Fi'),w.online?`${esc(w.ssid)} · ${w.rssi} dBm`:tr('nicht verbunden','not connected')],
-  [tr('Adresse','Address'),w.online?`http://${w.host}<br>http://${w.ip}`:'–'],['Hotspot',`${esc(w.apssid)} · http://${w.apip}`],
+  [tr('Adresse','Address'),w.online?`http://${w.host}.local<br>http://${w.ip}`:'–'],...(w.boards.length?[[tr('Weitere Boards','Other boards'),w.boards.map(b=>`<a href="http://${esc(b[1])}/">${esc(b[0])}</a>`).join('<br>')]]:[]),['Hotspot',`${esc(w.apssid)} · http://${w.apip}`],
   [tr('Gespeicherte Netze','Saved networks'),`${w.nets.length} / ${w.max}`],[tr('Bilder pro Sekunde','Frames per second'),w.fps||'–'],
   [tr('Freier Speicher','Free memory'),w.heap?`${w.heap} KB (min. ${w.minheap} KB)`:'–'],[tr('Läuft seit','Uptime'),up(w.up)]];
  $('stat').innerHTML=rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}
 const statusPoll=()=>api.status().then(statusShow).catch(()=>{});
 statusPoll();setInterval(()=>{if(!closed('kWifi')||!closed('kStat'))statusPoll()},4000);
-const MSG={ok:['Gespeichert – das Board verbindet sich jetzt. Das dauert einige Sekunden.','Saved – the board is connecting now. This takes a few seconds.'],
+const MSG={badname:['Nur Buchstaben, Ziffern und Bindestrich.','Letters, digits and hyphens only.'],ok:['Gespeichert – das Board verbindet sich jetzt. Das dauert einige Sekunden.','Saved – the board is connecting now. This takes a few seconds.'],
  invalid:['Bitte Netznamen (bis 32 Zeichen) und Passwort (8–63 Zeichen oder leer) prüfen.','Please check network name (up to 32 characters) and password (8–63 characters or empty).'],
  full:['Schon 8 Netze gespeichert – bitte erst eins löschen.','8 networks already saved – please delete one first.']};
 const msg=(r,id)=>{const m=MSG[r]||['Das hat nicht geklappt.','That did not work.'];$(id).textContent=tr(m[0],m[1])};
@@ -500,6 +508,7 @@ logPoll();setInterval(()=>{if(!closed('kLogs'))logPoll()},3000);
 
 // ---- Zurücksetzen ----
 const done=t=>()=>{$('rMsg').textContent=t;setTimeout(()=>location.reload(),DEMO?300:6000)};
+$('nForm').onsubmit=e=>{e.preventDefault();$('nN').blur();api.host($('nN').value.trim()).then(r=>{if(r.r==='ok')$('nMsg').textContent=tr('Gespeichert.','Saved.');else msg(r.r,'nMsg');statusPoll()}).catch(()=>msg('','nMsg'))};
 $('rDef').onclick=()=>{if(confirm(tr('Einstellungen auf Standard setzen? Die WLANs bleiben.','Reset settings to default? Wi-Fi networks stay.')))api.defaults().then(c=>{cfgShow(c);$('rMsg').textContent=tr('Einstellungen zurückgesetzt.','Settings reset.')}).catch(()=>{})};
 $('rBoot').onclick=()=>{if(confirm(tr('Board neu starten?','Restart the board?')))api.restart().then(done(tr('Startet neu … die Seite lädt gleich neu.','Restarting … the page reloads in a moment.'))).catch(()=>{})};
 $('rAll').onclick=()=>{if(confirm(tr('Alle Einstellungen und alle WLANs löschen und neu starten? Der Hotspot ist danach wieder offen.','Erase all settings and Wi-Fi networks and restart? The hotspot is open again afterwards.')))
