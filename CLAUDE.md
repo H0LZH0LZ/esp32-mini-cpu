@@ -321,3 +321,9 @@ Danach die Zeitlupe mit `Z` wieder ausschalten.
   LovyanGFX FreeBSD, Raleway OFL 1.1, ESP Web Tools Apache 2.0), Fußzeile „© Christian Holz“.
 - Der Nutzer sieht das Display selbst: nach dem Flashen **keine Screenshots aufnehmen** (Wunsch vom 2026-12-07),
   nur kurz über Serial prüfen, dass die Firmware läuft, und bei sichtbaren Änderungen konkret nachfragen.
+
+
+## Version (gilt für alle ESP-Projekte)
+- `tools/version.py` zählt die letzte Stelle mit jedem Commit an Code oder Webseite selbst hoch. **Nicht von Hand erhöhen.**
+- Nur für größere Schritte die Grundversion `FIRMWARE_VERSION` in `mini_cpu/config.h` setzen, letzte Stelle dabei `0` (neue Funktion: `1.3.0`, großer Umbau: `2.0.0`).
+- Commits des automatischen Baus enthalten „neu gebaut“ und zählen nicht. Diese Worte sonst in keiner Commit-Nachricht verwenden.

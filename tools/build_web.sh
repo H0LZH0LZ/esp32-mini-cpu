@@ -9,7 +9,7 @@
 #   ARDUINO_CLI   Pfad zu arduino-cli (Standard: arduino-cli aus dem PATH)
 #   BUILD_PREFIX  Präfix der Build-Ordner (Standard: build/). Lokal z. B.
 #                 "$TEMP/", dann werden die Builds von tools/flash.ps1 mitbenutzt.
-#   VERSION       Versionsangabe im Manifest (Standard: kurzer Git-Hash)
+#   VERSION       Version für Firmware, Manifest und Seite (Standard: automatisch gezählt, tools/version.py)
 #
 # Flash-Offsets (wie beim Arduino-Upload): Bootloader 0x0, Partitionen 0x8000,
 # boot_app0 0xe000, App 0x10000 – siehe web/manifest.json (Waveshare, Auswahl nach Chip)
@@ -21,7 +21,7 @@ cd "$(dirname "$0")/.."
 CLI="${ARDUINO_CLI:-arduino-cli}"
 OUT="${1:-site}"
 PREFIX="${BUILD_PREFIX:-build/}"
-VERSION="${VERSION:-$(git rev-parse --short HEAD 2>/dev/null || echo dev)}"
+VERSION="${VERSION:-$(python3 tools/version.py)}"
 
 declare -A FQBN=(
   [esp32c6]="esp32:esp32:esp32c6:CDCOnBoot=cdc"
@@ -39,7 +39,7 @@ mkdir -p "$OUT"
 for chip in esp32c6 esp32s3 tdisplays3; do
   build="${PREFIX}build_mini_cpu_${chip}"
   echo "=== $chip -> $build"
-  "$CLI" compile --fqbn "${FQBN[$chip]}" --build-path "$build" mini_cpu
+  "$CLI" compile --fqbn "${FQBN[$chip]}" --build-property "compiler.cpp.extra_flags=-DBUILD_VERSION=$VERSION" --build-path "$build" mini_cpu
   dst="$OUT/firmware/$chip"
   mkdir -p "$dst"
   cp "$build/mini_cpu.ino.bootloader.bin" "$dst/bootloader.bin"
@@ -48,7 +48,8 @@ for chip in esp32c6 esp32s3 tdisplays3; do
   cp "$build/mini_cpu.ino.bin"            "$dst/mini_cpu.bin"
 done
 
-cp web/index.html web/font.woff2 web/font-OFL.txt docs/mini_cpu.gif "$OUT/"
+cp web/font.woff2 web/font-OFL.txt docs/mini_cpu.gif "$OUT/"
+sed "s/__VERSION__/$VERSION/" web/index.html > "$OUT/index.html"
 cp -r web/ewt "$OUT/"   # ESP Web Tools mit deutschen Texten, siehe tools/ewt-de/build.mjs
 cp web/emu.js "$OUT/"
 bash emu/build.sh "$OUT/emu"   # Mini-CPU als WebAssembly (braucht Zig, siehe emu/build.sh)

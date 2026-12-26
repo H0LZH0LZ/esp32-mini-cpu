@@ -594,6 +594,10 @@ Aufbau, Befehlszyklus, Unterschiede zum Original und Quellen: [docs/SAP-1.md](do
 - **Start:** `DEFAULT_PROGRAM` und `DEFAULT_MODE` in `mini_cpu/config.h`
 - **Überlauf:** `RESTART_ON_OVERFLOW` in `mini_cpu/config.h`
 
+### Version
+
+Die letzte Stelle zählt von selbst: Jeder Commit mit einer Änderung an Code oder Webseite erhöht sie um eins, reine Text- und Doku-Änderungen nicht. Für einen größeren Schritt setzt man die Grundversion `FIRMWARE_VERSION` in `mini_cpu/config.h` von Hand, zum Beispiel auf `1.3.0`. `python3 tools/version.py` zeigt die aktuelle Nummer.
+
 ## Herkunft und Lizenzen
 
 ### Lizenz

@@ -596,6 +596,10 @@ computer. Architecture, instruction cycle, differences from the original and sou
 
 Code comments and serial help texts are in German.
 
+### Version
+
+The last digit counts by itself: every commit that changes code or web pages raises it by one, pure text and documentation changes do not. For a bigger step, set the base version `FIRMWARE_VERSION` in `mini_cpu/config.h` by hand, for example to `1.3.0`. `python3 tools/version.py` shows the current number.
+
 ## Origin and licenses
 
 ### Licence

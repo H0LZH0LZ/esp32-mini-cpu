@@ -27,3 +27,4 @@ tools/ewt-de/work/
 
 # Browser-Emulation (emu/build.sh erzeugt web/emu/)
 web/emu/
+__pycache__/

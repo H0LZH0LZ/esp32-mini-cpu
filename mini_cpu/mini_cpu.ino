@@ -60,6 +60,7 @@ void sendScreenshot() {
 
 void setup() {
   Serial.begin(SERIAL_BAUD);
+  Serial.println(F("ESP32 Mini CPU " FIRMWARE_VERSION));
 
   if (board::LCD_POWER >= 0) {   // T-Display-S3: Display-Versorgung einschalten
     pinMode(board::LCD_POWER, OUTPUT);
