@@ -48,7 +48,7 @@ for chip in esp32c6 esp32s3 tdisplays3; do
   cp "$build/mini_cpu.ino.bin"            "$dst/mini_cpu.bin"
 done
 
-cp web/font.woff2 web/font-OFL.txt docs/mini_cpu.gif "$OUT/"
+cp web/font.woff2 web/font-OFL.txt docs/mini_cpu.gif docs/Schnellstart.pdf docs/Quick-start.pdf "$OUT/"
 sed "s/__VERSION__/$VERSION/" web/index.html > "$OUT/index.html"
 cp -r web/ewt "$OUT/"   # ESP Web Tools mit deutschen Texten, siehe tools/ewt-de/build.mjs
 cp web/emu.js "$OUT/"

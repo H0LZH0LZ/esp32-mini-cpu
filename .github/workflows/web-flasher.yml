@@ -75,8 +75,25 @@ jobs:
         with:
           path: site
 
+  platformio:
+    name: Mit PlatformIO bauen (nur Prüfung)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # ganze Historie, daraus entsteht die Version (tools/version.py)
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ hashFiles('platformio.ini') }}
+      - run: pip install "platformio>=6.1.19"
+      - run: pio run
+
   deploy:
-    needs: build
+    needs: [build, platformio]
     runs-on: ubuntu-latest
     environment:
       name: github-pages

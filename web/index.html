@@ -211,6 +211,7 @@ esp-web-install-button{display:block;margin:10px 0 14px}
 footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;padding:8px 16px calc(24px + env(safe-area-inset-bottom))}
 /* Handy: Menü schließt nur über den Menüknopf oben links (✕), wie auf allen Projektseiten */
 @media (max-width:1099.98px){#menuBtn{z-index:45}#nav{padding-top:calc(env(safe-area-inset-top) + 64px)}}
+.lh{grid-column:1/-1;margin:10px 0 -4px;font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
 </style>
 <!-- ESP Web Tools (Apache License 2.0): flasht per WebSerial aus dem Browser -->
 <script type="module" src="ewt/install-button.js"></script>
@@ -292,11 +293,21 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
 
 <div class="grp"><h2 id="downloads-h" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">Links &amp; Dokumente</span><span data-l="en">Links &amp; documents</span></h2>
 <section class="tiles">
- <a class="row" target="_blank" rel="noopener" data-l="de" href="https://github.com/H0LZH0LZ/esp32-mini-cpu"><span>GitHub<small class="note">Quellcode, Werkzeuge und Dokumentation</small></span><span>›</span></a>
- <a class="row" target="_blank" rel="noopener" data-l="en" href="https://github.com/H0LZH0LZ/esp32-mini-cpu/blob/main/README.en.md"><span>GitHub<small class="note">Source code, tools and documentation</small></span><span>›</span></a>
- <a class="row" href="#kap2"><span><span data-l="de">Firmware installieren</span><span data-l="en">Install firmware</span><small class="note" data-l="de">Direkt im Browser auf das Board schreiben – Waveshare ESP32-S3/C6 und LILYGO T-Display-S3</small><small class="note" data-l="en">Write it to the board right from the browser – Waveshare ESP32-S3/C6 and LILYGO T-Display-S3</small></span><span>›</span></a>
- <a class="row" target="_blank" rel="noopener" data-l="de" href="https://github.com/H0LZH0LZ/esp32-mini-cpu/blob/main/docs/SAP-1.md"><span>Hintergrund: SAP-1<small class="note">Aufbau, T-Zustände, Vergleich mit der Mini-CPU, Quellen</small></span><span>›</span></a>
- <a class="row" target="_blank" rel="noopener" data-l="en" href="https://github.com/H0LZH0LZ/esp32-mini-cpu/blob/main/docs/SAP-1.en.md"><span>Background: SAP-1<small class="note">Architecture, T-states, comparison with the mini CPU, sources</small></span><span>›</span></a>
+ <a class="row" href="#projekt-h"><span>Demo<small class="note"><span data-l="de">Die Mini-CPU läuft oben auf dieser Seite, ohne Board</span><span data-l="en">The mini CPU runs at the top of this page, no board needed</span></small></span><span>›</span></a>
+ <a class="row" data-l="de" href="https://github.com/H0LZH0LZ/esp32-mini-cpu" target="_blank" rel="noopener"><span>GitHub<small class="note">Quellcode und Anleitung</small></span><span>›</span></a>
+ <a class="row" data-l="en" href="https://github.com/H0LZH0LZ/esp32-mini-cpu/blob/main/README.en.md" target="_blank" rel="noopener"><span>GitHub<small class="note">Source code and guide</small></span><span>›</span></a>
+ <a class="row" data-l="de" href="Schnellstart.pdf" target="_blank"><span>Schnellstart (PDF)<small class="note">Zwei Seiten A4 zum Ausdrucken</small></span><span>›</span></a>
+ <a class="row" data-l="en" href="Quick-start.pdf" target="_blank"><span>Quick start (PDF)<small class="note">Two A4 pages for printing</small></span><span>›</span></a>
+   <p class="lh"><span data-l="de">Installieren</span><span data-l="en">Install</span></p>
+ <a class="row" href="#kap2"><span><span data-l="de">Im Browser</span><span data-l="en">In the browser</span><small class="note"><span data-l="de">Fertige Firmware mit Chrome oder Edge aufspielen</span><span data-l="en">Install the ready-made firmware with Chrome or Edge</span></small></span><span>›</span></a>
+ <a class="row" data-l="de" href="#arduino"><span>Arduino IDE<small class="note">Sketch öffnen und hochladen</small></span><span>›</span></a>
+ <a class="row" data-l="en" href="#arduino-en"><span>Arduino IDE<small class="note">Open the sketch and upload</small></span><span>›</span></a>
+ <a class="row" data-l="de" href="#platformio"><span>PlatformIO<small class="note">Mit einem Befehl bauen und aufspielen</small></span><span>›</span></a>
+ <a class="row" data-l="en" href="#platformio-en"><span>PlatformIO<small class="note">Build and upload with one command</small></span><span>›</span></a>
+   <p class="lh"><span data-l="de">Vorbilder und Quellen</span><span data-l="en">Inspiration and sources</span></p>
+ <a class="row" href="https://www.instagram.com/reel/DfaD4hCOQoc/" target="_blank" rel="noopener"><span><span data-l="de">Reel von robochacha.pk</span><span data-l="en">Reel by robochacha.pk</span><small class="note"><span data-l="de">Idee: Mini-CPU auf einem kleinen Display (Instagram)</span><span data-l="en">Idea: mini CPU on a small display (Instagram)</span></small></span><span>›</span></a>
+ <a class="row" data-l="de" href="https://github.com/H0LZH0LZ/esp32-mini-cpu/blob/main/docs/SAP-1.md" target="_blank" rel="noopener"><span>Hintergrund: SAP-1<small class="note">Aufbau, T-Zustände, Vergleich mit der Mini-CPU</small></span><span>›</span></a>
+ <a class="row" data-l="en" href="https://github.com/H0LZH0LZ/esp32-mini-cpu/blob/main/docs/SAP-1.en.md" target="_blank" rel="noopener"><span>Background: SAP-1<small class="note">Architecture, T-states, comparison with the mini CPU</small></span><span>›</span></a>
 </section></div>
 
 <div class="grp"><h2 id="kap1" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">1 Unterstützte Boards</span><span data-l="en">1 Supported boards</span></h2>
@@ -339,6 +350,14 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
   <p class="warn">Erscheint kein Anschluss oder bricht die Installation ab: <kbd>BOOT</kbd> gedrückt halten, Board neu einstecken,
    <kbd>BOOT</kbd> loslassen und es noch einmal versuchen.</p>
   <p class="small">Firmware-Stand: <span class="fwver">–</span></p>
+  <h3 id="arduino">Mit der Arduino IDE</h3>
+  <p>Auf <a href="https://github.com/H0LZH0LZ/esp32-mini-cpu" target="_blank" rel="noopener">GitHub</a> <b>Code → Download ZIP</b> wählen, entpacken und <code>mini_cpu/mini_cpu.ino</code> öffnen. Im Bibliotheksverwalter <b>LovyanGFX</b> installieren, im Boardverwalter „esp32 by Espressif“. Board: <b>ESP32S3 Dev Module</b>, <b>ESP32C6 Dev Module</b> oder <b>LilyGo T-Display-S3</b>. Die übrigen Einstellungen stehen im <a href="https://github.com/H0LZH0LZ/esp32-mini-cpu#installation" target="_blank" rel="noopener">README</a>.</p>
+  <h3 id="platformio">Mit PlatformIO</h3>
+  <pre><code>git clone https://github.com/H0LZH0LZ/esp32-mini-cpu
+cd esp32-mini-cpu
+pio run -e t-display-s3 -t upload   # LILYGO T-Display-S3
+pio run -e esp32-s3-lcd -t upload   # Waveshare ESP32-S3-LCD-1.47
+pio run -e esp32-c6-lcd -t upload   # Waveshare ESP32-C6-LCD-1.47</code></pre>
  </div>
  <div data-l="en">
   <p>The ready-made firmware can be written to the board right from this page – in <b>Chrome or Edge on a PC</b>
@@ -363,6 +382,14 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
   <p class="warn">If no port shows up or the installation fails: hold <kbd>BOOT</kbd>, plug the board in again,
    release <kbd>BOOT</kbd> and try once more.</p>
   <p class="small">Firmware version: <span class="fwver">–</span></p>
+  <h3 id="arduino-en">With the Arduino IDE</h3>
+  <p>On <a href="https://github.com/H0LZH0LZ/esp32-mini-cpu" target="_blank" rel="noopener">GitHub</a> choose <b>Code → Download ZIP</b>, unpack it and open <code>mini_cpu/mini_cpu.ino</code>. Install <b>LovyanGFX</b> in the Library Manager and “esp32 by Espressif” in the Boards Manager. Board: <b>ESP32S3 Dev Module</b>, <b>ESP32C6 Dev Module</b> or <b>LilyGo T-Display-S3</b>. The other settings are in the <a href="https://github.com/H0LZH0LZ/esp32-mini-cpu/blob/main/README.en.md#installation" target="_blank" rel="noopener">README</a>.</p>
+  <h3 id="platformio-en">With PlatformIO</h3>
+  <pre><code>git clone https://github.com/H0LZH0LZ/esp32-mini-cpu
+cd esp32-mini-cpu
+pio run -e t-display-s3 -t upload   # LILYGO T-Display-S3
+pio run -e esp32-s3-lcd -t upload   # Waveshare ESP32-S3-LCD-1.47
+pio run -e esp32-c6-lcd -t upload   # Waveshare ESP32-C6-LCD-1.47</code></pre>
  </div>
 </section></div>
 

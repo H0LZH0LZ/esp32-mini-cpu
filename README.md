@@ -46,19 +46,10 @@ die Anzeige ist dieselbe, oben und unten fehlt je eine leere Pixelzeile. **Am Ge
 
 ## Installation
 
+**Schnellstart:** zwei Seiten zum Ausdrucken, [Deutsch](docs/Schnellstart.pdf) und [Englisch](docs/Quick-start.pdf)
+
 **Im Browser (am einfachsten):** [Projektseite](https://h0lzh0lz.github.io/esp32-mini-cpu/?lang=de#kap2) in Chrome oder Edge am PC öffnen, ohne Arduino-Software. ESP32-S3 und ESP32-C6
 erkennt die Seite selbst, das T-Display-S3 hat einen eigenen Knopf.
-
-**Mit PowerShell:** Board einstecken, dann im Repo-Ordner
-```
-.\tools\flash.ps1
-```
-Das Skript findet den Port, erkennt per esptool ESP32-S3 oder ESP32-C6 und baut mit
-den passenden Einstellungen. Das LILYGO T-Display-S3 hat denselben Chip wie der Waveshare-S3,
-dafür `.\tools\flash.ps1 -Chip tdisplays3` verwenden. Meldet Windows „Ausführung von Skripts ist deaktiviert“:
-```
-powershell -ExecutionPolicy Bypass -File .\tools\flash.ps1
-```
 
 **Mit der Arduino IDE:**
 | Einstellung | ESP32-S3-LCD-1.47 | ESP32-C6-LCD-1.47 | LILYGO T-Display-S3 |
@@ -71,6 +62,24 @@ powershell -ExecutionPolicy Bypass -File .\tools\flash.ps1
 
 Dann `mini_cpu/mini_cpu.ino` öffnen und hochladen. Lässt sich der S3 nicht flashen:
 BOOT gedrückt halten, Stick einstecken, BOOT loslassen.
+
+**Mit PlatformIO:** Repository klonen, dann je nach Board
+```
+pio run -e t-display-s3 -t upload   # LILYGO T-Display-S3
+pio run -e esp32-s3-lcd -t upload   # Waveshare ESP32-S3-LCD-1.47
+pio run -e esp32-c6-lcd -t upload   # Waveshare ESP32-C6-LCD-1.47
+```
+
+**Mit PowerShell (Windows, erkennt das Board selbst):** Board einstecken, dann im Repo-Ordner
+```
+.\tools\flash.ps1
+```
+Das Skript findet den Port, erkennt per esptool ESP32-S3 oder ESP32-C6 und baut mit
+den passenden Einstellungen. Das LILYGO T-Display-S3 hat denselben Chip wie der Waveshare-S3,
+dafür `.\tools\flash.ps1 -Chip tdisplays3` verwenden. Meldet Windows „Ausführung von Skripts ist deaktiviert“:
+```
+powershell -ExecutionPolicy Bypass -File .\tools\flash.ps1
+```
 
 ## Bedienung
 
