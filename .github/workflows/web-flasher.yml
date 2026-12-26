@@ -14,6 +14,9 @@ on:
       - "emu/**"
       - "web/**"
       - "docs/mini_cpu.gif"
+      - "docs/Schnellstart.pdf"
+      - "docs/Quick-start.pdf"
+      - "platformio.ini"
       - "tools/build_web.sh"
       - ".github/workflows/web-flasher.yml"
   workflow_dispatch:
