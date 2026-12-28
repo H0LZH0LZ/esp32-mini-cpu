@@ -19,6 +19,7 @@ on:
       - "platformio.ini"
       - "tools/build_web.sh"
       - "tools/make_esp_page.py"
+      - "tools/version.py"
       - ".github/workflows/web-flasher.yml"
   workflow_dispatch:
 
