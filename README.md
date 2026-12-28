@@ -636,7 +636,7 @@ Aufbau, Befehlszyklus, Unterschiede zum Original und Quellen: [docs/SAP-1.md](do
 
 ### Version
 
-Die letzte Stelle zählt von selbst: Jeder Commit mit einer Änderung an Code oder Webseite erhöht sie um eins, reine Text- und Doku-Änderungen nicht. Für einen größeren Schritt setzt man die Grundversion `FIRMWARE_VERSION` in `mini_cpu/config.h` von Hand, zum Beispiel auf `1.3.0`. `python3 tools/version.py` zeigt die aktuelle Nummer.
+Die erste Stelle zeigt den Stand: `0` noch nicht am Board getestet, `1` getestet, `2` getestet und auf einem fremden Projekt aufgebaut. Die mittlere zählt größere Änderungen, die letzte kleinere. Diese zählt von selbst: Jeder Commit mit einer Änderung an Code oder Webseite erhöht sie um eins, reine Text- und Doku-Änderungen nicht. Für eine größere Änderung setzt man die Grundversion `FIRMWARE_VERSION` in `mini_cpu/config.h` von Hand, zum Beispiel auf `1.3.0`. `python3 tools/version.py` zeigt die aktuelle Nummer.
 
 ## Herkunft und Lizenzen
 
