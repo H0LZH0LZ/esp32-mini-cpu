@@ -4,7 +4,7 @@
 #include <stdint.h>
 #include "board.h"
 
-#define FIRMWARE_VERSION "1.0.0"
+#define FIRMWARE_VERSION "1.1.0"
 // Grundversion, die letzte Stelle zählt der Bau selbst hoch: tools/version.py
 #ifdef BUILD_VERSION
 #define VERSION_TEXT_(x) #x
@@ -38,7 +38,7 @@ static constexpr bool RESTART_ON_OVERFLOW = true;
 static constexpr uint32_t SPLASH_MS = 2000;
 
 // ---------------------------------------------------------------------------
-// Hardware: Pins stehen board-abhängig in board.h (ESP32-S3 / ESP32-C6)
+// Hardware: Pins stehen board-abhängig in board.h (Waveshare 1,47 Zoll, LILYGO T-Display-S3)
 // ---------------------------------------------------------------------------
 // (Namen mit CFG_-Präfix: PIN_RGB_LED ist im ESP32-Core schon als Makro belegt)
 static constexpr int     CFG_LED_PIN  = board::LED_PIN;   // RGB-LED (WS2812)

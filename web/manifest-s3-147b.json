@@ -1,0 +1,16 @@
+{
+  "name": "ESP32 Mini CPU (Waveshare ESP32-S3-LCD-1.47B)",
+  "version": "__VERSION__",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        { "path": "firmware/esp32s3b/bootloader.bin", "offset": 0 },
+        { "path": "firmware/esp32s3b/partitions.bin", "offset": 32768 },
+        { "path": "firmware/esp32s3b/boot_app0.bin", "offset": 57344 },
+        { "path": "firmware/esp32s3b/mini_cpu.bin", "offset": 65536 }
+      ]
+    }
+  ]
+}

@@ -1,4 +1,5 @@
-# Baut die Firmware für ESP32-C6, ESP32-S3 und LILYGO T-Display-S3 sowie die Browser-Emulation
+# Baut die Firmware für alle Boards (Waveshare 1,47 Zoll: ESP32-S3/-C3/-C5/-C6, 1.47B, Touch;
+# LILYGO T-Display-S3) sowie die Browser-Emulation
 # (emu/) und veröffentlicht die Web-Flasher-Seite (ESP Web Tools) auf GitHub Pages.
 #
 # Einmalig nötig: Repo-Einstellungen -> Pages -> Source: "GitHub Actions".
@@ -70,6 +71,11 @@ jobs:
           arduino-cli compile --fqbn esp32:esp32:esp32c6:CDCOnBoot=cdc display_test
           arduino-cli compile --fqbn esp32:esp32:esp32s3:CDCOnBoot=cdc,FlashSize=16M,PSRAM=opi,PartitionScheme=app3M_fat9M_16MB display_test
           arduino-cli compile --fqbn esp32:esp32:lilygo_t_display_s3:USBMode=hwcdc,CDCOnBoot=cdc,PartitionScheme=app3M_fat9M_16MB display_test
+          arduino-cli compile --fqbn esp32:esp32:esp32c3:CDCOnBoot=cdc display_test
+          arduino-cli compile --fqbn esp32:esp32:esp32c5:CDCOnBoot=cdc display_test
+          arduino-cli compile --fqbn esp32:esp32:esp32s3:CDCOnBoot=cdc --build-property "compiler.cpp.extra_flags=-DWAVESHARE_S3_LCD_147B" display_test
+          arduino-cli compile --fqbn esp32:esp32:esp32s3:CDCOnBoot=cdc --build-property "compiler.cpp.extra_flags=-DWAVESHARE_S3_TOUCH_LCD_147" display_test
+          arduino-cli compile --fqbn esp32:esp32:esp32c6:CDCOnBoot=cdc --build-property "compiler.cpp.extra_flags=-DWAVESHARE_C6_TOUCH_LCD_147" display_test
 
       - name: Firmware und Seite bauen
         run: bash tools/build_web.sh site

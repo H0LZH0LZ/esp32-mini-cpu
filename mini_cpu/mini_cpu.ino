@@ -1,4 +1,4 @@
-// Mini-CPU – animierte SAP-1-artige CPU auf den Waveshare-1.47"-Boards (ESP32-S3 / ESP32-C6)
+// Mini-CPU – animierte SAP-1-artige CPU auf den Waveshare-1.47"-Boards (ESP32-S3 / -C3 / -C5 / -C6) und dem LILYGO T-Display-S3
 // und dem LILYGO T-Display-S3
 //
 // Dateien:
@@ -66,10 +66,7 @@ void setup() {
   Serial.begin(SERIAL_BAUD);
   Serial.println(F("ESP32 Mini CPU " FIRMWARE_VERSION));
 
-  if (board::LCD_POWER >= 0) {   // T-Display-S3: Display-Versorgung einschalten
-    pinMode(board::LCD_POWER, OUTPUT);
-    digitalWrite(board::LCD_POWER, HIGH);
-  }
+  lcdPrepare();   // Display-Strom (T-Display-S3) bzw. Portexpander (ESP32-C3) einschalten
 
   lcd.init();
   lcd.setRotation(LCD_ROTATION);

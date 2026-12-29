@@ -1,4 +1,4 @@
-// Display- und LED-Test für die Waveshare-1.47"-Boards (ESP32-S3 / ESP32-C6)
+// Display- und LED-Test für die Waveshare-1.47"-Boards (ESP32-S3 / -C3 / -C5 / -C6)
 // und das LILYGO T-Display-S3, Pins in board.h
 //
 // Was du sehen solltest (Querformat, USB-Buchse rechts oder links):
@@ -20,10 +20,7 @@ LGFX_Sprite canvas(&lcd);
 void setup() {
   Serial.begin(115200);
 
-  if (board::LCD_POWER >= 0) {   // T-Display-S3: Display-Versorgung einschalten
-    pinMode(board::LCD_POWER, OUTPUT);
-    digitalWrite(board::LCD_POWER, HIGH);
-  }
+  lcdPrepare();   // Display-Strom (T-Display-S3) bzw. Portexpander (ESP32-C3) einschalten
 
   lcd.init();
   lcd.setRotation(1);          // Querformat 320x172 bzw. 320x170 (3 = um 180° gedreht)
