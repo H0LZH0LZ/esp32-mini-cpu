@@ -38,18 +38,16 @@ Arduino board and picks the right pins on its own (`board.h`).
 | Board | Chip | Connector |
 |---|---|---|
 | [LILYGO T-Display-S3](https://github.com/Xinyuan-LilyGO/T-Display-S3) | ESP32-S3R8, 16 MB flash, 8 MB PSRAM | USB-C |
+| [Waveshare ESP32-C3-LCD-1.47](https://docs.waveshare.com/ESP32-C3-LCD-1.47) * | ESP32-C3, 4 MB flash | USB-C |
+| [Waveshare ESP32-C6-LCD-1.47](https://www.waveshare.com/wiki/ESP32-C6-LCD-1.47) | ESP32-C6, 4 MB flash | USB-C |
+| [Waveshare ESP32-C5-LCD-1.47](https://docs.waveshare.com/ESP32-C5-LCD-1.47) * | ESP32-C5, 4 MB flash | USB-C |
 | [Waveshare ESP32-S3-LCD-1.47](https://www.waveshare.com/wiki/ESP32-S3-LCD-1.47) | ESP32-S3R8, 16 MB flash, 8 MB PSRAM | USB-A stick |
 | [Waveshare ESP32-S3-LCD-1.47B](https://docs.waveshare.com/ESP32-S3-LCD-1.47B) * | ESP32-S3R8, 16 MB flash, 8 MB PSRAM | USB-C |
-| [Waveshare ESP32-S3-Touch-LCD-1.47](https://docs.waveshare.com/ESP32-S3-Touch-LCD-1.47) * | ESP32-S3R8, 16 MB flash, 8 MB PSRAM | USB-C |
-| [Waveshare ESP32-C5-LCD-1.47](https://docs.waveshare.com/ESP32-C5-LCD-1.47) * | ESP32-C5, 4 MB flash | USB-C |
-| [Waveshare ESP32-C6-LCD-1.47](https://www.waveshare.com/wiki/ESP32-C6-LCD-1.47) | ESP32-C6, 4 MB flash | USB-C |
-| [Waveshare ESP32-C6-Touch-LCD-1.47](https://docs.waveshare.com/ESP32-C6-Touch-LCD-1.47) * | ESP32-C6, 8 MB flash | USB-C |
-| [Waveshare ESP32-C3-LCD-1.47](https://docs.waveshare.com/ESP32-C3-LCD-1.47) * | ESP32-C3, 4 MB flash | USB-C |
 
 \* Firmware is built as well but not yet tested on the device.
 
-Waveshare: 1.47" display (172×320; ST7789, JD9853 on the touch versions – touch is not used), microSD, BOOT button,
-RGB LED (not on the C3 and the touch versions). On the C3, display CS, reset and backlight are driven by an I2C port expander.
+Waveshare: 1.47" display (ST7789, 172×320), microSD, BOOT button,
+RGB LED (not on the C3). On the C3, display CS, reset and backlight are driven by an I2C port expander.
 LILYGO T-Display-S3: 1.9" display (ST7789, 170×320, 8-bit parallel bus), two buttons, no RGB LED –
 the picture is the same, minus one empty pixel row at the top and bottom. **Tested on the device.**
 
@@ -58,7 +56,7 @@ the picture is the same, minus one empty pixel row at the top and bottom. **Test
 **Quick start:** two pages for printing, [English](docs/Quick-start.pdf) and [German](docs/Schnellstart.pdf)
 
 **In the browser (easiest):** open the [project page](https://h0lzh0lz.github.io/esp32-mini-cpu/?lang=en#kap2) in Chrome or Edge on a PC, no Arduino software needed. The page
-detects ESP32-S3, -C3, -C5 and -C6 itself. Boards that share a chip (T-Display-S3, S3-LCD-1.47B, the touch versions) are listed separately in the board selection.
+detects ESP32-S3, -C3, -C5 and -C6 itself. Boards that share a chip (T-Display-S3, S3-LCD-1.47B) are listed separately in the board selection.
 
 **With the Arduino IDE:**
 | Setting | ESP32-S3-LCD-1.47 | ESP32-C6-LCD-1.47 | LILYGO T-Display-S3 |
@@ -70,8 +68,8 @@ detects ESP32-S3, -C3, -C5 and -C6 itself. Boards that share a chip (T-Display-S
 | Partition Scheme | 16M Flash (3MB APP/9.9MB FATFS) | (default) | 16M Flash (3MB APP/9.9MB FATFS) |
 
 ESP32-C3/C5-LCD-1.47: board **ESP32C3 Dev Module** or **ESP32C5 Dev Module**, USB CDC On Boot Enabled,
-Partition Scheme **Huge APP**. For S3-LCD-1.47B, S3-Touch-LCD-1.47 and C6-Touch-LCD-1.47 use the S3 or C6 settings
-and uncomment the matching `#define` line at the top of `mini_cpu/board.h`.
+Partition Scheme **Huge APP**. For the S3-LCD-1.47B use the S3 settings
+and uncomment the `#define` line at the top of `mini_cpu/board.h`.
 
 Then open `mini_cpu/mini_cpu.ino` and upload. If the S3 refuses to flash: hold BOOT,
 plug in the stick, release BOOT.
@@ -84,8 +82,6 @@ pio run -e esp32-c6-lcd -t upload   # Waveshare ESP32-C6-LCD-1.47
 pio run -e esp32-c3-lcd -t upload   # Waveshare ESP32-C3-LCD-1.47
 pio run -e esp32-c5-lcd -t upload   # Waveshare ESP32-C5-LCD-1.47
 pio run -e esp32-s3-lcd-b -t upload # Waveshare ESP32-S3-LCD-1.47B
-pio run -e esp32-s3-touch -t upload # Waveshare ESP32-S3-Touch-LCD-1.47
-pio run -e esp32-c6-touch -t upload # Waveshare ESP32-C6-Touch-LCD-1.47
 ```
 
 **With PowerShell (Windows, detects the board itself):** plug in the board, then in the repo folder run
@@ -94,7 +90,7 @@ pio run -e esp32-c6-touch -t upload # Waveshare ESP32-C6-Touch-LCD-1.47
 ```
 The script finds the port, detects ESP32-S3, -C3, -C5 or -C6 via esptool and builds with the
 matching settings. For boards that share a chip pass `-Chip`: `tdisplays3` (LILYGO T-Display-S3),
-`esp32s3b` (S3-LCD-1.47B), `esp32s3touch`, `esp32c6touch`, e.g. `.\tools\flash.ps1 -Chip tdisplays3`. If Windows reports that running scripts is disabled:
+`esp32s3b` (S3-LCD-1.47B), e.g. `.\tools\flash.ps1 -Chip tdisplays3`. If Windows reports that running scripts is disabled:
 ```
 powershell -ExecutionPolicy Bypass -File .\tools\flash.ps1
 ```

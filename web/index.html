@@ -319,22 +319,18 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
  <div class="tw"><table>
   <tr><th>Board</th><th>Chip</th><th><span data-l="de">Anschluss</span><span data-l="en">Connector</span></th></tr>
   <tr><td><a href="https://github.com/Xinyuan-LilyGO/T-Display-S3" target="_blank" rel="noopener">LILYGO T-Display-S3</a></td><td>ESP32-S3</td><td>USB-C</td></tr>
+  <tr><td><a href="https://docs.waveshare.com/ESP32-C3-LCD-1.47" target="_blank" rel="noopener">Waveshare ESP32-C3-LCD-1.47</a> *</td><td>ESP32-C3</td><td>USB-C</td></tr>
+  <tr><td><a href="https://www.waveshare.com/wiki/ESP32-C6-LCD-1.47" target="_blank" rel="noopener">Waveshare ESP32-C6-LCD-1.47</a></td><td>ESP32-C6</td><td>USB-C</td></tr>
+  <tr><td><a href="https://docs.waveshare.com/ESP32-C5-LCD-1.47" target="_blank" rel="noopener">Waveshare ESP32-C5-LCD-1.47</a> *</td><td>ESP32-C5</td><td>USB-C</td></tr>
   <tr><td><a href="https://www.waveshare.com/wiki/ESP32-S3-LCD-1.47" target="_blank" rel="noopener">Waveshare ESP32-S3-LCD-1.47</a></td><td>ESP32-S3</td><td><span data-l="de">USB-A-Stick</span><span data-l="en">USB-A stick</span></td></tr>
   <tr><td><a href="https://docs.waveshare.com/ESP32-S3-LCD-1.47B" target="_blank" rel="noopener">Waveshare ESP32-S3-LCD-1.47B</a> *</td><td>ESP32-S3</td><td>USB-C</td></tr>
-  <tr><td><a href="https://docs.waveshare.com/ESP32-S3-Touch-LCD-1.47" target="_blank" rel="noopener">Waveshare ESP32-S3-Touch-LCD-1.47</a> *</td><td>ESP32-S3</td><td>USB-C</td></tr>
-  <tr><td><a href="https://docs.waveshare.com/ESP32-C5-LCD-1.47" target="_blank" rel="noopener">Waveshare ESP32-C5-LCD-1.47</a> *</td><td>ESP32-C5</td><td>USB-C</td></tr>
-  <tr><td><a href="https://www.waveshare.com/wiki/ESP32-C6-LCD-1.47" target="_blank" rel="noopener">Waveshare ESP32-C6-LCD-1.47</a></td><td>ESP32-C6</td><td>USB-C</td></tr>
-  <tr><td><a href="https://docs.waveshare.com/ESP32-C6-Touch-LCD-1.47" target="_blank" rel="noopener">Waveshare ESP32-C6-Touch-LCD-1.47</a> *</td><td>ESP32-C6</td><td>USB-C</td></tr>
-  <tr><td><a href="https://docs.waveshare.com/ESP32-C3-LCD-1.47" target="_blank" rel="noopener">Waveshare ESP32-C3-LCD-1.47</a> *</td><td>ESP32-C3</td><td>USB-C</td></tr>
  </table></div>
  <p class="small" data-l="de">* Firmware wird mitgebaut, ist aber noch nicht am Gerät getestet. Rückmeldungen gerne als Issue auf GitHub.</p>
  <p class="small" data-l="en">* Firmware is built as well but not yet tested on the device. Feedback is welcome as an issue on GitHub.</p>
- <p class="small" data-l="de">Die Waveshare-Boards haben ein 1,47"-Display (172 × 320; ST7789, bei den Touch-Versionen JD9853, die
-  Touch-Funktion wird nicht benutzt) und die BOOT-Taste, die meisten auch eine RGB-LED (nicht C3 und Touch).
+ <p class="small" data-l="de">Die Waveshare-Boards haben ein 1,47"-Display (ST7789, 172 × 320) und die BOOT-Taste, alle außer dem C3 auch eine RGB-LED.
   Das T-Display-S3 hat ein 1,9"-Display (ST7789, 170 × 320, am Parallelbus) und zwei Tasten, aber keine RGB-LED –
   die Anzeige ist dieselbe, oben und unten fehlt je eine leere Pixelzeile. Keine Verkabelung nötig.</p>
- <p class="small" data-l="en">The Waveshare boards have a 1.47" display (172 × 320; ST7789, JD9853 on the touch versions, touch is
-  not used) and the BOOT button, most also an RGB LED (not the C3 and touch versions).
+ <p class="small" data-l="en">The Waveshare boards have a 1.47" display (ST7789, 172 × 320) and the BOOT button, all except the C3 also an RGB LED.
   The T-Display-S3 has a 1.9" display (ST7789, 170 × 320, parallel bus) and two buttons but no RGB LED –
   the picture is the same, minus one empty pixel row at the top and bottom. No wiring needed.</p>
 </section></div>
@@ -350,13 +346,11 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
   <label class="fwsel">Board
   <select class="fwboard">
    <option value="tdisplay" data-m="manifest-tdisplay-s3.json">LILYGO T-Display-S3 (USB-C)</option>
+   <option value="c3" data-m="manifest.json">Waveshare ESP32-C3-LCD-1.47 (USB-C)</option>
+   <option value="c6" data-m="manifest.json">Waveshare ESP32-C6-LCD-1.47 (USB-C)</option>
+   <option value="c5" data-m="manifest.json">Waveshare ESP32-C5-LCD-1.47 (USB-C)</option>
    <option value="s3" data-m="manifest.json">Waveshare ESP32-S3-LCD-1.47 (USB-A)</option>
    <option value="s3b" data-m="manifest-s3-147b.json">Waveshare ESP32-S3-LCD-1.47B (USB-C)</option>
-   <option value="s3touch" data-m="manifest-s3-touch.json">Waveshare ESP32-S3-Touch-LCD-1.47 (USB-C)</option>
-   <option value="c5" data-m="manifest.json">Waveshare ESP32-C5-LCD-1.47 (USB-C)</option>
-   <option value="c6" data-m="manifest.json">Waveshare ESP32-C6-LCD-1.47 (USB-C)</option>
-   <option value="c6touch" data-m="manifest-c6-touch.json">Waveshare ESP32-C6-Touch-LCD-1.47 (USB-C)</option>
-   <option value="c3" data-m="manifest.json">Waveshare ESP32-C3-LCD-1.47 (USB-C)</option>
   </select></label>
   <esp-web-install-button manifest="manifest-tdisplay-s3.json">
    <button slot="activate" class="flashbtn">Firmware installieren</button>
@@ -367,7 +361,7 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
    <kbd>BOOT</kbd> loslassen und es noch einmal versuchen.</p>
   <p class="small">Firmware-Stand: <span class="fwver">–</span></p>
   <h3 id="arduino">Mit der Arduino IDE</h3>
-  <p>Auf <a href="https://github.com/H0LZH0LZ/esp32-mini-cpu" target="_blank" rel="noopener">GitHub</a> <b>Code → Download ZIP</b> wählen, entpacken und <code>mini_cpu/mini_cpu.ino</code> öffnen. Im Bibliotheksverwalter <b>LovyanGFX</b> installieren, im Boardverwalter „esp32 by Espressif“. Board: <b>ESP32S3 Dev Module</b>, <b>ESP32C3/C5/C6 Dev Module</b> oder <b>LilyGo T-Display-S3</b>. Für die Waveshare-Varianten 1.47B und Touch in <code>board.h</code> die passende <code>#define</code>-Zeile einkommentieren. Die übrigen Einstellungen stehen im <a href="https://github.com/H0LZH0LZ/esp32-mini-cpu#installation" target="_blank" rel="noopener">README</a>.</p>
+  <p>Auf <a href="https://github.com/H0LZH0LZ/esp32-mini-cpu" target="_blank" rel="noopener">GitHub</a> <b>Code → Download ZIP</b> wählen, entpacken und <code>mini_cpu/mini_cpu.ino</code> öffnen. Im Bibliotheksverwalter <b>LovyanGFX</b> installieren, im Boardverwalter „esp32 by Espressif“. Board: <b>ESP32S3 Dev Module</b>, <b>ESP32C3/C5/C6 Dev Module</b> oder <b>LilyGo T-Display-S3</b>. Für den Waveshare ESP32-S3-LCD-1.47B in <code>board.h</code> die <code>#define</code>-Zeile einkommentieren. Die übrigen Einstellungen stehen im <a href="https://github.com/H0LZH0LZ/esp32-mini-cpu#installation" target="_blank" rel="noopener">README</a>.</p>
   <h3 id="platformio">Mit PlatformIO</h3>
   <pre><code>git clone https://github.com/H0LZH0LZ/esp32-mini-cpu
 cd esp32-mini-cpu
@@ -377,8 +371,6 @@ pio run -e esp32-c6-lcd -t upload   # Waveshare ESP32-C6-LCD-1.47
 pio run -e esp32-c3-lcd -t upload   # Waveshare ESP32-C3-LCD-1.47
 pio run -e esp32-c5-lcd -t upload   # Waveshare ESP32-C5-LCD-1.47
 pio run -e esp32-s3-lcd-b -t upload # Waveshare ESP32-S3-LCD-1.47B
-pio run -e esp32-s3-touch -t upload # Waveshare ESP32-S3-Touch-LCD-1.47
-pio run -e esp32-c6-touch -t upload # Waveshare ESP32-C6-Touch-LCD-1.47</code></pre>
  </div>
  <div data-l="en">
   <p>The ready-made firmware can be written to the board right from this page – in <b>Chrome or Edge on a PC</b>
@@ -390,13 +382,11 @@ pio run -e esp32-c6-touch -t upload # Waveshare ESP32-C6-Touch-LCD-1.47</code></
   <label class="fwsel">Board
   <select class="fwboard">
    <option value="tdisplay" data-m="manifest-tdisplay-s3.json">LILYGO T-Display-S3 (USB-C)</option>
+   <option value="c3" data-m="manifest.json">Waveshare ESP32-C3-LCD-1.47 (USB-C)</option>
+   <option value="c6" data-m="manifest.json">Waveshare ESP32-C6-LCD-1.47 (USB-C)</option>
+   <option value="c5" data-m="manifest.json">Waveshare ESP32-C5-LCD-1.47 (USB-C)</option>
    <option value="s3" data-m="manifest.json">Waveshare ESP32-S3-LCD-1.47 (USB-A)</option>
    <option value="s3b" data-m="manifest-s3-147b.json">Waveshare ESP32-S3-LCD-1.47B (USB-C)</option>
-   <option value="s3touch" data-m="manifest-s3-touch.json">Waveshare ESP32-S3-Touch-LCD-1.47 (USB-C)</option>
-   <option value="c5" data-m="manifest.json">Waveshare ESP32-C5-LCD-1.47 (USB-C)</option>
-   <option value="c6" data-m="manifest.json">Waveshare ESP32-C6-LCD-1.47 (USB-C)</option>
-   <option value="c6touch" data-m="manifest-c6-touch.json">Waveshare ESP32-C6-Touch-LCD-1.47 (USB-C)</option>
-   <option value="c3" data-m="manifest.json">Waveshare ESP32-C3-LCD-1.47 (USB-C)</option>
   </select></label>
   <esp-web-install-button manifest="manifest-tdisplay-s3.json">
    <button slot="activate" class="flashbtn">Install firmware</button>
@@ -407,7 +397,7 @@ pio run -e esp32-c6-touch -t upload # Waveshare ESP32-C6-Touch-LCD-1.47</code></
    release <kbd>BOOT</kbd> and try once more.</p>
   <p class="small">Firmware version: <span class="fwver">–</span></p>
   <h3 id="arduino-en">With the Arduino IDE</h3>
-  <p>On <a href="https://github.com/H0LZH0LZ/esp32-mini-cpu" target="_blank" rel="noopener">GitHub</a> choose <b>Code → Download ZIP</b>, unpack it and open <code>mini_cpu/mini_cpu.ino</code>. Install <b>LovyanGFX</b> in the Library Manager and “esp32 by Espressif” in the Boards Manager. Board: <b>ESP32S3 Dev Module</b>, <b>ESP32C3/C5/C6 Dev Module</b> or <b>LilyGo T-Display-S3</b>. For the Waveshare variants 1.47B and Touch, uncomment the matching <code>#define</code> line in <code>board.h</code>. The other settings are in the <a href="https://github.com/H0LZH0LZ/esp32-mini-cpu/blob/main/README.en.md#installation" target="_blank" rel="noopener">README</a>.</p>
+  <p>On <a href="https://github.com/H0LZH0LZ/esp32-mini-cpu" target="_blank" rel="noopener">GitHub</a> choose <b>Code → Download ZIP</b>, unpack it and open <code>mini_cpu/mini_cpu.ino</code>. Install <b>LovyanGFX</b> in the Library Manager and “esp32 by Espressif” in the Boards Manager. Board: <b>ESP32S3 Dev Module</b>, <b>ESP32C3/C5/C6 Dev Module</b> or <b>LilyGo T-Display-S3</b>. For the Waveshare ESP32-S3-LCD-1.47B, uncomment the <code>#define</code> line in <code>board.h</code>. The other settings are in the <a href="https://github.com/H0LZH0LZ/esp32-mini-cpu/blob/main/README.en.md#installation" target="_blank" rel="noopener">README</a>.</p>
   <h3 id="platformio-en">With PlatformIO</h3>
   <pre><code>git clone https://github.com/H0LZH0LZ/esp32-mini-cpu
 cd esp32-mini-cpu
@@ -417,8 +407,6 @@ pio run -e esp32-c6-lcd -t upload   # Waveshare ESP32-C6-LCD-1.47
 pio run -e esp32-c3-lcd -t upload   # Waveshare ESP32-C3-LCD-1.47
 pio run -e esp32-c5-lcd -t upload   # Waveshare ESP32-C5-LCD-1.47
 pio run -e esp32-s3-lcd-b -t upload # Waveshare ESP32-S3-LCD-1.47B
-pio run -e esp32-s3-touch -t upload # Waveshare ESP32-S3-Touch-LCD-1.47
-pio run -e esp32-c6-touch -t upload # Waveshare ESP32-C6-Touch-LCD-1.47</code></pre>
  </div>
 </section></div>
 

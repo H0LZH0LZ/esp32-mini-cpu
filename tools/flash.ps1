@@ -22,7 +22,7 @@ param(
   [ValidateSet("mini_cpu", "display_test")]
   [string]$Sketch = "mini_cpu",
   [string]$Port   = "",                         # leer = automatisch
-  [ValidateSet("", "esp32c6", "esp32s3", "tdisplays3", "esp32c3", "esp32c5", "esp32s3b", "esp32s3touch", "esp32c6touch")]
+  [ValidateSet("", "esp32c6", "esp32s3", "tdisplays3", "esp32c3", "esp32c5", "esp32s3b")]
   [string]$Chip   = "",                         # leer = automatisch per esptool; sonst siehe board_common.ps1
   [switch]$CompileOnly,
   [int]   $Monitor = 0                          # Sekunden Serial-Ausgabe nach dem Flashen
@@ -34,10 +34,9 @@ $cli  = Get-ArduinoCli
 
 if (-not $CompileOnly -and -not $Port) { $Port = Find-BoardPort; Write-Host "Port:  $Port" }
 if (-not $Chip) {
-  if ($CompileOnly) { throw "Für -CompileOnly ohne Board bitte -Chip angeben (esp32c6, esp32s3, tdisplays3, esp32c3, esp32c5, esp32s3b, esp32s3touch, esp32c6touch)." }
+  if ($CompileOnly) { throw "Für -CompileOnly ohne Board bitte -Chip angeben (esp32c6, esp32s3, tdisplays3, esp32c3, esp32c5, esp32s3b)." }
   $Chip = Get-BoardChip $Port
-  if ($Chip -eq "esp32s3") { Write-Host "Hinweis: ESP32-S3 erkannt -> Firmware für den Waveshare-S3-LCD-1.47. Andere S3-Boards: -Chip tdisplays3, esp32s3b oder esp32s3touch" }
-  if ($Chip -eq "esp32c6") { Write-Host "Hinweis: ESP32-C6 erkannt -> Firmware für den Waveshare-C6-LCD-1.47. Touch-Version: -Chip esp32c6touch" }
+  if ($Chip -eq "esp32s3") { Write-Host "Hinweis: ESP32-S3 erkannt -> Firmware für den Waveshare-S3-LCD-1.47. Andere S3-Boards: -Chip tdisplays3 oder esp32s3b" }
 }
 $fqbn  = $script:BoardFqbn[$Chip]
 $build = Join-Path $env:TEMP "build_${Sketch}_$Chip"

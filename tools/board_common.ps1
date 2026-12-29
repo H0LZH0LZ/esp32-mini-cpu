@@ -4,7 +4,7 @@
 # (siehe board.h), hier wird nur das passende Arduino-Board (FQBN) gewählt.
 # esptool erkennt nur den Chip: Ein ESP32-S3 gilt als Waveshare-S3-LCD-1.47, ein ESP32-C6 als
 # Waveshare-C6-LCD-1.47. Für Boards mit gleichem Chip beim Flashen -Chip angeben:
-# tdisplays3 (LILYGO T-Display-S3), esp32s3b (S3-LCD-1.47B), esp32s3touch, esp32c6touch.
+# tdisplays3 (LILYGO T-Display-S3), esp32s3b (S3-LCD-1.47B).
 
 $script:BoardFqbn = @{
   # Waveshare ESP32-C6-LCD-1.47
@@ -16,17 +16,13 @@ $script:BoardFqbn = @{
   # Waveshare ESP32-C3-LCD-1.47 und ESP32-C5-LCD-1.47: 4 MB Flash
   "esp32c3" = "esp32:esp32:esp32c3:CDCOnBoot=cdc,PartitionScheme=huge_app"
   "esp32c5" = "esp32:esp32:esp32c5:CDCOnBoot=cdc,PartitionScheme=huge_app"
-  # Varianten mit gleichem Chip, unterschieden über $script:BoardFlags
+  # Variante mit gleichem Chip, unterschieden über $script:BoardFlags
   "esp32s3b"     = "esp32:esp32:esp32s3:CDCOnBoot=cdc,FlashSize=16M,PSRAM=opi,PartitionScheme=app3M_fat9M_16MB"
-  "esp32s3touch" = "esp32:esp32:esp32s3:CDCOnBoot=cdc,FlashSize=16M,PSRAM=opi,PartitionScheme=app3M_fat9M_16MB"
-  "esp32c6touch" = "esp32:esp32:esp32c6:CDCOnBoot=cdc,PartitionScheme=huge_app"
 }
 
 # Zusätzliche Compiler-Schalter je Board (siehe board.h)
 $script:BoardFlags = @{
   "esp32s3b"     = "-DWAVESHARE_S3_LCD_147B"
-  "esp32s3touch" = "-DWAVESHARE_S3_TOUCH_LCD_147"
-  "esp32c6touch" = "-DWAVESHARE_C6_TOUCH_LCD_147"
 }
 
 function Get-ArduinoCli {

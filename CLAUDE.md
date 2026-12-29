@@ -17,16 +17,12 @@ Arduino-Boards (`board.h`); Boards mit gleichem Chip brauchen einen Schalter (`-
   - **ESP32-C5-LCD-1.47** (`esp32c5`): ST7789, SCLK 7, MOSI 6, CS 23, DC 24, RST 26, BL 10, LED 8, BOOT 28 (Strapping-Pin,
     nur aus dem Datenblatt). **Bootloader bei 0x2000** (Manifest!).
   - **ESP32-S3-LCD-1.47B** (`-DWAVESHARE_S3_LCD_147B`): wie S3-LCD-1.47, aber USB-C und Hintergrundlicht an GPIO 46.
-  - **ESP32-S3-Touch-LCD-1.47** (`-DWAVESHARE_S3_TOUCH_LCD_147`): JD9853, SCLK 38, MOSI 39, CS 21, DC 45, RST 40, BL 46,
-    BOOT 0, keine RGB-LED. Touch AXS5106L ungenutzt.
-  - **ESP32-C6-Touch-LCD-1.47** (`-DWAVESHARE_C6_TOUCH_LCD_147`): JD9853, SCLK 1, MOSI 2, CS 14, DC 15, RST 22, BL 23,
-    BOOT 9, SD-CS 4/MISO 3 (Bus geteilt), keine RGB-LED, 8 MB Flash.
-  - JD9853: eigene Klasse `Panel_JD9853_Waveshare` (`lgfx_config.h`) mit der Init-Sequenz aus Waveshares
-    `esp_lcd_jd9853.c`; LovyanGFX' `Panel_JD9853` hat Werte eines anderen 240×240-Panels.
-  - DMA auf allen RISC-V-Chips aus (wie beim C6), auf den S3-Varianten an.
-  - Projektseite: eine Board-Auswahl (`select.fwboard`) setzt das Manifest des einen Installationsknopfs:
-    `manifest.json` (S3/C3/C5/C6 nach Chip), `manifest-tdisplay-s3.json`, `manifest-s3-147b.json`,
-    `manifest-s3-touch.json`, `manifest-c6-touch.json`.
+  - DMA auf allen RISC-V-Chips aus (wie beim C6), beim S3-LCD-1.47B an.
+  - Projektseite: eine Board-Auswahl (`select.fwboard`, Option `data-m`) setzt das Manifest des einen
+    Installationsknopfs: `manifest.json` (S3/C3/C5/C6 nach Chip), `manifest-tdisplay-s3.json`, `manifest-s3-147b.json`.
+    Reihenfolge (Wunsch des Nutzers): LILYGO oben, dann Waveshare nach Rechenleistung aufsteigend:
+    C3, C6, C5, S3-LCD-1.47 (USB-A), S3-LCD-1.47B; Anschluss in Klammern. Gleiche Reihenfolge in den Board-Tabellen.
+  - Touch-Versionen (S3-/C6-Touch-LCD-1.47, JD9853) will der Nutzer nicht unterstützt haben (2026-12-29).
 
 Vorbild: [Instagram-Reel von robochacha.pk](https://www.instagram.com/reel/DfaD4hCOQoc/) – ein rundes 240×240-Display (GC9A01)
 zeigt eine CPU bei der Arbeit: CLOCK-Signal oben, RAM (Programm), PC, Register A/B,
@@ -235,8 +231,8 @@ FQBNs (stehen in `tools/board_common.ps1`):
 - T-Display-S3: `esp32:esp32:lilygo_t_display_s3:USBMode=hwcdc,CDCOnBoot=cdc,PartitionScheme=app3M_fat9M_16MB`
   (esptool erkennt nur „ESP32-S3“ → `.\tools\flash.ps1 -Chip tdisplays3`)
 - C3 / C5: `esp32:esp32:esp32c3:CDCOnBoot=cdc,PartitionScheme=huge_app` bzw. `esp32c5` (4 MB Flash)
-- S3-LCD-1.47B, S3-Touch, C6-Touch: FQBN wie S3 bzw. C6 plus `--build-property "compiler.cpp.extra_flags=-D…"`
-  (`$script:BoardFlags`, in `build_web.sh` `FLAGS`, in `platformio.ini` `build_flags`); `-Chip esp32s3b`, `esp32s3touch`, `esp32c6touch`
+- S3-LCD-1.47B: FQBN wie S3 plus `--build-property "compiler.cpp.extra_flags=-D…"`
+  (`$script:BoardFlags`, in `build_web.sh` `FLAGS`, in `platformio.ini` `build_flags`); `-Chip esp32s3b`
 
 Installiert: Core `esp32:esp32` 3.3.1, **LovyanGFX 1.3.1** (1.2.7 kompiliert für den
 S3 nicht mit Core 3.3.x: `gpio_hal_iomux_func_sel` fehlt in `Bus_RGB.cpp`).

@@ -3,13 +3,11 @@
 // Die meisten Boards werden automatisch erkannt: am Zielchip (fqbn esp32s3, esp32c6, esp32c5,
 // esp32c3) bzw. am eigenen Arduino-Board (LILYGO T-Display-S3: fqbn
 // esp32:esp32:lilygo_t_display_s3, setzt ARDUINO_LILYGO_T_DISPLAY_S3).
-// Drei Waveshare-Varianten haben denselben Chip wie ein anderes Board und lassen sich
-// nicht unterscheiden. Für sie beim Bauen einen Schalter setzen
+// Der Waveshare ESP32-S3-LCD-1.47B hat denselben Chip wie der ESP32-S3-LCD-1.47 und lässt sich
+// nicht unterscheiden. Für ihn beim Bauen einen Schalter setzen
 // (arduino-cli: --build-property "compiler.cpp.extra_flags=-DWAVESHARE_S3_LCD_147B",
-// PlatformIO: build_flags) oder in der Arduino IDE hier die passende Zeile einkommentieren:
+// PlatformIO: build_flags) oder in der Arduino IDE hier die Zeile einkommentieren:
 // #define WAVESHARE_S3_LCD_147B        // ESP32-S3-LCD-1.47B (USB-C, Hintergrundlicht an GPIO 46)
-// #define WAVESHARE_S3_TOUCH_LCD_147   // ESP32-S3-Touch-LCD-1.47 (Display-Controller JD9853)
-// #define WAVESHARE_C6_TOUCH_LCD_147   // ESP32-C6-Touch-LCD-1.47 (Display-Controller JD9853)
 //
 // Diese Datei ist in display_test/ und mini_cpu/ identisch (Arduino-Sketche
 // können keine Dateien teilen) – Änderungen bitte in beiden Ordnern machen.
@@ -20,7 +18,7 @@
 //   LCD_POWER                   Pin, der vor dem Start auf HIGH muss (-1 = keiner)
 //   LED_PIN                     WS2812-RGB-LED (-1 = keine LED)
 // Sonderfälle (Makros): BOARD_LCD_PARALLEL8 = 8-Bit-Parallelbus statt SPI,
-// BOARD_LCD_JD9853 = Controller JD9853 statt ST7789, BOARD_LCD_EXPANDER = CS, Reset und
+// BOARD_LCD_EXPANDER = CS, Reset und
 // Hintergrundlicht hängen an einem I2C-Portexpander (ESP32-C3-LCD-1.47).
 #pragma once
 #include <sdkconfig.h>
@@ -52,32 +50,6 @@ constexpr uint32_t LCD_FREQ = 20000000; // Schreibtakt des Parallelbusses (max. 
 constexpr int LED_PIN  = -1;            // keine RGB-LED (nur Lade-LED)
 constexpr int BTN_PIN  = 0;             // BOOT-Taste (linke Taste, USB unten)
 constexpr int BTN2_PIN = 14;            // KEY: WLAN-Infoschirm (wie Dreifachklick auf BOOT)
-}  // namespace board
-
-#elif defined(CONFIG_IDF_TARGET_ESP32S3) && defined(WAVESHARE_S3_TOUCH_LCD_147)
-// ---------------------------------------------------------------------------
-// Waveshare ESP32-S3-Touch-LCD-1.47 (USB-C, ESP32-S3R8, 16 MB Flash, 8 MB OPI-PSRAM)
-// Display-Controller JD9853 (172x320), Touch AXS5106L (I2C 42/41, wird nicht benutzt).
-// Pins laut Waveshare-Demo (ESP-IDF, bsp_display.h). Keine RGB-LED. Am Gerät noch nicht getestet.
-// ---------------------------------------------------------------------------
-#define BOARD_NAME "ESP32-S3-Touch-LCD-1.47"
-#define BOARD_CHIP "ESP32-S3"
-#define BOARD_LCD_JD9853 1
-namespace board {
-constexpr int LCD_MOSI = 39;
-constexpr int LCD_SCLK = 38;
-constexpr int LCD_CS   = 21;
-constexpr int LCD_DC   = 45;
-constexpr int LCD_RST  = 40;
-constexpr int LCD_BL   = 46;
-constexpr bool LCD_BUS_SHARED = false;  // SD-Karte an eigenen SDMMC-Pins
-constexpr bool LCD_USE_DMA    = true;
-constexpr int LCD_POWER    = -1;
-constexpr int LCD_PANEL_W  = 172;
-constexpr int LCD_OFFSET_X = 34;        // Waveshare-Init: Spalten 34 bis 205
-constexpr int LED_PIN  = -1;            // keine RGB-LED
-constexpr int BTN_PIN  = 0;             // BOOT-Taste
-constexpr int BTN2_PIN = -1;
 }  // namespace board
 
 #elif defined(CONFIG_IDF_TARGET_ESP32S3) && defined(WAVESHARE_S3_LCD_147B)
@@ -127,32 +99,6 @@ constexpr int LCD_OFFSET_X = 34;        // (240 - 172) / 2
 constexpr int LED_PIN  = 38;            // WS2812 (bestätigt)
 constexpr int BTN_PIN  = 0;             // BOOT-Taste (bestätigt)
 constexpr int BTN2_PIN = -1;            // keine zweite Taste
-}  // namespace board
-
-#elif defined(CONFIG_IDF_TARGET_ESP32C6) && defined(WAVESHARE_C6_TOUCH_LCD_147)
-// ---------------------------------------------------------------------------
-// Waveshare ESP32-C6-Touch-LCD-1.47 (USB-C, ESP32-C6, 8 MB Flash)
-// Display-Controller JD9853 (172x320), Touch AXS5106L (I2C 18/19, wird nicht benutzt).
-// Pins laut Waveshare-Demo (ESP-IDF, bsp_display.h). Keine RGB-LED. Am Gerät noch nicht getestet.
-// ---------------------------------------------------------------------------
-#define BOARD_NAME "ESP32-C6-Touch-LCD-1.47"
-#define BOARD_CHIP "ESP32-C6"
-#define BOARD_LCD_JD9853 1
-namespace board {
-constexpr int LCD_MOSI = 2;
-constexpr int LCD_SCLK = 1;
-constexpr int LCD_CS   = 14;
-constexpr int LCD_DC   = 15;
-constexpr int LCD_RST  = 22;
-constexpr int LCD_BL   = 23;
-constexpr bool LCD_BUS_SHARED = true;   // SPI-Bus mit der SD-Karte geteilt (CS 4, MISO 3)
-constexpr bool LCD_USE_DMA    = false;  // wie beim ESP32-C6-LCD-1.47
-constexpr int LCD_POWER    = -1;
-constexpr int LCD_PANEL_W  = 172;
-constexpr int LCD_OFFSET_X = 34;        // Waveshare-Init: Spalten 34 bis 205
-constexpr int LED_PIN  = -1;            // keine RGB-LED
-constexpr int BTN_PIN  = 9;             // BOOT-Taste
-constexpr int BTN2_PIN = -1;
 }  // namespace board
 
 #elif defined(CONFIG_IDF_TARGET_ESP32C6)

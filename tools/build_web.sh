@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Baut mini_cpu für alle unterstützten Boards (Waveshare 1,47 Zoll mit ESP32-S3/-C3/-C5/-C6, die
-# Waveshare-Varianten 1.47B und Touch sowie das LILYGO T-Display-S3) und stellt die Web-Flasher-Seite
+# Waveshare-Variante 1.47B sowie das LILYGO T-Display-S3) und stellt die Web-Flasher-Seite
 # (ESP Web Tools, Browser-Emulation aus emu/) im Ordner site/ zusammen. Läuft in GitHub Actions und lokal
 # (Git Bash).
 #
@@ -26,7 +26,7 @@ VERSION="${VERSION:-$(python3 tools/version.py)}"
 
 S3="esp32:esp32:esp32s3:CDCOnBoot=cdc,FlashSize=16M,PSRAM=opi,PartitionScheme=app3M_fat9M_16MB"
 C6="esp32:esp32:esp32c6:CDCOnBoot=cdc,PartitionScheme=huge_app"
-BOARDS=(esp32c6 esp32s3 tdisplays3 esp32c3 esp32c5 esp32s3b esp32s3touch esp32c6touch)
+BOARDS=(esp32c6 esp32s3 tdisplays3 esp32c3 esp32c5 esp32s3b)
 declare -A FQBN=(
   [esp32c6]="$C6"
   [esp32s3]="$S3"
@@ -34,14 +34,10 @@ declare -A FQBN=(
   [esp32c3]="esp32:esp32:esp32c3:CDCOnBoot=cdc,PartitionScheme=huge_app"
   [esp32c5]="esp32:esp32:esp32c5:CDCOnBoot=cdc,PartitionScheme=huge_app"
   [esp32s3b]="$S3"
-  [esp32s3touch]="$S3"
-  [esp32c6touch]="$C6"
 )
-# Varianten mit demselben Chip wie ein anderes Board, Schalter siehe mini_cpu/board.h
+# Variante mit demselben Chip wie ein anderes Board, Schalter siehe mini_cpu/board.h
 declare -A FLAGS=(
   [esp32s3b]="-DWAVESHARE_S3_LCD_147B"
-  [esp32s3touch]="-DWAVESHARE_S3_TOUCH_LCD_147"
-  [esp32c6touch]="-DWAVESHARE_C6_TOUCH_LCD_147"
 )
 
 # boot_app0.bin liegt im installierten ESP32-Core
@@ -69,7 +65,7 @@ cp -r web/ewt "$OUT/"   # ESP Web Tools mit deutschen Texten, siehe tools/ewt-de
 cp web/emu.js web/lessons.js "$OUT/"
 bash emu/build.sh "$OUT/emu"   # Mini-CPU als WebAssembly (braucht Zig, siehe emu/build.sh)
 python3 tools/make_esp_page.py --check --wasm "$OUT/emu/mini_cpu.wasm" --demo "$OUT/demo"   # Weboberfläche des Boards: Stand prüfen, Demo mit Emulation
-for m in manifest.json manifest-tdisplay-s3.json manifest-s3-147b.json manifest-s3-touch.json manifest-c6-touch.json; do
+for m in manifest.json manifest-tdisplay-s3.json manifest-s3-147b.json; do
   sed "s/__VERSION__/$VERSION/" "web/$m" > "$OUT/$m"
 done
 echo "Fertig: $OUT (Version $VERSION)"

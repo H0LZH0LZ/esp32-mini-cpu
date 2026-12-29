@@ -1,4 +1,4 @@
-# Baut die Firmware für alle Boards (Waveshare 1,47 Zoll: ESP32-S3/-C3/-C5/-C6, 1.47B, Touch;
+# Baut die Firmware für alle Boards (Waveshare 1,47 Zoll: ESP32-S3/-C3/-C5/-C6, 1.47B;
 # LILYGO T-Display-S3) sowie die Browser-Emulation
 # (emu/) und veröffentlicht die Web-Flasher-Seite (ESP Web Tools) auf GitHub Pages.
 #
@@ -74,8 +74,6 @@ jobs:
           arduino-cli compile --fqbn esp32:esp32:esp32c3:CDCOnBoot=cdc display_test
           arduino-cli compile --fqbn esp32:esp32:esp32c5:CDCOnBoot=cdc display_test
           arduino-cli compile --fqbn esp32:esp32:esp32s3:CDCOnBoot=cdc --build-property "compiler.cpp.extra_flags=-DWAVESHARE_S3_LCD_147B" display_test
-          arduino-cli compile --fqbn esp32:esp32:esp32s3:CDCOnBoot=cdc --build-property "compiler.cpp.extra_flags=-DWAVESHARE_S3_TOUCH_LCD_147" display_test
-          arduino-cli compile --fqbn esp32:esp32:esp32c6:CDCOnBoot=cdc --build-property "compiler.cpp.extra_flags=-DWAVESHARE_C6_TOUCH_LCD_147" display_test
 
       - name: Firmware und Seite bauen
         run: bash tools/build_web.sh site
