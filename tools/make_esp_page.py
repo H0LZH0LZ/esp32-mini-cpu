@@ -18,8 +18,10 @@ Füllt die Platzhalter in web/esp/index.html:
 Die Seite und die Emulation werden mit gzip gepackt; die Schrift (web/font.woff2) kommt unverändert dazu.
 """
 import gzip
+import os
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -112,7 +114,11 @@ def main():
         d = Path(args[args.index("--demo") + 1])
         d.mkdir(parents=True, exist_ok=True)
         (d / "index.html").write_text(page(True), encoding="utf-8", newline="\n")
-        shutil.copy(ROOT / "web" / "esp" / "demo.js", d / "demo.js")
+        # Versionsnummer wie auf der Projektseite (VERSION aus build_web.sh, sonst tools/version.py)
+        ver = os.environ.get("VERSION") or subprocess.run([sys.executable, str(ROOT / "tools" / "version.py")],
+                                                           capture_output=True, text=True).stdout.strip()
+        js = (ROOT / "web" / "esp" / "demo.js").read_text(encoding="utf-8")
+        (d / "demo.js").write_text(js.replace("__VERSION__", ver), encoding="utf-8", newline="\n")
         print(f"Demo: {d}/index.html")
 
 

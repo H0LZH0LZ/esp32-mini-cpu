@@ -13,15 +13,19 @@
   });
   const json = () => {
     const p = ex.emu_json(), m = new Uint8Array(ex.memory.buffer, p, 1024);
-    return JSON.parse(new TextDecoder().decode(m.subarray(0, m.indexOf(0))));
+    const j = JSON.parse(new TextDecoder().decode(m.subarray(0, m.indexOf(0))));
+    if (VER) j.v = VER;   // Emulation kennt nur die Grundversion aus config.h
+    return j;
   };
+  // Versionsnummer setzt tools/make_esp_page.py --demo beim Bau ein (wie auf der Projektseite)
+  const VER = /^\d/.test('__VERSION__') ? '__VERSION__' : '';
   // Einstellungen und WLAN nur zum Ausprobieren, im Speicher dieser Seite
   const DEF = { prog: 1, sap: 0, slow: 0, bright: 200, led: 40, lang: 0 };
   const cfg = { ...DEF, hasLed: 1 };
   let nets = ['Heimnetz'], appass = 0, host = 'mini-cpu';
   const logLines = ['[Demo] Browser-Emulation statt Board'];
   const log = t => logLines.push(t);
-  const status = () => ({ v: '', board: 'Browser-Emulation', online: nets.length ? 1 : 0, ssid: nets[0] || '', ip: '192.168.178.42',
+  const status = () => ({ v: VER, board: 'Browser-Emulation', online: nets.length ? 1 : 0, ssid: nets[0] || '', ip: '192.168.178.42',
     rssi: -58, base: host, host: host + '-1', boards: [], ap: 1, apssid: 'ESP32-Mini-CPU', apip: '192.168.4.1', appass, here: 0,
     fps: 60, heap: 0, minheap: 0, up: Math.round(performance.now() / 1000), max: 8, nets: nets.slice(), demo: 1 });
   const ok = r => Promise.resolve({ r });
