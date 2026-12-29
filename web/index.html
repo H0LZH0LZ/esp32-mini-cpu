@@ -318,14 +318,14 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
 <section class="doc">
  <div class="tw"><table>
   <tr><th>Board</th><th>Chip</th><th><span data-l="de">Anschluss</span><span data-l="en">Connector</span></th></tr>
-  <tr><td><a href="https://www.waveshare.com/wiki/ESP32-S3-LCD-1.47" target="_blank" rel="noopener">Waveshare ESP32-S3-LCD-1.47</a></td><td>ESP32-S3</td><td><span data-l="de">USB-A-Stick</span><span data-l="en">USB-A stick</span></td></tr>
-  <tr><td><a href="https://www.waveshare.com/wiki/ESP32-C6-LCD-1.47" target="_blank" rel="noopener">Waveshare ESP32-C6-LCD-1.47</a></td><td>ESP32-C6</td><td>USB-C</td></tr>
   <tr><td><a href="https://github.com/Xinyuan-LilyGO/T-Display-S3" target="_blank" rel="noopener">LILYGO T-Display-S3</a></td><td>ESP32-S3</td><td>USB-C</td></tr>
-  <tr><td><a href="https://docs.waveshare.com/ESP32-C3-LCD-1.47" target="_blank" rel="noopener">Waveshare ESP32-C3-LCD-1.47</a> *</td><td>ESP32-C3</td><td>USB-C</td></tr>
-  <tr><td><a href="https://docs.waveshare.com/ESP32-C5-LCD-1.47" target="_blank" rel="noopener">Waveshare ESP32-C5-LCD-1.47</a> *</td><td>ESP32-C5</td><td>USB-C</td></tr>
+  <tr><td><a href="https://www.waveshare.com/wiki/ESP32-S3-LCD-1.47" target="_blank" rel="noopener">Waveshare ESP32-S3-LCD-1.47</a></td><td>ESP32-S3</td><td><span data-l="de">USB-A-Stick</span><span data-l="en">USB-A stick</span></td></tr>
   <tr><td><a href="https://docs.waveshare.com/ESP32-S3-LCD-1.47B" target="_blank" rel="noopener">Waveshare ESP32-S3-LCD-1.47B</a> *</td><td>ESP32-S3</td><td>USB-C</td></tr>
   <tr><td><a href="https://docs.waveshare.com/ESP32-S3-Touch-LCD-1.47" target="_blank" rel="noopener">Waveshare ESP32-S3-Touch-LCD-1.47</a> *</td><td>ESP32-S3</td><td>USB-C</td></tr>
+  <tr><td><a href="https://docs.waveshare.com/ESP32-C5-LCD-1.47" target="_blank" rel="noopener">Waveshare ESP32-C5-LCD-1.47</a> *</td><td>ESP32-C5</td><td>USB-C</td></tr>
+  <tr><td><a href="https://www.waveshare.com/wiki/ESP32-C6-LCD-1.47" target="_blank" rel="noopener">Waveshare ESP32-C6-LCD-1.47</a></td><td>ESP32-C6</td><td>USB-C</td></tr>
   <tr><td><a href="https://docs.waveshare.com/ESP32-C6-Touch-LCD-1.47" target="_blank" rel="noopener">Waveshare ESP32-C6-Touch-LCD-1.47</a> *</td><td>ESP32-C6</td><td>USB-C</td></tr>
+  <tr><td><a href="https://docs.waveshare.com/ESP32-C3-LCD-1.47" target="_blank" rel="noopener">Waveshare ESP32-C3-LCD-1.47</a> *</td><td>ESP32-C3</td><td>USB-C</td></tr>
  </table></div>
  <p class="small" data-l="de">* Firmware wird mitgebaut, ist aber noch nicht am Gerät getestet. Rückmeldungen gerne als Issue auf GitHub.</p>
  <p class="small" data-l="en">* Firmware is built as well but not yet tested on the device. Feedback is welcome as an issue on GitHub.</p>
@@ -342,21 +342,23 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
 <section class="doc">
  <div data-l="de">
   <p>Die fertige Firmware lässt sich direkt von dieser Seite auf das Board schreiben – in <b>Chrome oder Edge am PC</b>
-   (Windows, macOS, Linux) oder auf dem Chromebook. GitHub baut sie bei jeder Änderung automatisch. Der Browser erkennt
-   selbst, welcher Chip angeschlossen ist (<b>ESP32-S3</b>, <b>-C3</b>, <b>-C5</b> oder <b>-C6</b>). Einige Boards haben denselben
-   Chip wie ein anderes und brauchen trotzdem eine eigene Firmware – sie stehen in der Auswahl einzeln.</p>
+   (Windows, macOS, Linux) oder auf dem Chromebook. GitHub baut sie bei jeder Änderung automatisch. Jedes Board
+   braucht seine eigene Firmware, deshalb unten das Board auswählen – der Anschluss steht in Klammern dahinter.</p>
   <div class="step"><b class="n">1</b><div>Board mit einem USB-Datenkabel an den PC anschließen.</div></div>
   <div class="step"><b class="n">2</b><div>Unten das <b>Board</b> wählen, auf <b>„Firmware installieren“</b> klicken und im Fenster den Anschluss wählen (meist „USB JTAG/serial debug unit“).</div></div>
   <div class="step"><b class="n">3</b><div><b>„ESP32 Mini CPU installieren“</b>, dann <b>„Weiter“</b> und <b>„Installieren“</b> wählen und ein bis zwei Minuten warten. Danach das Board einmal ab- und wieder anstecken.</div></div>
   <label class="fwsel">Board
   <select class="fwboard">
-   <option value="manifest.json">Waveshare ESP32-S3-, -C3-, -C5- oder -C6-LCD-1.47 (Chip wird erkannt)</option>
-   <option value="manifest-tdisplay-s3.json">LILYGO T-Display-S3</option>
-   <option value="manifest-s3-147b.json">Waveshare ESP32-S3-LCD-1.47B</option>
-   <option value="manifest-s3-touch.json">Waveshare ESP32-S3-Touch-LCD-1.47</option>
-   <option value="manifest-c6-touch.json">Waveshare ESP32-C6-Touch-LCD-1.47</option>
+   <option value="tdisplay" data-m="manifest-tdisplay-s3.json">LILYGO T-Display-S3 (USB-C)</option>
+   <option value="s3" data-m="manifest.json">Waveshare ESP32-S3-LCD-1.47 (USB-A)</option>
+   <option value="s3b" data-m="manifest-s3-147b.json">Waveshare ESP32-S3-LCD-1.47B (USB-C)</option>
+   <option value="s3touch" data-m="manifest-s3-touch.json">Waveshare ESP32-S3-Touch-LCD-1.47 (USB-C)</option>
+   <option value="c5" data-m="manifest.json">Waveshare ESP32-C5-LCD-1.47 (USB-C)</option>
+   <option value="c6" data-m="manifest.json">Waveshare ESP32-C6-LCD-1.47 (USB-C)</option>
+   <option value="c6touch" data-m="manifest-c6-touch.json">Waveshare ESP32-C6-Touch-LCD-1.47 (USB-C)</option>
+   <option value="c3" data-m="manifest.json">Waveshare ESP32-C3-LCD-1.47 (USB-C)</option>
   </select></label>
-  <esp-web-install-button manifest="manifest.json">
+  <esp-web-install-button manifest="manifest-tdisplay-s3.json">
    <button slot="activate" class="flashbtn">Firmware installieren</button>
    <span slot="unsupported" class="flashmsg">Dieser Browser kann nicht auf USB-Geräte zugreifen. Bitte Chrome oder Edge am PC verwenden – oder den Sketch mit der Arduino IDE hochladen (siehe README).</span>
    <span slot="not-allowed" class="flashmsg">Die Installation geht nur über eine sichere Verbindung (https).</span>
@@ -380,21 +382,23 @@ pio run -e esp32-c6-touch -t upload # Waveshare ESP32-C6-Touch-LCD-1.47</code></
  </div>
  <div data-l="en">
   <p>The ready-made firmware can be written to the board right from this page – in <b>Chrome or Edge on a PC</b>
-   (Windows, macOS, Linux) or on a Chromebook. GitHub builds it automatically on every change. The browser detects
-   which chip is connected (<b>ESP32-S3</b>, <b>-C3</b>, <b>-C5</b> or <b>-C6</b>). Some boards share their chip with another
-   board but still need their own firmware – they are listed separately in the selection.</p>
+   (Windows, macOS, Linux) or on a Chromebook. GitHub builds it automatically on every change. Every board
+   needs its own firmware, so choose your board below – the connector is shown in brackets.</p>
   <div class="step"><b class="n">1</b><div>Connect the board to the PC with a USB data cable.</div></div>
   <div class="step"><b class="n">2</b><div>Choose the <b>board</b> below, click <b>“Install firmware”</b> and pick the port in the dialog (usually “USB JTAG/serial debug unit”).</div></div>
   <div class="step"><b class="n">3</b><div>Choose <b>“Install ESP32 Mini CPU”</b>, then <b>“Next”</b> and <b>“Install”</b>, and wait one to two minutes. Then unplug the board and plug it back in once.</div></div>
   <label class="fwsel">Board
   <select class="fwboard">
-   <option value="manifest.json">Waveshare ESP32-S3, -C3, -C5 or -C6-LCD-1.47 (chip is detected)</option>
-   <option value="manifest-tdisplay-s3.json">LILYGO T-Display-S3</option>
-   <option value="manifest-s3-147b.json">Waveshare ESP32-S3-LCD-1.47B</option>
-   <option value="manifest-s3-touch.json">Waveshare ESP32-S3-Touch-LCD-1.47</option>
-   <option value="manifest-c6-touch.json">Waveshare ESP32-C6-Touch-LCD-1.47</option>
+   <option value="tdisplay" data-m="manifest-tdisplay-s3.json">LILYGO T-Display-S3 (USB-C)</option>
+   <option value="s3" data-m="manifest.json">Waveshare ESP32-S3-LCD-1.47 (USB-A)</option>
+   <option value="s3b" data-m="manifest-s3-147b.json">Waveshare ESP32-S3-LCD-1.47B (USB-C)</option>
+   <option value="s3touch" data-m="manifest-s3-touch.json">Waveshare ESP32-S3-Touch-LCD-1.47 (USB-C)</option>
+   <option value="c5" data-m="manifest.json">Waveshare ESP32-C5-LCD-1.47 (USB-C)</option>
+   <option value="c6" data-m="manifest.json">Waveshare ESP32-C6-LCD-1.47 (USB-C)</option>
+   <option value="c6touch" data-m="manifest-c6-touch.json">Waveshare ESP32-C6-Touch-LCD-1.47 (USB-C)</option>
+   <option value="c3" data-m="manifest.json">Waveshare ESP32-C3-LCD-1.47 (USB-C)</option>
   </select></label>
-  <esp-web-install-button manifest="manifest.json">
+  <esp-web-install-button manifest="manifest-tdisplay-s3.json">
    <button slot="activate" class="flashbtn">Install firmware</button>
    <span slot="unsupported" class="flashmsg">This browser cannot access USB devices. Please use Chrome or Edge on a PC – or upload the sketch with the Arduino IDE (see README).</span>
    <span slot="not-allowed" class="flashmsg">Installing only works over a secure connection (https).</span>
@@ -1128,8 +1132,9 @@ $('sTheme').onchange=e=>{const m=e.target.value;if(m==='auto'){delete root.datas
 // Firmware-Stand aus dem Manifest
 // Board-Auswahl: setzt das Manifest des Installationsknopfs (beide Sprachen gleich)
 document.querySelectorAll('.fwboard').forEach(sel=>sel.addEventListener('change',()=>{
+ const m=sel.selectedOptions[0].dataset.m;
  document.querySelectorAll('.fwboard').forEach(o=>{o.value=sel.value;
-  const b=o.closest('div').querySelector('esp-web-install-button');b.setAttribute('manifest',sel.value);b.manifest=sel.value;});
+  const b=o.closest('div').querySelector('esp-web-install-button');b.setAttribute('manifest',m);b.manifest=m;});
 }));
 fetch('manifest.json').then(r=>r.json()).then(m=>document.querySelectorAll('.fwver').forEach(s=>s.textContent=m.version)).catch(()=>{});
 </script>

@@ -37,14 +37,14 @@ Arduino board and picks the right pins on its own (`board.h`).
 
 | Board | Chip | Connector |
 |---|---|---|
-| [Waveshare ESP32-S3-LCD-1.47](https://www.waveshare.com/wiki/ESP32-S3-LCD-1.47) | ESP32-S3R8, 16 MB flash, 8 MB PSRAM | USB-A stick |
-| [Waveshare ESP32-C6-LCD-1.47](https://www.waveshare.com/wiki/ESP32-C6-LCD-1.47) | ESP32-C6, 4 MB flash | USB-C |
 | [LILYGO T-Display-S3](https://github.com/Xinyuan-LilyGO/T-Display-S3) | ESP32-S3R8, 16 MB flash, 8 MB PSRAM | USB-C |
-| [Waveshare ESP32-C3-LCD-1.47](https://docs.waveshare.com/ESP32-C3-LCD-1.47) * | ESP32-C3, 4 MB flash | USB-C |
-| [Waveshare ESP32-C5-LCD-1.47](https://docs.waveshare.com/ESP32-C5-LCD-1.47) * | ESP32-C5, 4 MB flash | USB-C |
+| [Waveshare ESP32-S3-LCD-1.47](https://www.waveshare.com/wiki/ESP32-S3-LCD-1.47) | ESP32-S3R8, 16 MB flash, 8 MB PSRAM | USB-A stick |
 | [Waveshare ESP32-S3-LCD-1.47B](https://docs.waveshare.com/ESP32-S3-LCD-1.47B) * | ESP32-S3R8, 16 MB flash, 8 MB PSRAM | USB-C |
 | [Waveshare ESP32-S3-Touch-LCD-1.47](https://docs.waveshare.com/ESP32-S3-Touch-LCD-1.47) * | ESP32-S3R8, 16 MB flash, 8 MB PSRAM | USB-C |
+| [Waveshare ESP32-C5-LCD-1.47](https://docs.waveshare.com/ESP32-C5-LCD-1.47) * | ESP32-C5, 4 MB flash | USB-C |
+| [Waveshare ESP32-C6-LCD-1.47](https://www.waveshare.com/wiki/ESP32-C6-LCD-1.47) | ESP32-C6, 4 MB flash | USB-C |
 | [Waveshare ESP32-C6-Touch-LCD-1.47](https://docs.waveshare.com/ESP32-C6-Touch-LCD-1.47) * | ESP32-C6, 8 MB flash | USB-C |
+| [Waveshare ESP32-C3-LCD-1.47](https://docs.waveshare.com/ESP32-C3-LCD-1.47) * | ESP32-C3, 4 MB flash | USB-C |
 
 \* Firmware is built as well but not yet tested on the device.
 
