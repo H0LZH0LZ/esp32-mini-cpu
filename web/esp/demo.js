@@ -19,6 +19,8 @@
   };
   // Versionsnummer setzt tools/make_esp_page.py --demo beim Bau ein (wie auf der Projektseite)
   const VER = /^\d/.test('__VERSION__') ? '__VERSION__' : '';
+  // Nummer für den WLAN-Infoschirm der Emulation (Titel "WLAN   v…")
+  if (VER) ready.then(() => new Uint8Array(ex.memory.buffer, ex.emu_version_buf(), 24).set(new TextEncoder().encode(VER.slice(0, 22) + '\0')));
   // Einstellungen und WLAN nur zum Ausprobieren, im Speicher dieser Seite
   const DEF = { prog: 1, sap: 0, slow: 0, bright: 200, led: 40, lang: 0 };
   const cfg = { ...DEF, hasLed: 1 };

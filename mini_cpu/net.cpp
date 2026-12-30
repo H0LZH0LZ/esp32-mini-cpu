@@ -403,7 +403,7 @@ void infoScreen(App& app, uint32_t now) {
   const bool en = cfg.lang == 1, on = online();
   char t[320];   // Werte höchstens 24 Zeichen (Spleen 8 px: 320 - 118 px Platz)
   snprintf(t, sizeof(t), "%s\n%s\t%s\n%s\t%.24s\n%s\thttp://192.168.4.1\n%s\t%.24s\n%s\thttp://%s.local\nIP\t%s",
-           en ? "WI-FI" : "WLAN", "Hotspot", WIFI_AP_SSID, en ? "Password" : "Passwort",
+           en ? "WI-FI   v" FIRMWARE_VERSION : "WLAN   v" FIRMWARE_VERSION, "Hotspot", WIFI_AP_SSID, en ? "Password" : "Passwort",
            apPassword.length() ? apPassword.c_str() : (en ? "(open)" : "(offen)"), en ? "Address" : "Adresse",
            en ? "Home" : "Heimnetz",
            on ? WiFi.SSID().c_str() : netCount ? (en ? "not connected" : "nicht verbunden") : (en ? "none saved" : "keins gespeichert"),

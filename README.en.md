@@ -107,7 +107,7 @@ powershell -ExecutionPolicy Bypass -File .\tools\flash.ps1
 | Restart CPU | – | `R` |
 | Screenshot | – | `S` (see `tools/screenshot.ps1`) |
 | Slow motion (4× slower) on/off | very long press (from 2 s) | `Z` |
-| Wi-Fi info screen (hotspot, password, addresses) | press three times (T-Display-S3: also KEY) | – |
+| Wi-Fi info screen (firmware version, hotspot, password, addresses) | press three times (T-Display-S3: also KEY) | – |
 | Wi-Fi status and address of the web interface | – | `W` |
 
 In **reel mode** (default) every instruction runs like in the original:

@@ -107,7 +107,7 @@ powershell -ExecutionPolicy Bypass -File .\tools\flash.ps1
 | CPU neu starten | – | `R` |
 | Screenshot | – | `S` (siehe `tools/screenshot.ps1`) |
 | Zeitlupe (4× langsamer) an/aus | sehr lang drücken (ab 2 s) | `Z` |
-| WLAN-Infoschirm (Hotspot, Passwort, Adressen) | dreimal kurz drücken (T-Display-S3: auch KEY) | – |
+| WLAN-Infoschirm (Firmware-Version, Hotspot, Passwort, Adressen) | dreimal kurz drücken (T-Display-S3: auch KEY) | – |
 | WLAN-Zustand und Adresse der Weboberfläche | – | `W` |
 
 Im **Reel-Modus** (Standard) läuft jeder Befehl wie im Vorbild ab:
