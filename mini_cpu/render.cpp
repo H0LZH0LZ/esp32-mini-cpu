@@ -3,6 +3,7 @@
 #include "config.h"
 #include "seg7.h"
 #include "spleen_fonts.h"
+#include "raleway_font.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -242,12 +243,74 @@ void Renderer::drawSplash(float t, uint8_t programNo, const char* programName) {
   }
 }
 
+// ---- Raleway geglättet (nur WLAN-Infoschirm, einfarbiger Hintergrund) ----------
+// Nächstes Zeichen aus UTF-8 (unbekannte Folgen werden zu '?')
+static uint16_t nextCp(const char*& p) {
+  const uint8_t c = uint8_t(*p++);
+  if (c < 0x80) return c;
+  if ((c & 0xE0) == 0xC0 && (uint8_t(*p) & 0xC0) == 0x80) return uint16_t(((c & 0x1F) << 6) | (uint8_t(*p++) & 0x3F));
+  while ((uint8_t(*p) & 0xC0) == 0x80) p++;
+  return '?';
+}
+
+static const SmoothGlyph* glyphOf(const SmoothFont& f, uint16_t cp) {
+  for (uint16_t i = 0; i < f.count; i++) if (f.glyphs[i].cp == cp) return &f.glyphs[i];
+  return cp == '?' ? nullptr : glyphOf(f, '?');
+}
+
+static int smoothWidth(const SmoothFont& f, const char* s) {
+  int w = 0;
+  while (*s) { const SmoothGlyph* g = glyphOf(f, nextCp(s)); if (g) w += g->adv; }
+  return w;
+}
+
+// Mischt Schrift- und Hintergrundfarbe (RGB888) im Verhältnis a/15
+static uint32_t mix15(uint32_t fg, uint32_t bg, int a) {
+  uint32_t out = 0;
+  for (int sh = 0; sh < 24; sh += 8) {
+    const int f = (fg >> sh) & 0xFF, b = (bg >> sh) & 0xFF;
+    out |= uint32_t(b + (f - b) * a / 15) << sh;
+  }
+  return out;
+}
+
+// Text ab x, y = Oberkante der Zeile; schneidet bei maxX ab
+static void drawSmooth(LGFX_Sprite& g, const SmoothFont& f, const char* s, int x, int y, uint32_t fg, uint32_t bg,
+                       int maxX = SCREEN_W) {
+  const int base = y + f.ascent;
+  while (*s) {
+    const SmoothGlyph* gl = glyphOf(f, nextCp(s));
+    if (!gl) continue;
+    if (x + gl->dx + gl->w > maxX) break;
+    for (int r = 0; r < gl->h; r++) {
+      for (int c = 0; c < gl->w; c++) {
+        const int i = r * gl->w + c;
+        const uint8_t v = f.data[gl->off + i / 2];
+        const int a = (i & 1) ? (v & 0x0F) : (v >> 4);
+        if (a) g.drawPixel(x + gl->dx + c, base + gl->dy + r, a == 15 ? fg : mix15(fg, bg, a));
+      }
+    }
+    x += gl->adv;
+  }
+}
+
 void Renderer::drawInfo(const char* text) {
   g_.fillScreen(C::BG);
-  g_.setTextSize(1);
-  g_.setFont(FONT_L);
-  g_.setTextDatum(textdatum_t::top_left);
-  constexpr int X = 26, VX = 118, LINE = 19;   // Abstand zu den runden Ecken (CORNER_INSET)
+  const SmoothFont& F = RALEWAY_15;
+  constexpr int X = 26, LINE = 19;               // Abstand zu den runden Ecken (CORNER_INSET)
+  // Wertspalte direkt hinter der längsten Bezeichnung
+  int vx = 0;
+  for (const char* p = strchr(text, '\n'); p && *p; ) {
+    const char* e = strchr(++p, '\n');
+    const char* tab = strchr(p, '\t');
+    if (tab && (!e || tab < e)) {
+      char lab[32];
+      snprintf(lab, sizeof(lab), "%.*s", int(tab - p), p);
+      vx = vx > smoothWidth(F, lab) ? vx : smoothWidth(F, lab);
+    }
+    p = e;
+  }
+  vx += X + 14;
   int y = 12, n = 0;
   const char* p = text;
   char line[64];
@@ -257,19 +320,15 @@ void Renderer::drawInfo(const char* text) {
     snprintf(line, sizeof(line), "%.*s", int(len), p);
     char* tab = strchr(line, '\t');
     if (n == 0) {                                // Titel
-      g_.setTextColor(C::GREEN);
-      g_.drawString(line, X, y);
+      drawSmooth(g_, F, line, X, y, C::GREEN, C::BG);
       y += LINE + 6;
     } else if (tab) {
       *tab = 0;
-      g_.setTextColor(C::DIM_TEXT);
-      g_.drawString(line, X, y);
-      g_.setTextColor(C::VALUE);
-      g_.drawString(tab + 1, VX, y);
+      drawSmooth(g_, F, line, X, y, C::DIM_TEXT, C::BG);
+      drawSmooth(g_, F, tab + 1, vx, y, C::VALUE, C::BG, SCREEN_W - X);
       y += LINE;
     } else {
-      g_.setTextColor(C::TEXT);
-      g_.drawString(line, X, y);
+      drawSmooth(g_, F, line, X, y, C::TEXT, C::BG, SCREEN_W - X);
       y += LINE;
     }
     n++;

@@ -153,6 +153,10 @@ Wichtige Konventionen:
 - Register werden bis zur Ankunft des Datenpakets mit dem alten Wert (`prev`)
   gezeichnet, danach mit dem neuen (`regs`) und kurzem Aufblitzen.
 - Farben als RGB888-`uint32_t` – LovyanGFX wandelt selbst nach RGB565.
+- WLAN-Infoschirm (`drawInfo`) in **Raleway** 15 px, Stärke 600, geglättet (Wunsch des Nutzers vom 2026-12-30): eigenes 4-Bit-Format
+  `mini_cpu/raleway_font.h` (erzeugt von `tools/make_raleway_font.py` aus `web/font.woff2`, gleich hohe Ziffern, ~5 KB, Lizenz
+  `mini_cpu/LICENSE.Raleway`), gezeichnet mit `drawSmooth` durch Mischen mit `C::BG` – nur auf einfarbigem Hintergrund benutzen.
+  Die Emulation braucht dafür nur `drawPixel`. Im CPU-Bild bleibt Spleen (Raleway ist unter ~12 px nicht lesbar).
 - Schriften: **Spleen** (BSD-2, `mini_cpu/spleen_fonts.h`, erzeugt von `tools/make_spleen_font.py`,
   Lizenz `mini_cpu/LICENSE.Spleen`): `FONT_S` = 5×8 für fast alles, `FONT_L` = 8×16 für Phasenwort, Erklärzeile
   und Startbildschirm-Titel (dort doppelt). Format LovyanGFX/Adafruit `GFXfont` (Vorschub je

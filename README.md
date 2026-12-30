@@ -668,7 +668,7 @@ Die erste Stelle zeigt den Stand: `0` noch nicht am Board getestet, `1` getestet
 |---|---|---|
 | LovyanGFX | Grafikbibliothek in der Firmware; Zeichenfunktionen auch in der Browser-Emulation | FreeBSD |
 | Spleen (Frederic Cambus) | Pixelschrift auf dem Display (5×8 und 8×16) | BSD-2-Clause (`mini_cpu/LICENSE.Spleen`) |
-| Raleway | Schrift der Web-Flasher-Seite | SIL Open Font License 1.1 |
+| Raleway | Schrift der Web-Flasher-Seite und des WLAN-Infoschirms | SIL Open Font License 1.1 |
 | ESP Web Tools | Installation im Browser (Web-Flasher, um deutsche Texte ergänzt) | Apache License 2.0 |
 
 © Christian Holz
