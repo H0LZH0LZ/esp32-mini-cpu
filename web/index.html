@@ -336,10 +336,10 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
   The T-Display-S3 has a 1.9" display (ST7789, 170 × 320, parallel bus) and two buttons but no RGB LED –
   the picture is the same, minus one empty pixel row at the top and bottom. No wiring needed.</p>
  <h3 id="chips"><span data-l="de">Die Chips im Vergleich</span><span data-l="en">The chips compared</span></h3>
- <p data-l="de">Erst die C-Chips (RISC-V), dann die S-Chips (Xtensa), jeweils nach Rechenleistung aufsteigend.
+ <p data-l="de">Nach Rechenleistung aufsteigend. C-Chips haben RISC-V-Kerne, S-Chips Xtensa-Kerne.
   <b>Fett</b> sind die Chips, die die Mini-CPU verwendet. CoreMark ist ein Vergleichstest der
   Rechenleistung (höher ist schneller). Alle Werte stammen aus den Datenblättern von Espressif.</p>
- <p data-l="en">First the C chips (RISC-V), then the S chips (Xtensa), each by computing power in ascending order.
+ <p data-l="en">By computing power in ascending order. C chips have RISC-V cores, S chips Xtensa cores.
   Chips in <b>bold</b> are the ones the Mini CPU uses. CoreMark is a benchmark of computing power
   (higher is faster). All values are from Espressif's datasheets.</p>
  <div class="tw"><table class="chipt">
@@ -347,8 +347,8 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
   <tr><td>ESP32-C2</td><td>1 × RISC-V</td><td>120 MHz</td><td>370</td><td>272 KB</td><td><span data-l="de">nein</span><span data-l="en">no</span></td><td><span data-l="de">WLAN 4, BLE 5</span><span data-l="en">Wi-Fi 4, BLE 5</span></td></tr>
   <tr class="used"><td>ESP32-C3</td><td>1 × RISC-V</td><td>160 MHz</td><td>483</td><td>400 KB</td><td><span data-l="de">nein</span><span data-l="en">no</span></td><td><span data-l="de">WLAN 4, BLE 5</span><span data-l="en">Wi-Fi 4, BLE 5</span></td></tr>
   <tr class="used"><td>ESP32-C6</td><td><span data-l="de">1 × RISC-V + Stromspar-Kern</span><span data-l="en">1 × RISC-V + low-power core</span></td><td>160 MHz</td><td>497</td><td>512 KB</td><td><span data-l="de">nein</span><span data-l="en">no</span></td><td><span data-l="de">WLAN 6 (2,4 GHz), BLE 5, Zigbee/Thread</span><span data-l="en">Wi-Fi 6 (2.4 GHz), BLE 5, Zigbee/Thread</span></td></tr>
-  <tr class="used"><td>ESP32-C5</td><td><span data-l="de">1 × RISC-V + Stromspar-Kern</span><span data-l="en">1 × RISC-V + low-power core</span></td><td>240 MHz</td><td>820</td><td>384 KB</td><td><span data-l="de">ja</span><span data-l="en">yes</span></td><td><span data-l="de">WLAN 6 (2,4 und 5 GHz), BLE 5, Zigbee/Thread</span><span data-l="en">Wi-Fi 6 (2.4 and 5 GHz), BLE 5, Zigbee/Thread</span></td></tr>
   <tr><td>ESP32-S2</td><td><span data-l="de">1 × Xtensa LX7 + Stromspar-Kern</span><span data-l="en">1 × Xtensa LX7 + low-power core</span></td><td>240 MHz</td><td>543</td><td>320 KB</td><td><span data-l="de">ja</span><span data-l="en">yes</span></td><td><span data-l="de">WLAN 4, kein Bluetooth</span><span data-l="en">Wi-Fi 4, no Bluetooth</span></td></tr>
+  <tr class="used"><td>ESP32-C5</td><td><span data-l="de">1 × RISC-V + Stromspar-Kern</span><span data-l="en">1 × RISC-V + low-power core</span></td><td>240 MHz</td><td>820</td><td>384 KB</td><td><span data-l="de">ja</span><span data-l="en">yes</span></td><td><span data-l="de">WLAN 6 (2,4 und 5 GHz), BLE 5, Zigbee/Thread</span><span data-l="en">Wi-Fi 6 (2.4 and 5 GHz), BLE 5, Zigbee/Thread</span></td></tr>
   <tr class="used"><td>ESP32-S3</td><td><span data-l="de">2 × Xtensa LX7 + Stromspar-Kern</span><span data-l="en">2 × Xtensa LX7 + low-power core</span></td><td>240 MHz</td><td>1330</td><td>512 KB</td><td><span data-l="de">ja, oft 8 MB</span><span data-l="en">yes, often 8 MB</span></td><td><span data-l="de">WLAN 4, BLE 5</span><span data-l="en">Wi-Fi 4, BLE 5</span></td></tr>
  </table></div>
  <p data-l="de"><b>Varianten:</b> Hinter dem Chipnamen steht oft eine Endung für Speicher im selben Gehäuse, z. B. ESP32-C3<b>FH4</b>
