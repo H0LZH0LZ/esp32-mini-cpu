@@ -177,6 +177,7 @@ kbd{font:600 12px var(--sans);border:1px solid var(--line);border-bottom-width:2
 
 /* Firmware im Browser installieren (ESP Web Tools) */
 esp-web-install-button{display:block;margin:10px 0 14px}
+.chipt td:first-child,.chipt td:nth-child(3){white-space:nowrap}
 .fwsel{display:block;font-weight:700;margin:12px 0 0}
 .fwsel select{display:block;font:inherit;font-weight:400;font-size:16px;width:100%;max-width:520px;min-height:44px;margin-top:4px;padding:0 10px;border:1px solid var(--line);border-radius:var(--rad);background:var(--card2);color:var(--fg)}
 .flashbtn{font:inherit;font-weight:700;font-size:16px;padding:12px 20px;border:0;border-radius:var(--rad);background:var(--acc);color:var(--accfg);cursor:pointer}
@@ -333,6 +334,28 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
  <p class="small" data-l="en">The Waveshare boards have a 1.47" display (ST7789, 172 × 320) and the BOOT button, all except the C3 also an RGB LED.
   The T-Display-S3 has a 1.9" display (ST7789, 170 × 320, parallel bus) and two buttons but no RGB LED –
   the picture is the same, minus one empty pixel row at the top and bottom. No wiring needed.</p>
+ <h3 id="chips"><span data-l="de">Die Chips im Vergleich</span><span data-l="en">The chips compared</span></h3>
+ <p data-l="de">Erst die C-Chips (RISC-V), dann die S-Chips (Xtensa), jeweils nach Rechenleistung aufsteigend.
+  <b>Fett</b> sind die Chips, für die es ein Board mit Mini-CPU-Firmware gibt. CoreMark ist ein Vergleichstest der
+  Rechenleistung (höher ist schneller). Alle Werte stammen aus den Datenblättern von Espressif.</p>
+ <p data-l="en">First the C chips (RISC-V), then the S chips (Xtensa), each by computing power in ascending order.
+  Chips in <b>bold</b> have a board with Mini CPU firmware. CoreMark is a benchmark of computing power
+  (higher is faster). All values are from Espressif's datasheets.</p>
+ <div class="tw"><table class="chipt">
+  <tr><th>Chip</th><th><span data-l="de">Kerne</span><span data-l="en">Cores</span></th><th><span data-l="de">Takt</span><span data-l="en">Clock</span></th><th>CoreMark</th><th><span data-l="de">Arbeitsspeicher (SRAM)</span><span data-l="en">Memory (SRAM)</span></th><th><span data-l="de">Zusatz-RAM (PSRAM)</span><span data-l="en">Extra RAM (PSRAM)</span></th><th><span data-l="de">Funk</span><span data-l="en">Radio</span></th></tr>
+  <tr><td>ESP32-C2</td><td>1 × RISC-V</td><td>120 MHz</td><td>370</td><td>272 KB</td><td><span data-l="de">nein</span><span data-l="en">no</span></td><td><span data-l="de">WLAN 4, BLE 5</span><span data-l="en">Wi-Fi 4, BLE 5</span></td></tr>
+  <tr><td><b>ESP32-C3</b></td><td>1 × RISC-V</td><td>160 MHz</td><td>483</td><td>400 KB</td><td><span data-l="de">nein</span><span data-l="en">no</span></td><td><span data-l="de">WLAN 4, BLE 5</span><span data-l="en">Wi-Fi 4, BLE 5</span></td></tr>
+  <tr><td><b>ESP32-C6</b></td><td><span data-l="de">1 × RISC-V + Stromspar-Kern</span><span data-l="en">1 × RISC-V + low-power core</span></td><td>160 MHz</td><td>497</td><td>512 KB</td><td><span data-l="de">nein</span><span data-l="en">no</span></td><td><span data-l="de">WLAN 6 (2,4 GHz), BLE 5, Zigbee/Thread</span><span data-l="en">Wi-Fi 6 (2.4 GHz), BLE 5, Zigbee/Thread</span></td></tr>
+  <tr><td><b>ESP32-C5</b></td><td><span data-l="de">1 × RISC-V + Stromspar-Kern</span><span data-l="en">1 × RISC-V + low-power core</span></td><td>240 MHz</td><td>820</td><td>384 KB</td><td><span data-l="de">ja</span><span data-l="en">yes</span></td><td><span data-l="de">WLAN 6 (2,4 und 5 GHz), BLE 5, Zigbee/Thread</span><span data-l="en">Wi-Fi 6 (2.4 and 5 GHz), BLE 5, Zigbee/Thread</span></td></tr>
+  <tr><td>ESP32-S2</td><td><span data-l="de">1 × Xtensa LX7 + Stromspar-Kern</span><span data-l="en">1 × Xtensa LX7 + low-power core</span></td><td>240 MHz</td><td>543</td><td>320 KB</td><td><span data-l="de">ja</span><span data-l="en">yes</span></td><td><span data-l="de">WLAN 4, kein Bluetooth</span><span data-l="en">Wi-Fi 4, no Bluetooth</span></td></tr>
+  <tr><td><b>ESP32-S3</b></td><td><span data-l="de">2 × Xtensa LX7 + Stromspar-Kern</span><span data-l="en">2 × Xtensa LX7 + low-power core</span></td><td>240 MHz</td><td>1330</td><td>512 KB</td><td><span data-l="de">ja, oft 8 MB</span><span data-l="en">yes, often 8 MB</span></td><td><span data-l="de">WLAN 4, BLE 5</span><span data-l="en">Wi-Fi 4, BLE 5</span></td></tr>
+ </table></div>
+ <p data-l="de"><b>Varianten:</b> Hinter dem Chipnamen steht oft eine Endung für Speicher im selben Gehäuse, z. B. ESP32-C3<b>FH4</b>
+  (4 MB Flash eingebaut) oder ESP32-S3<b>R8</b> (8 MB PSRAM eingebaut). Das ist jeweils derselbe Chip. Den Flash-Speicher für die
+  Firmware hat sonst das Board neben dem Chip: bei den Waveshare-Boards mit C3, C5 und C6 sind es 4 MB, bei den S3-Boards 16 MB.</p>
+ <p data-l="en"><b>Variants:</b> a suffix after the chip name often stands for memory in the same package, e.g. ESP32-C3<b>FH4</b>
+  (4 MB flash built in) or ESP32-S3<b>R8</b> (8 MB PSRAM built in). It is the same chip in each case. Otherwise the flash memory for
+  the firmware sits on the board next to the chip: 4 MB on the Waveshare boards with C3, C5 and C6, 16 MB on the S3 boards.</p>
 </section></div>
 <div class="grp"><h2 id="kap2" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">2 Firmware installieren</span><span data-l="en">2 Installing the firmware</span></h2>
 <section class="doc">
